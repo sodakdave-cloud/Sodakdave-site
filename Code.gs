@@ -75,7 +75,7 @@ function verifyIdeaPasscode_(passcode) {
 function doGet(e) {
   const rawPage = (e && e.parameter && e.parameter.page) ? String(e.parameter.page) : 'home';
   const page = (rawPage === 'projects' || rawPage === 'rv-solar' || rawPage === 'tools' || rawPage === 'ideas') ? rawPage : 'home';
-  const template = HtmlService.createTemplateFromFile('Index');
+  const template = HtmlService.createTemplateFromFile('index');
   template.initialPage = page;
   template.projectsJson = JSON.stringify(PROJECTS).replace(/</g, '\\u003c');
   template.toolsJson = JSON.stringify(TOOLS).replace(/</g, '\\u003c');
