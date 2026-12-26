@@ -853,6 +853,7 @@
     const INITIAL_PAGE = '<?= initialPage ?>';
     const PROJECTS = <?!= projectsJson ?>;
     const TOOLS = <?!= toolsJson ?>;
+    const IDEA_PASSCODE_STORAGE_KEY = 'sodakdave_idea_passcode';
     let ideasList = <?!= ideasJson ?>;
     if (!Array.isArray(ideasList)) {
       ideasList = [];
@@ -1116,6 +1117,29 @@
       statusEl.classList.toggle('error', Boolean(isError));
     }
 
+    function getIdeaOwnerPasscode() {
+      let cached = '';
+      try {
+        cached = sessionStorage.getItem(IDEA_PASSCODE_STORAGE_KEY) || '';
+      } catch (e) {}
+      if (cached) return cached;
+
+      const entered = window.prompt('Enter your owner passcode to update Ideas:');
+      if (!entered) return null;
+      const trimmed = String(entered).trim();
+      if (!trimmed) return null;
+      try {
+        sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, trimmed);
+      } catch (e) {}
+      return trimmed;
+    }
+
+    function clearIdeaOwnerPasscode() {
+      try {
+        sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY);
+      } catch (e) {}
+    }
+
     function handleIdeaSubmit(event) {
       event.preventDefault();
       const project = document.getElementById('idea-project').value;
@@ -1126,6 +1150,12 @@
       const title = titleInput.value.trim();
       if (!title) {
         setIdeaStatus('Please enter an idea title.', true);
+        return;
+      }
+
+      const passcode = getIdeaOwnerPasscode();
+      if (!passcode) {
+        setIdeaStatus('Owner passcode is required to save an idea.', true);
         return;
       }
 
@@ -1143,16 +1173,26 @@
         })
         .withFailureHandler(function (err) {
           submitBtn.disabled = false;
-          setIdeaStatus(err && err.message ? err.message : 'Failed to save idea.', true);
+          const msg = err && err.message ? err.message : 'Failed to save idea.';
+          if (/Unauthorized:|passcode/i.test(msg)) {
+            clearIdeaOwnerPasscode();
+          }
+          setIdeaStatus(msg, true);
         })
         .addIdea({
           project: project,
           title: title,
           notes: notesInput.value.trim()
-        });
+        }, passcode);
     }
 
     function removeIdea(ideaId, btn) {
+      const passcode = getIdeaOwnerPasscode();
+      if (!passcode) {
+        setIdeaStatus('Owner passcode is required to delete an idea.', true);
+        return;
+      }
+
       if (btn) {
         btn.disabled = true;
         btn.textContent = 'Removing...';
@@ -1168,9 +1208,13 @@
             btn.disabled = false;
             btn.textContent = 'Delete';
           }
-          setIdeaStatus(err && err.message ? err.message : 'Failed to delete idea.', true);
+          const msg = err && err.message ? err.message : 'Failed to delete idea.';
+          if (/Unauthorized:|passcode/i.test(msg)) {
+            clearIdeaOwnerPasscode();
+          }
+          setIdeaStatus(msg, true);
         })
-        .deleteIdea(ideaId);
+        .deleteIdea(ideaId, passcode);
     }
 
     document.getElementById('year').textContent = new Date().getFullYear();

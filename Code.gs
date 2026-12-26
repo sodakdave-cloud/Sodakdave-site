@@ -25,7 +25,7 @@ const TOOLS = [
     title: 'Google AI',
     description: 'AI-powered search and conversational assistant used for research, brainstorming, and project planning.',
     tags: ['AI', 'Research', 'Planning'],
-    url: 'https://www.google.com/search?rlz=1C5MACD_enUS1069US1069&sourceid=chrome&ie=UTF-8&amc=1&gs_lcrp=EgZjaHJvbWUqFQgFEAAYQhi0AhjqAhjwBRieBhj2BjISCAAQIxgnGOoCGPAFGJ4GGKIHMhIIARAjGCcY6gIY8AUYngYYogcyEggCECMYJxjqAhjwBRieBhiiBzISCAMQIxgnGOoCGPAFGJ4GGKIHMhIIBBAjGCcY6gIY8AUYngYYogcyFQgFEAAYQhi0AhjqAhjwBRieBhj2BtIBDjc2MDUzMjE5MmowajMxqAIGsAIB&cud=1&sxsrf=AKL5yDh2XSaRMfKAYIRoToIXY_LbqZE43w%3A1798263255562&ved=0CDEQ2_wOahcKEwjo09jUrPCYAxUAAAAAHQAAAAAQPg&udm=50&zs=1'
+    url: 'https://google.com'
   },
   {
     title: 'Google Apps Script',
@@ -48,6 +48,23 @@ const TOOLS = [
 ];
 
 const IDEAS_PROPERTY_KEY = 'PROJECT_IDEAS';
+const IDEA_PASSCODE_KEY = 'IDEA_PASSCODE';
+
+/**
+ * Verifies the owner passcode stored in Script Properties.
+ *
+ * @param {string} passcode The passcode supplied by the client.
+ * @throws {Error} If IDEA_PASSCODE is not configured or does not match.
+ */
+function verifyIdeaPasscode_(passcode) {
+  const expected = PropertiesService.getScriptProperties().getProperty(IDEA_PASSCODE_KEY);
+  if (!expected) {
+    throw new Error('IDEA_PASSCODE is not configured in Script Properties.');
+  }
+  if (!passcode || String(passcode).trim() !== expected) {
+    throw new Error('Unauthorized: Invalid owner passcode.');
+  }
+}
 
 /**
  * Serves the landing page, projects, tools, and ideas web app.
@@ -66,7 +83,8 @@ function doGet(e) {
 
   return template.evaluate()
     .setTitle('Dave Butterfield | Projects')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 /**
@@ -90,10 +108,13 @@ function getIdeas() {
  * Saves a new project idea to Script Properties.
  *
  * @param {Object} payload Idea details containing project, title, and notes.
+ * @param {string} passcode The owner passcode for write access.
  * @returns {Array<Object>} Updated array of saved idea objects.
- * @throws {Error} If the idea title is missing.
+ * @throws {Error} If unauthorized or if the idea title is missing.
  */
-function addIdea(payload) {
+function addIdea(payload, passcode) {
+  verifyIdeaPasscode_(passcode);
+
   const title = payload && payload.title ? String(payload.title).trim() : '';
   if (!title) {
     throw new Error('Please enter an idea title.');
@@ -125,9 +146,13 @@ function addIdea(payload) {
  * Deletes a saved project idea by its ID.
  *
  * @param {string} ideaId The unique ID of the idea to remove.
+ * @param {string} passcode The owner passcode for write access.
  * @returns {Array<Object>} Updated array of saved idea objects.
+ * @throws {Error} If unauthorized.
  */
-function deleteIdea(ideaId) {
+function deleteIdea(ideaId, passcode) {
+  verifyIdeaPasscode_(passcode);
+
   const targetId = ideaId ? String(ideaId) : '';
   if (!targetId) return getIdeas();
 
