@@ -4,7 +4,7 @@ const PROJECTS = [
     title: 'ClearWater Dosing',
     description: 'Automated pool chemistry monitor, tracker, and dosing report generator. Collects readings via WaterGuru cloud polling and OCR screenshot processing, calculates LSI and chemical doses with cold-water and suspicious-reading guardrails, and delivers email notifications, Safari-ready web reports, Google Sheets logging, and yearly trend charts.',
     tags: ['Web App', 'Automation', 'OCR', 'Google Sheets', 'Email Alerts'],
-    url: 'https://script.google.com/macros/s/AKfycbx3csKZQwhAd0Wjs90Q0737oQS4B5aDSdXO2D1KIABdGb1HJC-wO-i2v9gJ4AqnxB5U/exec'
+    url: 'https://sodakdave.com/ClearWater-Dosing'
   },
   {
     title: 'Heirloom',
@@ -44,6 +44,12 @@ const TOOLS = [
     description: 'Central cloud storage for project documentation, schematics, manuals, and shared assets.',
     tags: ['Storage', 'Docs', 'Assets'],
     url: 'https://drive.google.com/drive/my-drive?lfhs=2'
+  },
+  {
+    title: 'GitHub',
+    description: 'Code hosting, version control, and collaboration platform for software projects and repositories.',
+    tags: ['Code', 'Version Control', 'Repositories'],
+    url: 'https://github.com/'
   }
 ];
 
@@ -67,24 +73,70 @@ function verifyIdeaPasscode_(passcode) {
 }
 
 /**
- * Serves the landing page, projects, tools, and ideas web app.
+ * Serializes an object as a JSON ContentService response.
+ *
+ * @param {Object} obj The payload to serialize.
+ * @returns {GoogleAppsScript.Content.TextOutput} The JSON response.
+ */
+function jsonOut_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Serves the JSON ideas API (?action=list|add|delete) or falls back to the
+ * landing page, projects, tools, and ideas HTML web app.
  *
  * @param {GoogleAppsScript.Events.DoGet} e The HTTP GET event object.
- * @returns {GoogleAppsScript.HTML.HtmlOutput} The rendered HTML page.
+ * @returns {GoogleAppsScript.HTML.HtmlOutput|GoogleAppsScript.Content.TextOutput} The rendered HTML page or JSON response.
  */
 function doGet(e) {
-  const rawPage = (e && e.parameter && e.parameter.page) ? String(e.parameter.page) : 'home';
-  const page = (rawPage === 'projects' || rawPage === 'rv-solar' || rawPage === 'tools' || rawPage === 'ideas') ? rawPage : 'home';
-  const template = HtmlService.createTemplateFromFile('index');
-  template.initialPage = page;
-  template.projectsJson = JSON.stringify(PROJECTS).replace(/</g, '\\u003c');
-  template.toolsJson = JSON.stringify(TOOLS).replace(/</g, '\\u003c');
-  template.ideasJson = JSON.stringify(getIdeas()).replace(/</g, '\\u003c');
+  const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : '';
+  if (action === 'list') {
+    return jsonOut_({ ok: true, ideas: getIdeas() });
+  }
+  if (action === 'add') {
+    try {
+      const updated = addIdea({
+        project: e.parameter.project || 'Future Project',
+        title: e.parameter.title || '',
+        notes: e.parameter.notes || ''
+      }, e.parameter.passcode || '');
+      return jsonOut_({ ok: true, ideas: updated });
+    } catch (err) {
+      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+    }
+  }
+  if (action === 'delete') {
+    try {
+      const updated = deleteIdea(e.parameter.id || '', e.parameter.passcode || '');
+      return jsonOut_({ ok: true, ideas: updated });
+    } catch (err) {
+      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+    }
+  }
 
-  return template.evaluate()
-    .setTitle('Dave Butterfield | Projects')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  try {
+    const rawPage = (e && e.parameter && e.parameter.page) ? String(e.parameter.page) : 'home';
+    const page = (rawPage === 'projects' || rawPage === 'rv-solar' || rawPage === 'tools' || rawPage === 'ideas') ? rawPage : 'home';
+    const template = HtmlService.createTemplateFromFile('Landing');
+    template.initialPage = page;
+    template.projectsJson = JSON.stringify(PROJECTS).replace(/</g, '\\u003c');
+    template.toolsJson = JSON.stringify(TOOLS).replace(/</g, '\\u003c');
+    template.ideasJson = JSON.stringify(getIdeas()).replace(/</g, '\\u003c');
+
+    return template.evaluate()
+      .setTitle('Dave Butterfield | Projects')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  } catch (err) {
+    return HtmlService.createHtmlOutput(
+      '<pre style="padding:20px;color:#b91c1c;font-family:monospace;">doGet Error:\n' +
+      String(err && err.stack ? err.stack : err) +
+      '</pre>'
+    ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
 }
 
 /**
