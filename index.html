@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dave Butterfield | Projects</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --tag-bg: #eff6ff;
+      --tag-text: #1e40af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    nav { display: flex; gap: 0.75rem; }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 0.5rem 0.875rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover { background-color: var(--bg); color: var(--text); }
+    .nav-btn.active { background-color: var(--tag-bg); color: var(--accent); }
+
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+      flex: 1;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .hero {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3rem 2.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .hero h1 { font-size: 2.25rem; line-height: 1.2; margin-bottom: 1rem; }
+    .hero p { font-size: 1.0625rem; color: var(--muted); max-width: 620px; margin-bottom: 1.75rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover { background-color: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .highlight-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+
+    .highlight-card h2 { font-size: 1.0625rem; margin-bottom: 0.5rem; }
+    .highlight-card p { font-size: 0.9375rem; color: var(--muted); }
+
+    .page-header { margin-bottom: 2rem; }
+    .page-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .page-header p { color: var(--muted); }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .project-card h2 { font-size: 1.1875rem; margin-bottom: 0.5rem; }
+    .project-card p { font-size: 0.95rem; color: var(--muted); }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    .tag {
+      background-color: var(--tag-bg);
+      color: var(--tag-text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.625rem;
+      border-radius: 999px;
+    }
+
+    .project-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.625rem 1rem;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .project-link:hover { background-color: var(--accent-hover); }
+
+    .ideas-form-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .ideas-form-card h2 { font-size: 1.1875rem; margin-bottom: 1rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.375rem; margin-bottom: 1rem; }
+    .form-group label { font-size: 0.875rem; font-weight: 600; color: var(--text); }
+    .form-control {
+      width: 100%;
+      padding: 0.625rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .ideas-form-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .ideas-status { font-size: 0.875rem; color: var(--muted); }
+    .ideas-status.error { color: #dc2626; }
+
+    .ideas-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .ideas-filter-wrap { display: flex; align-items: center; gap: 0.5rem; }
+    .ideas-filter-wrap select { width: auto; min-width: 180px; }
+
+    .ideas-empty {
+      background-color: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .idea-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .idea-date { font-size: 0.8rem; color: var(--muted); }
+    .idea-notes { white-space: pre-wrap; }
+
+    .btn-delete {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.375rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .btn-delete:hover { background-color: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+    .manual-back-row { margin-bottom: 1.5rem; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.875rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .manual-hero, .manual-section {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .manual-toc {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .manual-toc ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem 1rem; }
+    .manual-toc a { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    .manual-list { padding-left: 1.25rem; margin-bottom: 1rem; }
+    .manual-list li { font-size: 0.9375rem; margin-bottom: 0.5rem; }
+    .manual-callout { background-color: var(--tag-bg); border-left: 4px solid var(--accent); border-radius: 6px; padding: 0.875rem 1rem; margin: 1rem 0; font-size: 0.9rem; }
+    .manual-table-wrap { overflow-x: auto; margin: 0.75rem 0 1rem; }
+    .manual-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .manual-table th, .manual-table td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    .manual-table th { background-color: var(--bg); font-weight: 600; }
+    .manual-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.875rem; margin-top: 1rem; }
+    .manual-stat { background-color: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.875rem 1rem; }
+    .manual-stat-label { font-size: 0.8rem; color: var(--muted); }
+    .manual-stat-value { font-size: 1.125rem; font-weight: 700; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+      text-align: center;
+      padding: 1.25rem 1.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 2rem 1.5rem; }
+      .hero h1 { font-size: 1.75rem; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      @page { margin: 0.5in; }
+      header, footer, .manual-back-row, .manual-toc { display: none !important; }
+      main { max-width: 100%; margin: 0; padding: 0; }
+      .manual-hero, .manual-section { border: none; padding: 0; }
+      #sec-5 { break-before: page; page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <button type="button" class="brand" onclick="showView('home')">Sodakdave</button>
+      <nav aria-label="Primary navigation">
+        <button type="button" id="nav-home" class="nav-btn" onclick="showView('home')">Home</button>
+        <button type="button" id="nav-projects" class="nav-btn" onclick="showView('projects')">Projects</button>
+        <button type="button" id="nav-tools" class="nav-btn" onclick="showView('tools')">Tools</button>
+        <button type="button" id="nav-ideas" class="nav-btn" onclick="showView('ideas')">Ideas</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-home" class="view" aria-labelledby="home-heading">
+      <div class="hero">
+        <div class="hero-eyebrow">Welcome</div>
+        <h1 id="home-heading">Dave Butterfield</h1>
+        <p>
+          A central landing page for my tools, automations, and web projects.
+          Browse the projects page to explore what I have been building and jump straight to live links.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn-primary" onclick="showView('projects')">Browse Projects</button>
+          <button type="button" class="btn-primary" onclick="showView('tools')">Tools</button>
+          <button type="button" class="btn-primary" onclick="showView('ideas')">Ideas</button>
+        </div>
+      </div>
+      <div class="highlights">
+        <div class="highlight-card">
+          <h2>Focused Builds</h2>
+          <p>Practical utilities and web apps designed to solve everyday workflow problems.</p>
+        </div>
+        <div class="highlight-card">
+          <h2>Direct Links</h2>
+          <p>Each project card includes a short summary, topic tags, and a direct link to open it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-projects" class="view" aria-labelledby="projects-heading">
+      <div class="page-header">
+        <h1 id="projects-heading">Projects</h1>
+        <p>Select any project below to open it.</p>
+      </div>
+      <div id="projects-grid" class="projects-grid"></div>
+    </section>
+
+    <section id="view-tools" class="view" aria-labelledby="tools-heading">
+      <div class="page-header">
+        <h1 id="tools-heading">Tools</h1>
+        <p>Core tools and platforms used for development and projects.</p>
+      </div>
+      <div id="tools-grid" class="projects-grid"></div>
+    </section>
+
+    <section id="view-ideas" class="view" aria-labelledby="ideas-heading">
+      <div class="page-header">
+        <h1 id="ideas-heading">Ideas</h1>
+        <p>Log ideas for future projects or enhancements to existing projects.</p>
+      </div>
+      <div class="ideas-form-card">
+        <h2>Add a New Idea</h2>
+        <form id="idea-form" onsubmit="handleIdeaSubmit(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="idea-project">Related Project</label>
+              <select id="idea-project" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label for="idea-title">Idea Title</label>
+              <input type="text" id="idea-title" class="form-control" required placeholder="Short summary of the idea">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="idea-notes">Details / Notes</label>
+            <textarea id="idea-notes" class="form-control" rows="3" placeholder="Describe what you want to build, change, or explore..."></textarea>
+          </div>
+          <div class="ideas-form-actions">
+            <button type="submit" id="idea-submit-btn" class="btn-primary">Save Idea</button>
+            <span id="idea-status" class="ideas-status" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+      <div class="ideas-toolbar">
+        <h2>Saved Ideas</h2>
+        <div class="ideas-filter-wrap">
+          <label for="ideas-filter">Filter:</label>
+          <select id="ideas-filter" class="form-control" onchange="renderIdeas()"></select>
+        </div>
+      </div>
+      <div id="ideas-grid" class="projects-grid"></div>
+    </section>
+
+    <section id="view-rv-solar" class="view" aria-labelledby="rv-solar-heading">
+      <!-- PASTE YOUR RvSolar.html CONTENTS HERE -->
+    </section>
+  </main>
+
+  <footer>&copy; <span id="year"></span> Dave Butterfield</footer>
+
+  <script>
+    const IDEAS_API_URL = 'YOUR_LANDING_PAGE_EXEC_URL';
+    const IDEA_PASSCODE_STORAGE_KEY = 'sodakdave_idea_passcode';
+
+    const PROJECTS = [
+      {
+        title: 'ClearWater Dosing',
+        description: 'Automated pool chemistry monitor, tracker, and dosing report generator. Collects readings via WaterGuru cloud polling and OCR screenshot processing, calculates LSI and chemical doses with cold-water and suspicious-reading guardrails, and delivers email notifications, Safari-ready web reports, Google Sheets logging, and yearly trend charts.',
+        tags: ['Web App', 'Automation', 'OCR', 'Google Sheets', 'Email Alerts'],
+        url: 'https://sodakdave.com/ClearWater-Dosing/'
+      },
+      {
+        title: 'Heirloom',
+        description: 'Heirloom is a voice-first collaborative memoir studio that helps families preserve life stories, photographs, and family trees for future generations. Through guided interviews, a permanent verbatim archive, and shared family contributions, it turns spoken memories into a documentary story alongside private succession tools for drafting an editable eulogy, obituary, and Celebration of Life tribute.',
+        tags: ['Web App', 'Voice-First', 'Memoir', 'Family Archive'],
+        url: 'https://ai.studio'
+      },
+      {
+        title: 'Thor XG32 RV Solar',
+        description: 'Complete RV Electrical & Solar Master Installation Manual (Rev 12) for a 2021 Thor Magnitude / Omni XG32. Covers Stages 0–5 including 1,200W to 1,920W roof solar, Renogy Rover 100A MPPT, 600Ah LiFePO4 bank, Xantrex Freedom X 2000 inverter, 4-circuit AC sub-panel with Micro-Air EasyStart, Intellitec AESS load shedding, and 22-ft trailer DC-DC umbilical integration.',
+        tags: ['RV Solar', 'LiFePO4', 'Installation Manual', 'Stages 0-5'],
+        view: 'rv-solar'
+      }
+    ];
+
+    const TOOLS = [
+      {
+        title: 'Google AI',
+        description: 'AI-powered search and conversational assistant used for research, brainstorming, and project planning.',
+        tags: ['AI', 'Research', 'Planning'],
+        url: 'https://google.com'
+      },
+      {
+        title: 'Google Apps Script',
+        description: 'Cloud-based JavaScript platform for building Google Workspace automations, web apps, and integrations.',
+        tags: ['Development', 'Automation', 'Web Apps'],
+        url: 'https://google.com'
+      },
+      {
+        title: 'Google AI Studio',
+        description: 'Prototyping environment for building and managing Gemini-powered apps and workflows.',
+        tags: ['AI', 'Prototyping', 'Apps'],
+        url: 'https://google.com'
+      },
+      {
+        title: 'Google Drive',
+        description: 'Central cloud storage for project documentation, schematics, manuals, and shared assets.',
+        tags: ['Storage', 'Docs', 'Assets'],
+        url: 'https://google.com'
+      }
+    ];
+
+    let ideasList = [];
+
+    function getIdeaPasscode() {
+      let cached = '';
+      try { cached = sessionStorage.getItem(IDEA_PASSCODE_STORAGE_KEY) || ''; } catch (e) {}
+      if (cached) return cached;
+      const entered = window.prompt('Enter owner passcode to save or delete ideas:');
+      if (!entered || !String(entered).trim()) return null;
+      const trimmed = String(entered).trim();
+      try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, trimmed); } catch (e) {}
+      return trimmed;
+    }
+
+    function showView(viewName) {
+      const views = ['home', 'projects', 'tools', 'ideas', 'rv-solar'];
+      views.forEach(function (v) {
+        document.getElementById('view-' + v).classList.toggle('active', v === viewName);
+      });
+      document.getElementById('nav-home').classList.toggle('active', viewName === 'home');
+      document.getElementById('nav-projects').classList.toggle('active', viewName === 'projects' || viewName === 'rv-solar');
+      document.getElementById('nav-tools').classList.toggle('active', viewName === 'tools');
+      document.getElementById('nav-ideas').classList.toggle('active', viewName === 'ideas');
+      window.scrollTo(0, 0);
+    }
+
+    function renderCardGrid(gridId, items) {
+      const grid = document.getElementById(gridId);
+      grid.innerHTML = '';
+      items.forEach(function (item) {
+        const card = document.createElement('article');
+        card.className = 'project-card';
+        const top = document.createElement('div');
+        const title = document.createElement('h2');
+        title.textContent = item.title;
+        const desc = document.createElement('p');
+        desc.textContent = item.description;
+        top.appendChild(title);
+        top.appendChild(desc);
+
+        if (Array.isArray(item.tags) && item.tags.length > 0) {
+          const tagsWrap = document.createElement('div');
+          tagsWrap.className = 'tags';
+          item.tags.forEach(function (tagText) {
+            const tag = document.createElement('span');
+            tag.className = 'tag';
+            tag.textContent = tagText;
+            tagsWrap.appendChild(tag);
+          });
+          top.appendChild(tagsWrap);
+        }
+
+        const footer = document.createElement('div');
+        if (item.view) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'project-link';
+          btn.textContent = item.title;
+          btn.onclick = function () { showView(item.view); };
+          footer.appendChild(btn);
+        } else if (item.url) {
+          const link = document.createElement('a');
+          link.className = 'project-link';
+          link.href = item.url;
+          link.target = item.url.indexOf('https://sodakdave.com') === 0 ? '_self' : '_blank';
+          if (link.target === '_blank') link.rel = 'noopener noreferrer';
+          link.textContent = item.title;
+          footer.appendChild(link);
+        }
+
+        card.appendChild(top);
+        card.appendChild(footer);
+        grid.appendChild(card);
+      });
+    }
+
+    function populateIdeaProjectOptions() {
+      const projectSelect = document.getElementById('idea-project');
+      const filterSelect = document.getElementById('ideas-filter');
+      projectSelect.innerHTML = '<option value="Future Project">Future Project</option>';
+      filterSelect.innerHTML = '<option value="ALL">All Ideas</option><option value="Future Project">Future Project</option>';
+      PROJECTS.forEach(function (p) {
+        const o1 = document.createElement('option');
+        o1.value = p.title;
+        o1.textContent = p.title;
+        projectSelect.appendChild(o1);
+        const o2 = document.createElement('option');
+        o2.value = p.title;
+        o2.textContent = p.title;
+        filterSelect.appendChild(o2);
+      });
+    }
+
+    function renderIdeas() {
+      const grid = document.getElementById('ideas-grid');
+      const filterValue = document.getElementById('ideas-filter').value || 'ALL';
+      grid.innerHTML = '';
+      const filtered = ideasList.filter(function (idea) {
+        return filterValue === 'ALL' || idea.project === filterValue;
+      });
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'ideas-empty';
+        empty.textContent = 'No ideas saved yet.';
+        grid.appendChild(empty);
+        return;
+      }
+      filtered.forEach(function (idea) {
+        const card = document.createElement('article');
+        card.className = 'project-card';
+        const top = document.createElement('div');
+        const meta = document.createElement('div');
+        meta.className = 'idea-card-meta';
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = idea.project || 'Future Project';
+        meta.appendChild(tag);
+        const title = document.createElement('h2');
+        title.textContent = idea.title;
+        top.appendChild(meta);
+        top.appendChild(title);
+        if (idea.notes) {
+          const notes = document.createElement('p');
+          notes.className = 'idea-notes';
+          notes.textContent = idea.notes;
+          top.appendChild(notes);
+        }
+        const footer = document.createElement('div');
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-delete';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = function () { handleDeleteIdea(idea.id); };
+        footer.appendChild(delBtn);
+        card.appendChild(top);
+        card.appendChild(footer);
+        grid.appendChild(card);
+      });
+    }
+
+    async function loadIdeasFromApi() {
+      if (!IDEAS_API_URL || IDEAS_API_URL.indexOf('http') !== 0) return;
+      try {
+        const res = await fetch(IDEAS_API_URL + '?action=list');
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.ideas)) {
+          ideasList = data.ideas;
+          renderIdeas();
+        }
+      } catch (err) {
+        console.warn('Could not fetch ideas:', err);
+      }
+    }
+
+    async function handleIdeaSubmit(event) {
+      event.preventDefault();
+      const titleEl = document.getElementById('idea-title');
+      const notesEl = document.getElementById('idea-notes');
+      const projectEl = document.getElementById('idea-project');
+      const submitBtn = document.getElementById('idea-submit-btn');
+      const statusEl = document.getElementById('idea-status');
+      const title = String(titleEl.value || '').trim();
+      if (!title) return;
+
+      const passcode = getIdeaPasscode();
+      if (!passcode) {
+        statusEl.textContent = 'Owner passcode required.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusEl.textContent = 'Saving...';
+      statusEl.className = 'ideas-status';
+
+      try {
+        const params = new URLSearchParams({
+          action: 'add',
+          project: projectEl.value,
+          title: title,
+          notes: notesEl.value,
+          passcode: passcode
+        });
+        const res = await fetch(IDEAS_API_URL + '?' + params.toString());
+        const data = await res.json();
+        submitBtn.disabled = false;
+        if (!data.ok) {
+          if (/Unauthorized|passcode/i.test(data.error || '')) {
+            try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
+          }
+          statusEl.textContent = data.error || 'Unable to save idea.';
+          statusEl.className = 'ideas-status error';
+          return;
+        }
+        ideasList = data.ideas || [];
+        titleEl.value = '';
+        notesEl.value = '';
+        statusEl.textContent = 'Idea saved.';
+        renderIdeas();
+      } catch (err) {
+        submitBtn.disabled = false;
+        statusEl.textContent = 'Network error saving idea.';
+        statusEl.className = 'ideas-status error';
+      }
+    }
+
+    async function handleDeleteIdea(ideaId) {
+      if (!window.confirm('Delete this saved idea?')) return;
+      const statusEl = document.getElementById('idea-status');
+      const passcode = getIdeaPasscode();
+      if (!passcode) return;
+      try {
+        const params = new URLSearchParams({ action: 'delete', id: ideaId, passcode: passcode });
+        const res = await fetch(IDEAS_API_URL + '?' + params.toString());
+        const data = await res.json();
+        if (!data.ok) {
+          statusEl.textContent = data.error || 'Unable to delete idea.';
+          statusEl.className = 'ideas-status error';
+          return;
+        }
+        ideasList = data.ideas || [];
+        statusEl.textContent = 'Idea deleted.';
+        renderIdeas();
+      } catch (err) {
+        statusEl.textContent = 'Network error deleting idea.';
+        statusEl.className = 'ideas-status error';
+      }
+    }
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    populateIdeaProjectOptions();
+    renderCardGrid('projects-grid', PROJECTS);
+    renderCardGrid('tools-grid', TOOLS);
+    renderIdeas();
+    showView('home');
+    loadIdeasFromApi();
+  </script>
+</body>
+</html>
