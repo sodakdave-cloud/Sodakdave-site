@@ -1,437 +1,148 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ClearWater Dosing — Backyard Pool</title>
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --nav-bg: #0f172a;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --accent: #0369a1;
-      --accent-hover: #075985;
-    }
+<style>
+  .cw-topbar {
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 14px 20px;
+    border-bottom: 1px solid #1E293B;
+  }
+  .cw-topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .cw-brand-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .cw-home-btn {
+    background: #1E293B;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .cw-home-btn:hover {
+    background: #334155;
+    color: #FFFFFF;
+  }
+  .cw-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.2;
+  }
+  .cw-subtitle {
+    font-size: 12px;
+    color: #94A3B8;
+    margin-top: 2px;
+  }
+  .cw-nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .cw-nav-btn {
+    display: inline-block;
+    background: #1E293B;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    text-decoration: none;
+    padding: 7px 13px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .cw-nav-btn:hover {
+    background: #334155;
+    color: #FFFFFF;
+  }
+  .cw-nav-btn.active {
+    background: #0284C7;
+    border-color: #0284C7;
+    color: #FFFFFF;
+  }
+  .cw-dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .cw-dropdown summary {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  .cw-dropdown summary::-webkit-details-marker {
+    display: none;
+  }
+  .cw-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 195px;
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cw-dropdown-menu a {
+    display: block;
+    color: #E2E8F0;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .cw-dropdown-menu a:hover {
+    background: #334155;
+    color: #FFFFFF;
+  }
+  .cw-dropdown-menu a.active {
+    background: #0284C7;
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+</style>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-
-    .cw-header {
-      background-color: var(--nav-bg);
-      color: #ffffff;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      border-bottom: 1px solid #1e293b;
-    }
-
-    .cw-nav-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0.75rem 1rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .cw-brand-group {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .cw-back-link {
-      color: #93c5fd;
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 0.35rem 0.6rem;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .cw-back-link:hover { background: rgba(255, 255, 255, 0.16); }
-
-    .cw-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .cw-nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .cw-tab-btn, .cw-ext-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: #cbd5e1;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 0.4rem 0.7rem;
-      border-radius: 6px;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-    }
-
-    .cw-tab-btn:hover, .cw-ext-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-    }
-
-    .cw-tab-btn.active {
-      background: #0369a1;
-      color: #ffffff;
-    }
-
-    .cw-ext-btn {
-      border-color: rgba(255, 255, 255, 0.2);
-      color: #f8fafc;
-    }
-
-    .cw-main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 1.5rem 1rem 3rem;
-    }
-
-    .cw-view { display: none; }
-    .cw-view.active { display: block; }
-
-    .cw-status-bar {
-      max-width: 640px;
-      margin: 0 auto 1rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .cw-refresh-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 0.35rem 0.75rem;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .cw-refresh-btn:hover { background: #f8fafc; }
-
-    .cw-loading, .cw-error-box {
-      max-width: 640px;
-      margin: 2rem auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2rem;
-      text-align: center;
-      color: var(--muted);
-    }
-
-    .cw-error-box {
-      border-color: #fecaca;
-      background: #fef2f2;
-      color: #991b1b;
-    }
-
-    .cw-card {
-      max-width: 760px;
-      margin: 0 auto 1.25rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.5rem;
-    }
-
-    .cw-card h1 { font-size: 1.35rem; margin-bottom: 0.35rem; }
-    .cw-card h2 { font-size: 1.05rem; margin: 1.25rem 0 0.5rem; color: var(--accent); }
-    .cw-card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 0.75rem; }
-
-    .cw-reorder-group { margin-top: 1.25rem; }
-    .cw-reorder-cat {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-bottom: 0.5rem;
-    }
-
-    .cw-reorder-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.75rem 1rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 0.5rem;
-      background: #f8fafc;
-    }
-
-    .cw-reorder-label { font-size: 0.92rem; font-weight: 600; color: var(--text); }
-
-    .cw-btn-primary {
-      display: inline-block;
-      background: var(--accent);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 0.45rem 0.9rem;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    .cw-btn-primary:hover { background: var(--accent-hover); }
-
-    .cw-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-      margin-top: 0.5rem;
-    }
-
-    .cw-table th, .cw-table td {
-      border: 1px solid var(--border);
-      padding: 0.55rem 0.75rem;
-      text-align: left;
-    }
-
-    .cw-table th { background: #f8fafc; font-weight: 700; }
-  </style>
-</head>
-<body>
-  <header class="cw-header">
-    <div class="cw-nav-inner">
-      <div class="cw-brand-group">
-        <a href="https://sodakdave.com" class="cw-back-link">&larr; sodakdave.com</a>
-        <span class="cw-title">ClearWater Dosing</span>
+<header class="cw-topbar">
+  <div class="cw-topbar-inner">
+    <div class="cw-brand-row">
+      <a href="../../staging/" class="cw-home-btn">&larr; sodakdave.com</a>
+      <div>
+        <div class="cw-title">
+          ClearWater Dosing
+          <span style="display:inline-block;vertical-align:middle;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;padding:0.18rem 0.5rem;border-radius:999px;text-transform:uppercase;margin-left:0.5rem;">STAGING</span>
+        </div>
+        <div class="cw-subtitle" id="cw-pool-subtitle">Backyard Pool &middot; 13,000 gal</div>
       </div>
-      <nav class="cw-nav-links" aria-label="ClearWater navigation">
-        <button type="button" id="tab-report" class="cw-tab-btn active" onclick="showTab('report')">Latest Report</button>
-        <button type="button" id="tab-reorder" class="cw-tab-btn" onclick="showTab('reorder')">Quick Reorder</button>
-        <button type="button" id="tab-ranges" class="cw-tab-btn" onclick="showTab('ranges')">Target Ranges</button>
-        <button type="button" id="tab-equipment" class="cw-tab-btn" onclick="showTab('equipment')">Equipment</button>
-        <a id="nav-charts-link" href="#" class="cw-ext-btn">Charts &#8599;</a>
-        <a id="nav-sheet-link" href="#" class="cw-ext-btn">Logger Sheet &#8599;</a>
-        <a id="nav-upload-link" href="#" target="_blank" rel="noopener noreferrer" class="cw-ext-btn">Upload Screenshot &#8599;</a>
-      </nav>
     </div>
-  </header>
-
-  <main class="cw-main">
-    <div id="cw-loading" class="cw-loading">Loading latest pool chemistry &amp; dosing report...</div>
-    <div id="cw-error" class="cw-error-box" style="display:none;"></div>
-
-    <section id="view-report" class="cw-view">
-      <div class="cw-status-bar">
-        <span id="cw-report-meta"></span>
-        <button type="button" class="cw-refresh-btn" onclick="loadPortalData(0)">Refresh Data</button>
-      </div>
-      <div id="cw-report-container"></div>
-    </section>
-
-    <section id="view-reorder" class="cw-view">
-      <div class="cw-card">
-        <h1>Quick Reorder Links</h1>
-        <p>Direct links for restocking your 13,000-gallon Las Vegas pool chemicals and WaterGuru C5+ cassettes.</p>
-        <div id="cw-reorder-container"></div>
-      </div>
-    </section>
-
-    <section id="view-ranges" class="cw-view">
-      <div class="cw-card">
-        <h1>Target &amp; Acceptable Ranges</h1>
-        <p>Customized chemistry targets for a 13,000-gallon uniform-depth plaster pool with Jandy Ozone + UV and 50 ppm borates.</p>
-        <table class="cw-table">
-          <thead>
-            <tr>
-              <th>Parameter</th>
-              <th>Target Range</th>
-              <th>Notes / Seasonal Rules</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>Free Chlorine (FC)</strong></td><td>1.0–3.0 ppm (Winter)<br>2.5–4.5 ppm (Summer)</td><td>Supplemented by Jandy JAOPX200 Ozone + UV; top off when FC dips to 1.0–1.2 ppm in cold water (&lt;65&deg;F).</td></tr>
-            <tr><td><strong>pH</strong></td><td>7.5–7.7 (ideal 7.5)</td><td>Dose 31.45% muriatic acid at 7.8+ pH; 50 ppm borates buffer pH rise.</td></tr>
-            <tr><td><strong>Carbonate Alkalinity</strong></td><td>70–100 ppm (ideal 80)</td><td>Adjusted TA = Raw WaterGuru TA minus ~18 ppm borate contribution (at 50 ppm borates).</td></tr>
-            <tr><td><strong>Calcium Hardness (CH)</strong></td><td>240–300 ppm (ideal 270)</td><td>Cold-water optical safeguard pauses automatic CH dosing below 65&deg;F while LSI &gt; -0.45.</td></tr>
-            <tr><td><strong>Cyanuric Acid (CYA)</strong></td><td>30–50 ppm (ideal 40)</td><td>Cold-water optical safeguard pauses automatic CYA dosing below 65&deg;F (3-day confirmation required).</td></tr>
-            <tr><td><strong>Borates</strong></td><td>50 ppm</td><td>Maintained with granular boric acid for pH buffering and algae suppression.</td></tr>
-            <tr><td><strong>LSI</strong></td><td>-0.30 to +0.30</td><td>Protects Spring 2026 plaster finish across seasonal temperature swings.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="view-equipment" class="cw-view">
-      <div class="cw-card">
-        <h1>Pool Equipment &amp; Maintenance Reference</h1>
-        <p>13,000-gallon uniform-depth outdoor plaster pool with spa-to-pool spillover (Las Vegas, NV).</p>
-        <table class="cw-table">
-          <thead>
-            <tr>
-              <th>System</th>
-              <th>Model / Specification</th>
-              <th>Replacement / Maintenance</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>Water Monitor</strong></td><td>WaterGuru SENSE S2</td><td>WaterGuru Cassette C5+ (3-pack)</td></tr>
-            <tr><td><strong>Sanitation (AOP)</strong></td><td>Jandy JAOPX200 Ozone + UV (215 mg/hr)</td><td>2&times; Jandy Kit R0991800 UV lamps</td></tr>
-            <tr><td><strong>Cartridge Filter</strong></td><td>Jandy CL460 (460 sq. ft., 150 GPM max)</td><td>4&times; Jandy R0554600 replacement cartridges</td></tr>
-            <tr><td><strong>Heater</strong></td><td>Jandy JXiQ400NK (400,000 BTU Natural Gas)</td><td>Annual burner &amp; header inspection</td></tr>
-            <tr><td><strong>Automation &amp; Valves</strong></td><td>Jandy AquaLink RS (6612F) + iAquaLink 3.0 (iQ30)</td><td>2&times; Jandy JVA2444 24 VAC valve actuators</td></tr>
-            <tr><td><strong>Variable-Speed Pump</strong></td><td>Century M48AB29A04 / Hayward SP3220Z1ECM3 (2.70 THP)</td><td>Scheduled Clean Mode aligned with WaterGuru test window</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const GAS_HOST = 'script.' + 'google.com';
-    const CW_STAGING_ID = 'AKfycbyDEWwtB4FDJBLBJKbYCnmCYQrdGpUlEF6J9TOo12cy2eDrGjEYGVmyS3DaDTrgWg15';
-    const API_URL = 'https://' + GAS_HOST + '/macros/s/' + CW_STAGING_ID + '/exec?format=json&env=staging';
-
-    let currentTab = 'report';
-
-    function showTab(tabName) {
-      currentTab = tabName;
-      ['report', 'reorder', 'ranges', 'equipment'].forEach(function (t) {
-        document.getElementById('view-' + t).classList.toggle('active', t === tabName);
-        document.getElementById('tab-' + t).classList.toggle('active', t === tabName);
-      });
-      window.scrollTo(0, 0);
-    }
-
-    function renderReorderLinks(links) {
-      const container = document.getElementById('cw-reorder-container');
-      container.innerHTML = '';
-      if (!Array.isArray(links) || links.length === 0) {
-        container.innerHTML = '<p>No reorder links configured.</p>';
-        return;
-      }
-
-      const grouped = {};
-      links.forEach(function (item) {
-        const cat = item.category || 'Supplies';
-        if (!grouped[cat]) grouped[cat] = [];
-        grouped[cat].push(item);
-      });
-
-      Object.keys(grouped).forEach(function (cat) {
-        const groupEl = document.createElement('div');
-        groupEl.className = 'cw-reorder-group';
-
-        const heading = document.createElement('div');
-        heading.className = 'cw-reorder-cat';
-        heading.textContent = cat;
-        groupEl.appendChild(heading);
-
-        grouped[cat].forEach(function (item) {
-          const row = document.createElement('div');
-          row.className = 'cw-reorder-item';
-
-          const label = document.createElement('span');
-          label.className = 'cw-reorder-label';
-          label.textContent = item.label;
-
-          const btn = document.createElement('a');
-          btn.className = 'cw-btn-primary';
-          btn.href = item.url;
-          btn.target = '_blank';
-          btn.rel = 'noopener noreferrer';
-          btn.textContent = 'Order / View \u2197';
-
-          row.appendChild(label);
-          row.appendChild(btn);
-          groupEl.appendChild(row);
-        });
-
-        container.appendChild(groupEl);
-      });
-    }
-
-    async function loadPortalData(retryCount) {
-      const attempt = retryCount || 0;
-      const loadingEl = document.getElementById('cw-loading');
-      const errorEl = document.getElementById('cw-error');
-      loadingEl.style.display = 'block';
-      errorEl.style.display = 'none';
-
-      try {
-        const res = await fetch(API_URL, { redirect: 'follow', cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        loadingEl.style.display = 'none';
-
-        if (!data || !data.ok || !data.portalData) {
-          throw new Error((data && data.error) ? data.error : 'Invalid response payload');
-        }
-
-        const p = data.portalData;
-        document.getElementById('cw-report-meta').textContent =
-          (p.latestReportName || 'Latest Report') + (p.latestReportDate ? ' \u00b7 ' + p.latestReportDate : '');
-        document.getElementById('cw-report-container').innerHTML =
-          p.latestReportHtml || '<div class="cw-card"><p>No report generated yet.</p></div>';
-
-        const chartsLink = document.getElementById('nav-charts-link');
-        if (p.chartsPageUrl) chartsLink.href = p.chartsPageUrl;
-
-        const sheetLink = document.getElementById('nav-sheet-link');
-        if (p.sheetUrl) sheetLink.href = p.sheetUrl;
-
-        const uploadLink = document.getElementById('nav-upload-link');
-        if (p.uploadFormUrl) {
-          uploadLink.href = p.uploadFormUrl;
-        } else {
-          uploadLink.style.display = 'none';
-        }
-
-        renderReorderLinks(data.reorderLinks || []);
-        showTab(currentTab);
-      } catch (err) {
-        if (attempt < 2) {
-          setTimeout(function () { loadPortalData(attempt + 1); }, 800);
-          return;
-        }
-        loadingEl.style.display = 'none';
-        errorEl.textContent = 'Unable to load ClearWater Dosing report (' + (err && err.message ? err.message : err) + '). Click Refresh Data to try again.';
-        errorEl.style.display = 'block';
-      }
-    }
-
-    window.addEventListener('pageshow', function () {
-      loadPortalData(0);
-    });
-  </script>
-</body>
-</html>
+    <nav class="cw-nav-row" aria-label="Portal pages">
+      <button type="button" id="tab-report" onclick="showTab('report')" class="cw-nav-btn active">Latest Report</button>
+      <button type="button" id="tab-charts" onclick="showTab('charts')" class="cw-nav-btn">Charts</button>
+      <details class="cw-dropdown" id="cw-ref-dropdown">
+        <summary id="tab-ref-group" class="cw-nav-btn">Reports &amp; Reference &#9662;</summary>
+        <div class="cw-dropdown-menu">
+          <a href="#ranges" id="tab-ranges" onclick="showTab('ranges'); return false;">Chemistry Ranges</a>
+          <a href="#comparison" id="tab-comparison" onclick="showTab('comparison'); return false;">Pool Comparison</a>
+          <a href="#equipment" id="tab-equipment" onclick="showTab('equipment'); return false;">Equipment Schedule</a>
+          <a href="#sheet" id="tab-sheet" onclick="showTab('sheet'); return false;">Logger Sheet</a>
+          <a href="#reorder" id="tab-reorder" onclick="showTab('reorder'); return false;">Quick Reorder</a>
+        </div>
+      </details>
+      <a id="cw-upload-link" href="#" target="_blank" rel="noopener noreferrer" class="cw-nav-btn">Upload Screenshot &#8599;</a>
+    </nav>
+  </div>
+</header>
