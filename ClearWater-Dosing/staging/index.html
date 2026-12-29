@@ -336,7 +336,7 @@
       </div>
       <nav class="cw-nav-row" aria-label="Portal pages">
         <button type="button" id="tab-report" class="cw-nav-btn active" onclick="showTab('report')">Latest Report</button>
-        <button type="button" id="tab-charts" class="cw-tab-btn" onclick="showTab('charts')">Charts</button>
+        <button type="button" id="tab-charts" class="cw-nav-btn" onclick="showTab('charts')">Charts</button>
         <details class="cw-dropdown" id="cw-ref-dropdown">
           <summary id="tab-ref-group" class="cw-nav-btn">Reports &amp; Reference &#9662;</summary>
           <div class="cw-dropdown-menu">
@@ -439,15 +439,21 @@
     const API_URL = 'https://' + GAS_HOST + '/macros/s/' + CW_STAGING_ID + '/exec?format=json&env=staging';
 
     let currentTab = 'report';
+    let chartsUrl = '';
 
     function showTab(tabName) {
       currentTab = tabName;
-      ['report', 'comparison', 'equipment', 'reorder'].forEach(function (t) {
+      ['report', 'charts', 'comparison', 'equipment', 'reorder'].forEach(function (t) {
         const viewEl = document.getElementById('view-' + t);
         if (viewEl) viewEl.classList.toggle('active', t === tabName);
         const tabEl = document.getElementById('tab-' + t);
         if (tabEl) tabEl.classList.toggle('active', t === tabName);
       });
+
+      if (tabName === 'charts' && chartsUrl) {
+        const frame = document.getElementById('cw-charts-frame');
+        if (frame && !frame.src) frame.src = chartsUrl;
+      }
 
       const isSubmenu = ['comparison', 'equipment', 'reorder'].indexOf(tabName) !== -1;
       const groupBtn = document.getElementById('tab-ref-group');
@@ -543,8 +549,13 @@
         document.getElementById('cw-report-container').innerHTML =
           p.latestReportHtml || '<div class="cw-card"><p>No report generated yet.</p></div>';
 
-        const chartsLink = document.getElementById('nav-charts-link');
-        if (p.chartsPageUrl) chartsLink.href = p.chartsPageUrl;
+        if (p.chartsPageUrl) {
+          chartsUrl = p.chartsPageUrl;
+          if (currentTab === 'charts') {
+            const cf = document.getElementById('cw-charts-frame');
+            if (cf) cf.src = chartsUrl;
+          }
+        }
 
         const sheetLink = document.getElementById('nav-sheet-link');
         if (p.sheetUrl) sheetLink.href = p.sheetUrl;
