@@ -55,6 +55,7 @@ const TOOLS = [
 ];
 
 const IDEAS_PROPERTY_KEY = 'PROJECT_IDEAS';
+const TASKS_PROPERTY_KEY = 'PROJECT_TASKS';
 const IDEA_PASSCODE_KEY = 'IDEA_PASSCODE';
 
 /**
@@ -94,6 +95,14 @@ function jsonOut_(obj) {
  */
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : '';
+  if (action === 'verify_passcode') {
+    try {
+      verifyIdeaPasscode_(e.parameter.passcode || '');
+      return jsonOut_({ ok: true });
+    } catch (err) {
+      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+    }
+  }
   if (action === 'list') {
     return jsonOut_({ ok: true, ideas: getIdeas() });
   }
@@ -113,6 +122,41 @@ function doGet(e) {
     try {
       const updated = deleteIdea(e.parameter.id || '', e.parameter.passcode || '');
       return jsonOut_({ ok: true, ideas: updated });
+    } catch (err) {
+      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+    }
+  }
+  if (action === 'tasks_list') {
+    return jsonOut_({ ok: true, tasks: getTasks() });
+  }
+  if (action === 'tasks_add') {
+    try {
+      const updated = addTask(e.parameter || {}, e.parameter.passcode || '');
+      return jsonOut_({ ok: true, tasks: updated });
+    } catch (err) {
+      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+    }
+  }
+  if (action === 'tasks_update') {
+    try {
+      const updated = updateTask(e.parameter || {}, e.parameter.passcode || '');
+      return jsonOut_({ ok: true, tasks: updated });
+    } catch (err) {
+      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+    }
+  }
+  if (action === 'tasks_delete') {
+    try {
+      const updated = deleteTask(e.parameter.id || '', e.parameter.passcode || '');
+      return jsonOut_({ ok: true, tasks: updated });
+    } catch (err) {
+      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+    }
+  }
+  if (action === 'tasks_reorder') {
+    try {
+      const updated = reorderTasks(e.parameter.ids || '', e.parameter.passcode || '');
+      return jsonOut_({ ok: true, tasks: updated });
     } catch (err) {
       return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
     }
@@ -218,6 +262,202 @@ function deleteIdea(ideaId, passcode) {
     PropertiesService.getScriptProperties().setProperty(IDEAS_PROPERTY_KEY, JSON.stringify(ideas));
     console.log('Deleted idea ' + targetId + '.');
     return ideas;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Clamps a numeric task priority to the 1–10 range (1 = highest, 10 = lowest).
+ *
+ * @param {*} raw Raw priority input.
+ * @returns {number} Normalized integer between 1 and 10.
+ */
+function normalizeTaskPriority_(raw) {
+  const num = parseInt(raw, 10);
+  if (isNaN(num)) return 5;
+  if (num < 1) return 1;
+  if (num > 10) return 10;
+  return num;
+}
+
+/**
+ * Normalizes a task status value.
+ *
+ * @param {*} raw Raw status input.
+ * @returns {string} 'To Do', 'In Progress', or 'Done'.
+ */
+function normalizeTaskStatus_(raw) {
+  const val = String(raw || '').trim().toLowerCase();
+  if (val === 'in progress') return 'In Progress';
+  if (val === 'done') return 'Done';
+  return 'To Do';
+}
+
+/**
+ * Parses comma-separated or array tags into a trimmed string array.
+ *
+ * @param {*} raw Raw tags input.
+ * @returns {Array<string>} Cleaned tag list.
+ */
+function parseTaskTags_(raw) {
+  if (Array.isArray(raw)) {
+    return raw.map(function (t) { return String(t || '').trim(); }).filter(Boolean);
+  }
+  return String(raw || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+}
+
+/**
+ * Retrieves all saved tasks from Script Properties.
+ *
+ * @returns {Array<Object>} Array of saved task objects.
+ */
+function getTasks() {
+  const raw = PropertiesService.getScriptProperties().getProperty(TASKS_PROPERTY_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.error('Failed to parse saved tasks: ' + err.message);
+    return [];
+  }
+}
+
+/**
+ * Adds a new task (optionally linked to a parent Idea) to Script Properties.
+ *
+ * @param {Object} payload Task details.
+ * @param {string} passcode Owner passcode for write access.
+ * @returns {Array<Object>} Updated array of saved tasks.
+ */
+function addTask(payload, passcode) {
+  verifyIdeaPasscode_(passcode);
+
+  const title = payload && payload.title ? String(payload.title).trim() : '';
+  if (!title) {
+    throw new Error('Please enter a task name.');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const tasks = getTasks();
+    tasks.unshift({
+      id: Utilities.getUuid(),
+      title: title,
+      description: payload && payload.description ? String(payload.description).trim() : '',
+      priority: normalizeTaskPriority_(payload && payload.priority),
+      status: normalizeTaskStatus_(payload && payload.status),
+      ideaId: payload && payload.ideaId ? String(payload.ideaId).trim() : '',
+      ideaTitle: payload && payload.ideaTitle ? String(payload.ideaTitle).trim() : '',
+      url: payload && payload.url ? String(payload.url).trim() : '',
+      tags: parseTaskTags_(payload && payload.tags),
+      createdAt: new Date().toISOString()
+    });
+    PropertiesService.getScriptProperties().setProperty(TASKS_PROPERTY_KEY, JSON.stringify(tasks));
+    return tasks;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Updates an existing task by ID.
+ *
+ * @param {Object} payload Updated task fields including id.
+ * @param {string} passcode Owner passcode for write access.
+ * @returns {Array<Object>} Updated array of saved tasks.
+ */
+function updateTask(payload, passcode) {
+  verifyIdeaPasscode_(passcode);
+
+  const targetId = payload && payload.id ? String(payload.id).trim() : '';
+  const title = payload && payload.title ? String(payload.title).trim() : '';
+  if (!targetId) throw new Error('Task ID is required.');
+  if (!title) throw new Error('Please enter a task name.');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const tasks = getTasks().map(function (item) {
+      if (item.id !== targetId) return item;
+      return {
+        id: item.id,
+        title: title,
+        description: payload.description !== undefined ? String(payload.description).trim() : (item.description || ''),
+        priority: normalizeTaskPriority_(payload.priority),
+        status: normalizeTaskStatus_(payload.status),
+        ideaId: payload.ideaId !== undefined ? String(payload.ideaId).trim() : (item.ideaId || ''),
+        ideaTitle: payload.ideaTitle !== undefined ? String(payload.ideaTitle).trim() : (item.ideaTitle || ''),
+        url: payload.url !== undefined ? String(payload.url).trim() : (item.url || ''),
+        tags: parseTaskTags_(payload.tags),
+        createdAt: item.createdAt || new Date().toISOString()
+      };
+    });
+    PropertiesService.getScriptProperties().setProperty(TASKS_PROPERTY_KEY, JSON.stringify(tasks));
+    return tasks;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Deletes a saved task by ID.
+ *
+ * @param {string} taskId The unique ID of the task to remove.
+ * @param {string} passcode Owner passcode for write access.
+ * @returns {Array<Object>} Updated array of saved tasks.
+ */
+function deleteTask(taskId, passcode) {
+  verifyIdeaPasscode_(passcode);
+
+  const targetId = taskId ? String(taskId) : '';
+  if (!targetId) return getTasks();
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const tasks = getTasks().filter(function (item) {
+      return item.id !== targetId;
+    });
+    PropertiesService.getScriptProperties().setProperty(TASKS_PROPERTY_KEY, JSON.stringify(tasks));
+    return tasks;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Reorders saved tasks according to a comma-separated list of IDs.
+ *
+ * @param {string} idsCsv Comma-separated task IDs in desired order.
+ * @param {string} passcode Owner passcode for write access.
+ * @returns {Array<Object>} Reordered array of saved tasks.
+ */
+function reorderTasks(idsCsv, passcode) {
+  verifyIdeaPasscode_(passcode);
+
+  const order = String(idsCsv || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const tasks = getTasks();
+    const byId = {};
+    tasks.forEach(function (t) { byId[t.id] = t; });
+    const reordered = [];
+    const seen = {};
+    order.forEach(function (id) {
+      if (byId[id] && !seen[id]) {
+        reordered.push(byId[id]);
+        seen[id] = true;
+      }
+    });
+    tasks.forEach(function (t) {
+      if (!seen[t.id]) reordered.push(t);
+    });
+    PropertiesService.getScriptProperties().setProperty(TASKS_PROPERTY_KEY, JSON.stringify(reordered));
+    return reordered;
   } finally {
     lock.releaseLock();
   }
