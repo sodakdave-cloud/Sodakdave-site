@@ -6,15 +6,16 @@
   <title>Dave Butterfield | Projects</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --surface: #ffffff;
+      --nav-bg: #0f172a;
       --text: #0f172a;
       --muted: #475569;
-      --border: #e2e8f0;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --tag-bg: #eff6ff;
-      --tag-text: #1e40af;
+      --border: #cbd5e1;
+      --accent: #0369a1;
+      --accent-hover: #0284c7;
+      --tag-bg: #e0f2fe;
+      --tag-text: #0369a1;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,8 +31,9 @@
     }
 
     header {
-      background-color: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background-color: var(--nav-bg);
+      color: #ffffff;
+      border-bottom: 1px solid #1e293b;
       position: sticky;
       top: 0;
       z-index: 10;
@@ -40,38 +42,42 @@
     .nav-container {
       max-width: 960px;
       margin: 0 auto;
-      padding: 1rem 1.5rem;
+      padding: 0.9rem 1.5rem;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 0.75rem;
     }
 
     .brand {
       font-size: 1.125rem;
       font-weight: 700;
-      color: var(--text);
+      color: #ffffff;
       background: none;
       border: none;
       cursor: pointer;
       padding: 0;
+      display: inline-flex;
+      align-items: center;
     }
 
-    nav { display: flex; gap: 0.75rem; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
     .nav-btn {
-      background: none;
-      border: none;
-      padding: 0.5rem 0.875rem;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 0.45rem 0.875rem;
       border-radius: 6px;
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #e2e8f0;
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .nav-btn:hover { background-color: var(--bg); color: var(--text); }
-    .nav-btn.active { background-color: var(--tag-bg); color: var(--accent); }
+    .nav-btn:hover { background-color: #334155; color: #ffffff; }
+    .nav-btn.active { background-color: #0284c7; border-color: #0284c7; color: #ffffff; }
 
     main {
       max-width: 960px;
@@ -123,6 +129,25 @@
 
     .btn-primary:hover { background-color: var(--accent-hover); }
     .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.875rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover { background-color: var(--bg); }
+    .btn-secondary:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .highlights {
       display: grid;
@@ -192,6 +217,12 @@
     }
 
     .project-link:hover { background-color: var(--accent-hover); }
+    .project-link.disabled {
+      background-color: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: default;
+    }
 
     .ideas-form-card {
       background-color: var(--surface);
@@ -220,14 +251,79 @@
     .ideas-status { font-size: 0.875rem; color: var(--muted); }
     .ideas-status.error { color: #dc2626; }
 
-    .ideas-toolbar {
+    .ideas-toolbar, .tools-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
       flex-wrap: wrap;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
     }
+
+    .tools-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .projects-edit-only, .tools-edit-only, .ideas-edit-only {
+      display: none !important;
+    }
+
+    body.projects-editing .projects-edit-only,
+    body.tools-editing .tools-edit-only,
+    body.ideas-editing .ideas-edit-only {
+      display: inline-flex !important;
+    }
+
+    body:not(.projects-editing) #project-form-card,
+    body:not(.tools-editing) #tool-form-card,
+    body:not(.ideas-editing) #idea-form-card {
+      display: none !important;
+    }
+
+    .tool-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .tool-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-edit {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.375rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .btn-edit:hover { background-color: var(--tag-bg); color: var(--accent); border-color: #7dd3fc; }
+
+    .btn-delete {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.375rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .btn-delete:hover { background-color: #fef2f2; color: #dc2626; border-color: #fecaca; }
 
     .ideas-filter-wrap { display: flex; align-items: center; gap: 0.5rem; }
     .ideas-filter-wrap select { width: auto; min-width: 180px; }
@@ -246,66 +342,6 @@
     .idea-date { font-size: 0.8rem; color: var(--muted); }
     .idea-notes { white-space: pre-wrap; }
 
-    .btn-delete {
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.375rem 0.75rem;
-      font-family: inherit;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .btn-delete:hover { background-color: #fef2f2; color: #dc2626; border-color: #fecaca; }
-
-    .manual-back-row { margin-bottom: 1.5rem; }
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background-color: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.5rem 0.875rem;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .manual-hero, .manual-section {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.75rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .manual-toc {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.25rem 1.5rem;
-      margin-bottom: 1.75rem;
-    }
-
-    .manual-toc ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem 1rem; }
-    .manual-toc a { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
-    .manual-list { padding-left: 1.25rem; margin-bottom: 1rem; }
-    .manual-list li { font-size: 0.9375rem; margin-bottom: 0.5rem; }
-    .manual-callout { background-color: var(--tag-bg); border-left: 4px solid var(--accent); border-radius: 6px; padding: 0.875rem 1rem; margin: 1rem 0; font-size: 0.9rem; }
-    .manual-table-wrap { overflow-x: auto; margin: 0.75rem 0 1rem; }
-    .manual-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .manual-table th, .manual-table td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
-    .manual-table th { background-color: var(--bg); font-weight: 600; }
-    .manual-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.875rem; margin-top: 1rem; }
-    .manual-stat { background-color: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.875rem 1rem; }
-    .manual-stat-label { font-size: 0.8rem; color: var(--muted); }
-    .manual-stat-value { font-size: 1.125rem; font-weight: 700; }
-
     footer {
       border-top: 1px solid var(--border);
       background-color: var(--surface);
@@ -319,14 +355,6 @@
       .hero { padding: 2rem 1.5rem; }
       .hero h1 { font-size: 1.75rem; }
       .form-grid { grid-template-columns: 1fr; }
-    }
-
-    @media print {
-      @page { margin: 0.5in; }
-      header, footer, .manual-back-row, .manual-toc { display: none !important; }
-      main { max-width: 100%; margin: 0; padding: 0; }
-      .manual-hero, .manual-section { border: none; padding: 0; }
-      #sec-5 { break-before: page; page-break-before: always; }
     }
   </style>
 </head>
@@ -365,7 +393,7 @@
         </div>
         <div class="highlight-card">
           <h2>Direct Links</h2>
-          <p>Each project card includes a short summary, topic tags, and a direct link to open it.</p>
+          <p>Each project card includes a summary, topic tags, and a direct link to open it.</p>
         </div>
       </div>
     </section>
@@ -375,6 +403,40 @@
         <h1 id="projects-heading">Projects</h1>
         <p>Select any project below to open it.</p>
       </div>
+      <div class="tools-toolbar">
+        <div class="tools-toolbar-actions">
+          <button type="button" id="projects-edit-toggle-btn" class="btn-secondary" onclick="toggleProjectsEditMode()">Edit Projects</button>
+          <button type="button" id="project-add-new-btn" class="btn-primary projects-edit-only" onclick="openAddProjectForm()">+ Add New</button>
+        </div>
+        <span id="project-status" class="ideas-status" aria-live="polite"></span>
+      </div>
+      <div id="project-form-card" class="ideas-form-card" style="display:none;">
+        <h2 id="project-form-heading">Add a New Project</h2>
+        <form id="project-form" onsubmit="handleProjectSubmit(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="project-title">Project Name</label>
+              <input type="text" id="project-title" class="form-control" required placeholder="e.g., ClearWater Dosing">
+            </div>
+            <div class="form-group">
+              <label for="project-url">URL (optional)</label>
+              <input type="url" id="project-url" class="form-control" placeholder="https://...">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="project-tags">Tags (comma-separated)</label>
+            <input type="text" id="project-tags" class="form-control" placeholder="Web App, Automation, Google Sheets">
+          </div>
+          <div class="form-group">
+            <label for="project-desc">Description</label>
+            <textarea id="project-desc" class="form-control" rows="3" placeholder="What does this project do?"></textarea>
+          </div>
+          <div class="ideas-form-actions">
+            <button type="submit" id="project-submit-btn" class="btn-primary">Save Project</button>
+            <button type="button" class="btn-secondary" onclick="cancelProjectEdit()">Cancel</button>
+          </div>
+        </form>
+      </div>
       <div id="projects-grid" class="projects-grid"></div>
     </section>
 
@@ -382,6 +444,40 @@
       <div class="page-header">
         <h1 id="tools-heading">Tools</h1>
         <p>Core tools and platforms used for development and projects.</p>
+      </div>
+      <div class="tools-toolbar">
+        <div class="tools-toolbar-actions">
+          <button type="button" id="tools-edit-toggle-btn" class="btn-secondary" onclick="toggleToolsEditMode()">Edit Tools</button>
+          <button type="button" id="tool-add-new-btn" class="btn-primary tools-edit-only" onclick="openAddToolForm()">+ Add New</button>
+        </div>
+        <span id="tool-status" class="ideas-status" aria-live="polite"></span>
+      </div>
+      <div id="tool-form-card" class="ideas-form-card" style="display:none;">
+        <h2 id="tool-form-heading">Add a New Tool</h2>
+        <form id="tool-form" onsubmit="handleToolSubmit(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="tool-title">Tool Name</label>
+              <input type="text" id="tool-title" class="form-control" required placeholder="e.g., GitHub, ChatGPT">
+            </div>
+            <div class="form-group">
+              <label for="tool-url">URL</label>
+              <input type="url" id="tool-url" class="form-control" required placeholder="https://...">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="tool-tags">Tags (comma-separated)</label>
+            <input type="text" id="tool-tags" class="form-control" placeholder="AI, Hosting, Automation">
+          </div>
+          <div class="form-group">
+            <label for="tool-desc">Description</label>
+            <textarea id="tool-desc" class="form-control" rows="2" placeholder="What do you use this tool for?"></textarea>
+          </div>
+          <div class="ideas-form-actions">
+            <button type="submit" id="tool-submit-btn" class="btn-primary">Save Tool</button>
+            <button type="button" class="btn-secondary" onclick="cancelToolEdit()">Cancel</button>
+          </div>
+        </form>
       </div>
       <div id="tools-grid" class="projects-grid"></div>
     </section>
@@ -391,8 +487,15 @@
         <h1 id="ideas-heading">Ideas</h1>
         <p>Log ideas for future projects or enhancements to existing projects.</p>
       </div>
-      <div class="ideas-form-card">
-        <h2>Add a New Idea</h2>
+      <div class="tools-toolbar">
+        <div class="tools-toolbar-actions">
+          <button type="button" id="ideas-edit-toggle-btn" class="btn-secondary" onclick="toggleIdeasEditMode()">Edit Ideas</button>
+          <button type="button" id="idea-add-new-btn" class="btn-primary ideas-edit-only" onclick="openAddIdeaForm()">+ Add New</button>
+        </div>
+        <span id="idea-status" class="ideas-status" aria-live="polite"></span>
+      </div>
+      <div id="idea-form-card" class="ideas-form-card" style="display:none;">
+        <h2 id="idea-form-heading">Add a New Idea</h2>
         <form id="idea-form" onsubmit="handleIdeaSubmit(event)">
           <div class="form-grid">
             <div class="form-group">
@@ -410,7 +513,7 @@
           </div>
           <div class="ideas-form-actions">
             <button type="submit" id="idea-submit-btn" class="btn-primary">Save Idea</button>
-            <span id="idea-status" class="ideas-status" aria-live="polite"></span>
+            <button type="button" class="btn-secondary" onclick="cancelIdeaEdit()">Cancel</button>
           </div>
         </form>
       </div>
@@ -423,102 +526,280 @@
       </div>
       <div id="ideas-grid" class="projects-grid"></div>
     </section>
-
-    <section id="view-rv-solar" class="view" aria-labelledby="rv-solar-heading">
-      <!-- PASTE YOUR RvSolar.html CONTENTS HERE -->
-    </section>
   </main>
 
   <footer>&copy; <span id="year"></span> Dave Butterfield</footer>
-
   <script>
-    const IDEAS_API_URL = 'YOUR_LANDING_PAGE_EXEC_URL';
+    const GAS_HOST = 'script.' + 'google.com';
+    const DEPLOYMENT_ID = 'AKfycbwTQN2XN4GzrHA-j9fJMpUsLgOFoSvSarRpkx5nwfBdbklegKOpNQ6xoTeJfHhdhTLD';
+    const API_URL = 'https://' + GAS_HOST + '/macros/s/' + DEPLOYMENT_ID + '/exec';
+    const CURRENT_ENV = 'production';
     const IDEA_PASSCODE_STORAGE_KEY = 'sodakdave_idea_passcode';
 
-    const PROJECTS = [
+    let projectsList = [
       {
+        id: 'default_project_1',
         title: 'ClearWater Dosing',
         description: 'Automated pool chemistry monitor, tracker, and dosing report generator. Collects readings via WaterGuru cloud polling and OCR screenshot processing, calculates LSI and chemical doses with cold-water and suspicious-reading guardrails, and delivers email notifications, Safari-ready web reports, Google Sheets logging, and yearly trend charts.',
         tags: ['Web App', 'Automation', 'OCR', 'Google Sheets', 'Email Alerts'],
-        url: 'https://sodakdave.com/ClearWater-Dosing/'
+        url: './ClearWater-Dosing/'
       },
       {
+        id: 'default_project_2',
         title: 'Heirloom',
         description: 'Heirloom is a voice-first collaborative memoir studio that helps families preserve life stories, photographs, and family trees for future generations. Through guided interviews, a permanent verbatim archive, and shared family contributions, it turns spoken memories into a documentary story alongside private succession tools for drafting an editable eulogy, obituary, and Celebration of Life tribute.',
         tags: ['Web App', 'Voice-First', 'Memoir', 'Family Archive'],
-        url: 'https://heirloom-1227.ai.studio'
+        url: 'https://ai.studio'
       },
       {
+        id: 'default_project_3',
         title: 'Thor XG32 RV Solar',
-        description: 'Complete RV Electrical & Solar Master Installation Manual (Rev 12) for a 2021 Thor Magnitude / Omni XG32. Covers Stages 0–5 including 1,200W to 1,920W roof solar, Renogy Rover 100A MPPT, 600Ah LiFePO4 bank, Xantrex Freedom X 2000 inverter, 4-circuit AC sub-panel with Micro-Air EasyStart, Intellitec AESS load shedding, and 22-ft trailer DC-DC umbilical integration.',
-        tags: ['RV Solar', 'LiFePO4', 'Installation Manual', 'Stages 0-5'],
-        url: './RvSolar.html' 
+        description: 'Complete RV Electrical & Solar Master Installation Manual (Rev 13) for a 2021 Thor Magnitude / Omni XG32. Covers Phases 1–8 including 1,200W to 3,120W roof solar, Renogy Rover 100A & 60A MPPTs, 600Ah LiFePO4 bank, Xantrex Freedom X 2000 inverter, 4-circuit AC sub-panel with Micro-Air EasyStart, Intellitec AESS load shedding, 22-ft trailer DC-DC umbilical, and multi-shunt Victron telemetry.',
+        tags: ['RV Solar', 'LiFePO4', 'Installation Manual', 'Phases 1-8'],
+        url: './RvSolar.html'
       }
     ];
 
-    const TOOLS = [
+    let toolsList = [
       {
+        id: 'default_tool_1',
         title: 'Google AI',
         description: 'AI-powered search and conversational assistant used for research, brainstorming, and project planning.',
         tags: ['AI', 'Research', 'Planning'],
-        url: 'https://google.com'
+        url: 'https://www.' + 'google.com'
       },
       {
+        id: 'default_tool_2',
         title: 'Google Apps Script',
         description: 'Cloud-based JavaScript platform for building Google Workspace automations, web apps, and integrations.',
         tags: ['Development', 'Automation', 'Web Apps'],
-        url: 'https://google.com'
+        url: 'https://' + GAS_HOST + '/home/'
       },
       {
+        id: 'default_tool_3',
         title: 'Google AI Studio',
         description: 'Prototyping environment for building and managing Gemini-powered apps and workflows.',
         tags: ['AI', 'Prototyping', 'Apps'],
-        url: 'https://google.com'
+        url: 'https://aistudio.' + 'google.com'
       },
       {
+        id: 'default_tool_4',
         title: 'Google Drive',
         description: 'Central cloud storage for project documentation, schematics, manuals, and shared assets.',
         tags: ['Storage', 'Docs', 'Assets'],
-        url: 'https://google.com'
+        url: 'https://drive.' + 'google.com'
+      },
+      {
+        id: 'default_tool_5',
+        title: 'GitHub',
+        description: 'Code hosting and version control platform for managing repositories and project deployments.',
+        tags: ['Code', 'Version Control', 'Repositories'],
+        url: 'https://github.com'
       }
     ];
 
     let ideasList = [];
+    let editingProjectId = null;
+    let isProjectsEditMode = false;
+    let editingToolId = null;
+    let isToolsEditMode = false;
+    let editingIdeaId = null;
+    let isIdeasEditMode = false;
+
+    async function callLandingApi_(paramsObj) {
+      const params = new URLSearchParams(Object.assign({ env: CURRENT_ENV }, paramsObj));
+      const res = await fetch(API_URL + '?' + params.toString());
+      const data = await res.json();
+      if (!data || !data.ok) {
+        throw new Error((data && data.error) ? data.error : 'Request failed.');
+      }
+      return data;
+    }
 
     function getIdeaPasscode() {
       let cached = '';
       try { cached = sessionStorage.getItem(IDEA_PASSCODE_STORAGE_KEY) || ''; } catch (e) {}
       if (cached) return cached;
-      const entered = window.prompt('Enter owner passcode to save or delete ideas:');
-      if (!entered || !String(entered).trim()) return null;
+
+      const entered = window.prompt('Enter owner passcode:');
+      if (!entered) return null;
       const trimmed = String(entered).trim();
+      if (!trimmed) return null;
       try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, trimmed); } catch (e) {}
       return trimmed;
     }
 
+    function exitProjectsEditMode() {
+      isProjectsEditMode = false;
+      document.body.classList.remove('projects-editing');
+      cancelProjectEdit();
+      const toggleBtn = document.getElementById('projects-edit-toggle-btn');
+      if (toggleBtn) {
+        toggleBtn.disabled = false;
+        toggleBtn.textContent = 'Edit Projects';
+      }
+    }
+
+    async function toggleProjectsEditMode() {
+      const toggleBtn = document.getElementById('projects-edit-toggle-btn');
+      if (isProjectsEditMode) {
+        exitProjectsEditMode();
+        return;
+      }
+
+      const entered = window.prompt('Enter owner passcode to edit projects:');
+      if (!entered || !String(entered).trim()) return;
+      const trimmed = String(entered).trim();
+
+      toggleBtn.disabled = true;
+      toggleBtn.textContent = 'Checking...';
+      try {
+        await callLandingApi_({ action: 'verify_passcode', passcode: trimmed });
+        toggleBtn.disabled = false;
+        try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, trimmed); } catch (e) {}
+        isProjectsEditMode = true;
+        document.body.classList.add('projects-editing');
+        toggleBtn.textContent = 'Done Editing';
+      } catch (err) {
+        toggleBtn.disabled = false;
+        toggleBtn.textContent = 'Edit Projects';
+        window.alert(err && err.message ? err.message : 'Incorrect passcode.');
+      }
+    }
+
+    function exitToolsEditMode() {
+      isToolsEditMode = false;
+      document.body.classList.remove('tools-editing');
+      cancelToolEdit();
+      const toggleBtn = document.getElementById('tools-edit-toggle-btn');
+      if (toggleBtn) {
+        toggleBtn.disabled = false;
+        toggleBtn.textContent = 'Edit Tools';
+      }
+    }
+
+    async function toggleToolsEditMode() {
+      const toggleBtn = document.getElementById('tools-edit-toggle-btn');
+      if (isToolsEditMode) {
+        exitToolsEditMode();
+        return;
+      }
+
+      const entered = window.prompt('Enter owner passcode to edit tools:');
+      if (!entered || !String(entered).trim()) return;
+      const trimmed = String(entered).trim();
+
+      toggleBtn.disabled = true;
+      toggleBtn.textContent = 'Checking...';
+      try {
+        await callLandingApi_({ action: 'verify_passcode', passcode: trimmed });
+        toggleBtn.disabled = false;
+        try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, trimmed); } catch (e) {}
+        isToolsEditMode = true;
+        document.body.classList.add('tools-editing');
+        toggleBtn.textContent = 'Done Editing';
+      } catch (err) {
+        toggleBtn.disabled = false;
+        toggleBtn.textContent = 'Edit Tools';
+        window.alert(err && err.message ? err.message : 'Incorrect passcode.');
+      }
+    }
+
+    function exitIdeasEditMode() {
+      isIdeasEditMode = false;
+      document.body.classList.remove('ideas-editing');
+      cancelIdeaEdit();
+      const toggleBtn = document.getElementById('ideas-edit-toggle-btn');
+      if (toggleBtn) {
+        toggleBtn.disabled = false;
+        toggleBtn.textContent = 'Edit Ideas';
+      }
+    }
+
+    async function toggleIdeasEditMode() {
+      const toggleBtn = document.getElementById('ideas-edit-toggle-btn');
+      if (isIdeasEditMode) {
+        exitIdeasEditMode();
+        return;
+      }
+
+      const entered = window.prompt('Enter owner passcode to edit ideas:');
+      if (!entered || !String(entered).trim()) return;
+      const trimmed = String(entered).trim();
+
+      toggleBtn.disabled = true;
+      toggleBtn.textContent = 'Checking...';
+      try {
+        await callLandingApi_({ action: 'verify_passcode', passcode: trimmed });
+        toggleBtn.disabled = false;
+        try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, trimmed); } catch (e) {}
+        isIdeasEditMode = true;
+        document.body.classList.add('ideas-editing');
+        toggleBtn.textContent = 'Done Editing';
+      } catch (err) {
+        toggleBtn.disabled = false;
+        toggleBtn.textContent = 'Edit Ideas';
+        window.alert(err && err.message ? err.message : 'Incorrect passcode.');
+      }
+    }
+
     function showView(viewName) {
-      const views = ['home', 'projects', 'tools', 'ideas', 'rv-solar'];
-      views.forEach(function (v) {
-        document.getElementById('view-' + v).classList.toggle('active', v === viewName);
-      });
-      document.getElementById('nav-home').classList.toggle('active', viewName === 'home');
-      document.getElementById('nav-projects').classList.toggle('active', viewName === 'projects' || viewName === 'rv-solar');
-      document.getElementById('nav-tools').classList.toggle('active', viewName === 'tools');
-      document.getElementById('nav-ideas').classList.toggle('active', viewName === 'ideas');
+      const isHome = viewName === 'home';
+      const isProjects = viewName === 'projects';
+      const isTools = viewName === 'tools';
+      const isIdeas = viewName === 'ideas';
+
+      if (!isProjects && isProjectsEditMode) exitProjectsEditMode();
+      if (!isTools && isToolsEditMode) exitToolsEditMode();
+      if (!isIdeas && isIdeasEditMode) exitIdeasEditMode();
+
+      document.getElementById('view-home').classList.toggle('active', isHome);
+      document.getElementById('view-projects').classList.toggle('active', isProjects);
+      document.getElementById('view-tools').classList.toggle('active', isTools);
+      document.getElementById('view-ideas').classList.toggle('active', isIdeas);
+
+      document.getElementById('nav-home').classList.toggle('active', isHome);
+      document.getElementById('nav-projects').classList.toggle('active', isProjects);
+      document.getElementById('nav-tools').classList.toggle('active', isTools);
+      document.getElementById('nav-ideas').classList.toggle('active', isIdeas);
+
+      if (isProjects) {
+        document.title = 'Projects | Dave Butterfield';
+      } else if (isTools) {
+        document.title = 'Tools | Dave Butterfield';
+      } else if (isIdeas) {
+        document.title = 'Ideas | Dave Butterfield';
+      } else {
+        document.title = 'Dave Butterfield | Projects';
+      }
+
       window.scrollTo(0, 0);
+    }
+    function resolveItemUrl_(item) {
+      if (item.view === 'rv-solar' || /Thor XG32 RV Solar/i.test(item.title || '')) {
+        return './RvSolar.html';
+      }
+      if (/ClearWater Dosing/i.test(item.title || '')) {
+        return './ClearWater-Dosing/';
+      }
+      return item.url || '';
     }
 
     function renderCardGrid(gridId, items) {
       const grid = document.getElementById(gridId);
       grid.innerHTML = '';
+
       items.forEach(function (item) {
         const card = document.createElement('article');
         card.className = 'project-card';
+
         const top = document.createElement('div');
         const title = document.createElement('h2');
         title.textContent = item.title;
+
         const desc = document.createElement('p');
         desc.textContent = item.description;
+
         top.appendChild(title);
         top.appendChild(desc);
 
@@ -535,21 +816,37 @@
         }
 
         const footer = document.createElement('div');
-        if (item.view) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'project-link';
-          btn.textContent = item.title;
-          btn.onclick = function () { showView(item.view); };
-          footer.appendChild(btn);
-        } else if (item.url) {
+        const resolvedUrl = resolveItemUrl_(item);
+
+        if (resolvedUrl) {
           const link = document.createElement('a');
           link.className = 'project-link';
-          link.href = item.url;
-          link.target = item.url.indexOf('https://sodakdave.com') === 0 ? '_self' : '_blank';
-          if (link.target === '_blank') link.rel = 'noopener noreferrer';
-          link.textContent = item.title;
+          link.href = resolvedUrl;
+          const isInternal = resolvedUrl.indexOf('./') === 0 || resolvedUrl.indexOf('https://sodakdave.com') === 0;
+          link.target = isInternal ? '_self' : '_blank';
+          if (!isInternal) link.rel = 'noopener noreferrer';
+          link.textContent = item.title + ' ';
+
+          const SVG_NS = 'http://www.' + 'w3.org/2000/svg';
+          const icon = document.createElementNS(SVG_NS, 'svg');
+
+          icon.setAttribute('width', '15');
+          icon.setAttribute('height', '15');
+          icon.setAttribute('viewBox', '0 0 24 24');
+          icon.setAttribute('fill', 'none');
+          icon.setAttribute('stroke', 'currentColor');
+          icon.setAttribute('stroke-width', '2');
+          icon.setAttribute('stroke-linecap', 'round');
+          icon.setAttribute('stroke-linejoin', 'round');
+          icon.setAttribute('aria-hidden', 'true');
+          icon.innerHTML = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>';
+          link.appendChild(icon);
           footer.appendChild(link);
+        } else {
+          const placeholder = document.createElement('span');
+          placeholder.className = 'project-link disabled';
+          placeholder.textContent = 'Link coming soon';
+          footer.appendChild(placeholder);
         }
 
         card.appendChild(top);
@@ -558,64 +855,558 @@
       });
     }
 
+    function renderProjects() {
+      renderCardGrid('projects-grid', projectsList);
+
+      if (projectsList.length === 0) {
+        const grid = document.getElementById('projects-grid');
+        const empty = document.createElement('div');
+        empty.className = 'ideas-empty';
+        empty.textContent = 'No projects saved yet. Unlock "Edit Projects" to add a project.';
+        grid.appendChild(empty);
+        return;
+      }
+
+      const cards = document.querySelectorAll('#projects-grid .project-card');
+      projectsList.forEach(function (project, i) {
+        const card = cards[i];
+        if (!card) return;
+        const footer = card.lastElementChild;
+        footer.className = 'tool-card-footer';
+
+        const actions = document.createElement('div');
+        actions.className = 'tool-card-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-edit projects-edit-only';
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = function () { startProjectEdit(project); };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-delete projects-edit-only';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = function () { handleDeleteProject(project); };
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        footer.appendChild(actions);
+      });
+    }
+
+    async function loadProjectsFromApi() {
+      try {
+        const data = await callLandingApi_({ action: 'projects_list' });
+        if (Array.isArray(data.projects)) {
+          projectsList = data.projects;
+          renderProjects();
+          populateIdeaProjectOptions();
+        }
+      } catch (err) {
+        console.warn('Could not fetch projects:', err);
+      }
+    }
+
+    function openAddProjectForm() {
+      editingProjectId = null;
+      document.getElementById('project-title').value = '';
+      document.getElementById('project-url').value = '';
+      document.getElementById('project-tags').value = '';
+      document.getElementById('project-desc').value = '';
+      document.getElementById('project-form-heading').textContent = 'Add a New Project';
+      document.getElementById('project-submit-btn').textContent = 'Save Project';
+      document.getElementById('project-form-card').style.display = 'block';
+      const statusEl = document.getElementById('project-status');
+      statusEl.textContent = '';
+      statusEl.className = 'ideas-status';
+      document.getElementById('project-title').focus();
+    }
+
+    function startProjectEdit(project) {
+      editingProjectId = project.id;
+      document.getElementById('project-title').value = project.title || '';
+      document.getElementById('project-url').value = project.url || '';
+      document.getElementById('project-tags').value = Array.isArray(project.tags) ? project.tags.join(', ') : '';
+      document.getElementById('project-desc').value = project.description || '';
+      document.getElementById('project-form-heading').textContent = 'Edit Project';
+      document.getElementById('project-submit-btn').textContent = 'Update Project';
+      document.getElementById('project-form-card').style.display = 'block';
+      const statusEl = document.getElementById('project-status');
+      statusEl.textContent = '';
+      statusEl.className = 'ideas-status';
+      document.getElementById('project-form-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('project-title').focus();
+    }
+
+    function cancelProjectEdit() {
+      editingProjectId = null;
+      document.getElementById('project-title').value = '';
+      document.getElementById('project-url').value = '';
+      document.getElementById('project-tags').value = '';
+      document.getElementById('project-desc').value = '';
+      document.getElementById('project-form-heading').textContent = 'Add a New Project';
+      document.getElementById('project-submit-btn').textContent = 'Save Project';
+      document.getElementById('project-form-card').style.display = 'none';
+    }
+
+    async function handleProjectSubmit(event) {
+      event.preventDefault();
+      const titleEl = document.getElementById('project-title');
+      const urlEl = document.getElementById('project-url');
+      const tagsEl = document.getElementById('project-tags');
+      const descEl = document.getElementById('project-desc');
+      const submitBtn = document.getElementById('project-submit-btn');
+      const statusEl = document.getElementById('project-status');
+
+      const title = String(titleEl.value || '').trim();
+      if (!title) {
+        statusEl.textContent = 'Please enter a project name.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
+      const passcode = getIdeaPasscode();
+      if (!passcode) {
+        statusEl.textContent = 'Owner passcode is required to save projects.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
+      const isEditing = Boolean(editingProjectId);
+      const targetId = editingProjectId;
+
+      submitBtn.disabled = true;
+      statusEl.textContent = isEditing ? 'Updating...' : 'Saving...';
+      statusEl.className = 'ideas-status';
+
+      try {
+        const params = {
+          action: isEditing ? 'projects_update' : 'projects_add',
+          title: title,
+          url: String(urlEl.value || '').trim(),
+          tags: tagsEl.value,
+          description: descEl.value,
+          passcode: passcode
+        };
+        if (isEditing) params.id = targetId;
+
+        const data = await callLandingApi_(params);
+        submitBtn.disabled = false;
+        projectsList = Array.isArray(data.projects) ? data.projects : projectsList;
+        cancelProjectEdit();
+        statusEl.textContent = isEditing ? 'Project updated.' : 'Project saved.';
+        statusEl.className = 'ideas-status';
+        renderProjects();
+        populateIdeaProjectOptions();
+      } catch (err) {
+        submitBtn.disabled = false;
+        const msg = err && err.message ? err.message : 'Unable to save project.';
+        if (/Unauthorized|passcode/i.test(msg)) {
+          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
+        }
+        statusEl.textContent = msg;
+        statusEl.className = 'ideas-status error';
+      }
+    }
+
+    async function handleDeleteProject(project) {
+      if (!window.confirm('Delete "' + project.title + '"?')) return;
+      const statusEl = document.getElementById('project-status');
+      const passcode = getIdeaPasscode();
+      if (!passcode) {
+        statusEl.textContent = 'Owner passcode is required to delete projects.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
+      try {
+        const data = await callLandingApi_({
+          action: 'projects_delete',
+          id: project.id,
+          passcode: passcode
+        });
+        projectsList = Array.isArray(data.projects) ? data.projects : projectsList;
+        if (editingProjectId === project.id) cancelProjectEdit();
+        statusEl.textContent = 'Project deleted.';
+        statusEl.className = 'ideas-status';
+        renderProjects();
+        populateIdeaProjectOptions();
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'Unable to delete project.';
+        if (/Unauthorized|passcode/i.test(msg)) {
+          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
+        }
+        statusEl.textContent = msg;
+        statusEl.className = 'ideas-status error';
+      }
+    }
+
+    function renderTools() {
+      renderCardGrid('tools-grid', toolsList);
+
+      if (toolsList.length === 0) {
+        const grid = document.getElementById('tools-grid');
+        const empty = document.createElement('div');
+        empty.className = 'ideas-empty';
+        empty.textContent = 'No tools saved yet. Unlock "Edit Tools" to add a tool.';
+        grid.appendChild(empty);
+        return;
+      }
+
+      const cards = document.querySelectorAll('#tools-grid .project-card');
+      toolsList.forEach(function (tool, i) {
+        const card = cards[i];
+        if (!card) return;
+        const footer = card.lastElementChild;
+        footer.className = 'tool-card-footer';
+
+        const actions = document.createElement('div');
+        actions.className = 'tool-card-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-edit tools-edit-only';
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = function () { startToolEdit(tool); };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-delete tools-edit-only';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = function () { handleDeleteTool(tool); };
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        footer.appendChild(actions);
+      });
+    }
+
+    async function loadToolsFromApi() {
+      try {
+        const data = await callLandingApi_({ action: 'tools_list' });
+        if (Array.isArray(data.tools)) {
+          toolsList = data.tools;
+          renderTools();
+        }
+      } catch (err) {
+        console.warn('Could not fetch tools:', err);
+      }
+    }
+
+    function openAddToolForm() {
+      editingToolId = null;
+      document.getElementById('tool-title').value = '';
+      document.getElementById('tool-url').value = '';
+      document.getElementById('tool-tags').value = '';
+      document.getElementById('tool-desc').value = '';
+      document.getElementById('tool-form-heading').textContent = 'Add a New Tool';
+      document.getElementById('tool-submit-btn').textContent = 'Save Tool';
+      document.getElementById('tool-form-card').style.display = 'block';
+      const statusEl = document.getElementById('tool-status');
+      statusEl.textContent = '';
+      statusEl.className = 'ideas-status';
+      document.getElementById('tool-title').focus();
+    }
+
+    function startToolEdit(tool) {
+      editingToolId = tool.id;
+      document.getElementById('tool-title').value = tool.title || '';
+      document.getElementById('tool-url').value = tool.url || '';
+      document.getElementById('tool-tags').value = Array.isArray(tool.tags) ? tool.tags.join(', ') : '';
+      document.getElementById('tool-desc').value = tool.description || '';
+      document.getElementById('tool-form-heading').textContent = 'Edit Tool';
+      document.getElementById('tool-submit-btn').textContent = 'Update Tool';
+      document.getElementById('tool-form-card').style.display = 'block';
+      const statusEl = document.getElementById('tool-status');
+      statusEl.textContent = '';
+      statusEl.className = 'ideas-status';
+      document.getElementById('tool-form-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('tool-title').focus();
+    }
+
+    function cancelToolEdit() {
+      editingToolId = null;
+      document.getElementById('tool-title').value = '';
+      document.getElementById('tool-url').value = '';
+      document.getElementById('tool-tags').value = '';
+      document.getElementById('tool-desc').value = '';
+      document.getElementById('tool-form-heading').textContent = 'Add a New Tool';
+      document.getElementById('tool-submit-btn').textContent = 'Save Tool';
+      document.getElementById('tool-form-card').style.display = 'none';
+    }
+
+    async function handleToolSubmit(event) {
+      event.preventDefault();
+      const titleEl = document.getElementById('tool-title');
+      const urlEl = document.getElementById('tool-url');
+      const tagsEl = document.getElementById('tool-tags');
+      const descEl = document.getElementById('tool-desc');
+      const submitBtn = document.getElementById('tool-submit-btn');
+      const statusEl = document.getElementById('tool-status');
+
+      const title = String(titleEl.value || '').trim();
+      const url = String(urlEl.value || '').trim();
+      if (!title || !url) {
+        statusEl.textContent = 'Please enter a tool name and URL.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
+      const passcode = getIdeaPasscode();
+      if (!passcode) {
+        statusEl.textContent = 'Owner passcode is required to save tools.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
+      const isEditing = Boolean(editingToolId);
+      const targetId = editingToolId;
+
+      submitBtn.disabled = true;
+      statusEl.textContent = isEditing ? 'Updating...' : 'Saving...';
+      statusEl.className = 'ideas-status';
+
+      try {
+        const params = {
+          action: isEditing ? 'tools_update' : 'tools_add',
+          title: title,
+          url: url,
+          tags: tagsEl.value,
+          description: descEl.value,
+          passcode: passcode
+        };
+        if (isEditing) params.id = targetId;
+
+        const data = await callLandingApi_(params);
+        submitBtn.disabled = false;
+        toolsList = Array.isArray(data.tools) ? data.tools : toolsList;
+        cancelToolEdit();
+        statusEl.textContent = isEditing ? 'Tool updated.' : 'Tool saved.';
+        statusEl.className = 'ideas-status';
+        renderTools();
+      } catch (err) {
+        submitBtn.disabled = false;
+        const msg = err && err.message ? err.message : 'Unable to save tool.';
+        if (/Unauthorized|passcode/i.test(msg)) {
+          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
+        }
+        statusEl.textContent = msg;
+        statusEl.className = 'ideas-status error';
+      }
+    }
+
+    async function handleDeleteTool(tool) {
+      if (!window.confirm('Delete "' + tool.title + '"?')) return;
+      const statusEl = document.getElementById('tool-status');
+      const passcode = getIdeaPasscode();
+      if (!passcode) {
+        statusEl.textContent = 'Owner passcode is required to delete tools.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
+      try {
+        const data = await callLandingApi_({
+          action: 'tools_delete',
+          id: tool.id,
+          passcode: passcode
+        });
+        toolsList = Array.isArray(data.tools) ? data.tools : toolsList;
+        if (editingToolId === tool.id) cancelToolEdit();
+        statusEl.textContent = 'Tool deleted.';
+        statusEl.className = 'ideas-status';
+        renderTools();
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'Unable to delete tool.';
+        if (/Unauthorized|passcode/i.test(msg)) {
+          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
+        }
+        statusEl.textContent = msg;
+        statusEl.className = 'ideas-status error';
+      }
+    }
+
     function populateIdeaProjectOptions() {
       const projectSelect = document.getElementById('idea-project');
       const filterSelect = document.getElementById('ideas-filter');
-      projectSelect.innerHTML = '<option value="Future Project">Future Project</option>';
-      filterSelect.innerHTML = '<option value="ALL">All Ideas</option><option value="Future Project">Future Project</option>';
-      PROJECTS.forEach(function (p) {
-        const o1 = document.createElement('option');
-        o1.value = p.title;
-        o1.textContent = p.title;
-        projectSelect.appendChild(o1);
-        const o2 = document.createElement('option');
-        o2.value = p.title;
-        o2.textContent = p.title;
-        filterSelect.appendChild(o2);
-      });
+      const previousProject = projectSelect.value;
+      const previousFilter = filterSelect.value || 'ALL';
+      projectSelect.innerHTML = '';
+      filterSelect.innerHTML = '';
+
+      const futureOpt = document.createElement('option');
+      futureOpt.value = 'Future Project';
+      futureOpt.textContent = 'Future Project';
+      projectSelect.appendChild(futureOpt);
+
+      const allFilterOpt = document.createElement('option');
+      allFilterOpt.value = 'ALL';
+      allFilterOpt.textContent = 'All Ideas';
+      filterSelect.appendChild(allFilterOpt);
+
+      const futureFilterOpt = document.createElement('option');
+      futureFilterOpt.value = 'Future Project';
+      futureFilterOpt.textContent = 'Future Project';
+      filterSelect.appendChild(futureFilterOpt);
+
+      if (Array.isArray(projectsList) && projectsList.length > 0) {
+        const currentGroup = document.createElement('optgroup');
+        currentGroup.label = 'Current Projects';
+
+        const filterGroup = document.createElement('optgroup');
+        filterGroup.label = 'Current Projects';
+
+        projectsList.forEach(function (project) {
+          const opt = document.createElement('option');
+          opt.value = project.title;
+          opt.textContent = project.title;
+          currentGroup.appendChild(opt);
+
+          const filterOpt = document.createElement('option');
+          filterOpt.value = project.title;
+          filterOpt.textContent = project.title;
+          filterGroup.appendChild(filterOpt);
+        });
+
+        projectSelect.appendChild(currentGroup);
+        filterSelect.appendChild(filterGroup);
+      }
+
+      if (previousProject && Array.from(projectSelect.options).some(function (o) { return o.value === previousProject; })) {
+        projectSelect.value = previousProject;
+      }
+      if (previousFilter && Array.from(filterSelect.options).some(function (o) { return o.value === previousFilter; })) {
+        filterSelect.value = previousFilter;
+      }
+    }
+
+    function formatIdeaDate(isoString) {
+      if (!isoString) return '';
+      const date = new Date(isoString);
+      if (isNaN(date.getTime())) return '';
+      return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function openAddIdeaForm() {
+      editingIdeaId = null;
+      document.getElementById('idea-project').value = 'Future Project';
+      document.getElementById('idea-title').value = '';
+      document.getElementById('idea-notes').value = '';
+      document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
+      document.getElementById('idea-submit-btn').textContent = 'Save Idea';
+      document.getElementById('idea-form-card').style.display = 'block';
+      const statusEl = document.getElementById('idea-status');
+      statusEl.textContent = '';
+      statusEl.className = 'ideas-status';
+      document.getElementById('idea-title').focus();
+    }
+
+    function startIdeaEdit(idea) {
+      editingIdeaId = idea.id;
+      const projectSelect = document.getElementById('idea-project');
+      const targetProject = idea.project || 'Future Project';
+      if (Array.from(projectSelect.options).some(function (o) { return o.value === targetProject; })) {
+        projectSelect.value = targetProject;
+      } else {
+        projectSelect.value = 'Future Project';
+      }
+      document.getElementById('idea-title').value = idea.title || '';
+      document.getElementById('idea-notes').value = idea.notes || '';
+      document.getElementById('idea-form-heading').textContent = 'Edit Idea';
+      document.getElementById('idea-submit-btn').textContent = 'Update Idea';
+      document.getElementById('idea-form-card').style.display = 'block';
+      const statusEl = document.getElementById('idea-status');
+      statusEl.textContent = '';
+      statusEl.className = 'ideas-status';
+      document.getElementById('idea-form-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('idea-title').focus();
+    }
+
+    function cancelIdeaEdit() {
+      editingIdeaId = null;
+      document.getElementById('idea-project').value = 'Future Project';
+      document.getElementById('idea-title').value = '';
+      document.getElementById('idea-notes').value = '';
+      document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
+      document.getElementById('idea-submit-btn').textContent = 'Save Idea';
+      document.getElementById('idea-form-card').style.display = 'none';
     }
 
     function renderIdeas() {
       const grid = document.getElementById('ideas-grid');
       const filterValue = document.getElementById('ideas-filter').value || 'ALL';
       grid.innerHTML = '';
+
       const filtered = ideasList.filter(function (idea) {
         return filterValue === 'ALL' || idea.project === filterValue;
       });
+
       if (filtered.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'ideas-empty';
-        empty.textContent = 'No ideas saved yet.';
+        empty.textContent = ideasList.length === 0
+          ? 'No ideas saved yet. Unlock "Edit Ideas" to add your first idea.'
+          : 'No ideas match the selected project filter.';
         grid.appendChild(empty);
         return;
       }
+
       filtered.forEach(function (idea) {
         const card = document.createElement('article');
         card.className = 'project-card';
+
         const top = document.createElement('div');
+
         const meta = document.createElement('div');
         meta.className = 'idea-card-meta';
+
         const tag = document.createElement('span');
         tag.className = 'tag';
         tag.textContent = idea.project || 'Future Project';
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'idea-date';
+        dateEl.textContent = formatIdeaDate(idea.createdAt);
+
         meta.appendChild(tag);
+        meta.appendChild(dateEl);
+
         const title = document.createElement('h2');
         title.textContent = idea.title;
+
         top.appendChild(meta);
         top.appendChild(title);
+
         if (idea.notes) {
           const notes = document.createElement('p');
           notes.className = 'idea-notes';
           notes.textContent = idea.notes;
           top.appendChild(notes);
         }
+
         const footer = document.createElement('div');
+        footer.className = 'tool-card-footer';
+
+        const actions = document.createElement('div');
+        actions.className = 'tool-card-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-edit ideas-edit-only';
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = function () { startIdeaEdit(idea); };
+
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'btn-delete';
+        delBtn.className = 'btn-delete ideas-edit-only';
         delBtn.textContent = 'Delete';
         delBtn.onclick = function () { handleDeleteIdea(idea.id); };
-        footer.appendChild(delBtn);
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        footer.appendChild(actions);
+
         card.appendChild(top);
         card.appendChild(footer);
         grid.appendChild(card);
@@ -623,11 +1414,9 @@
     }
 
     async function loadIdeasFromApi() {
-      if (!IDEAS_API_URL || IDEAS_API_URL.indexOf('http') !== 0) return;
       try {
-        const res = await fetch(IDEAS_API_URL + '?action=list');
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.ideas)) {
+        const data = await callLandingApi_({ action: 'list' });
+        if (Array.isArray(data.ideas)) {
           ideasList = data.ideas;
           renderIdeas();
         }
@@ -638,52 +1427,57 @@
 
     async function handleIdeaSubmit(event) {
       event.preventDefault();
+      const projectEl = document.getElementById('idea-project');
       const titleEl = document.getElementById('idea-title');
       const notesEl = document.getElementById('idea-notes');
-      const projectEl = document.getElementById('idea-project');
       const submitBtn = document.getElementById('idea-submit-btn');
       const statusEl = document.getElementById('idea-status');
-      const title = String(titleEl.value || '').trim();
-      if (!title) return;
 
-      const passcode = getIdeaPasscode();
-      if (!passcode) {
-        statusEl.textContent = 'Owner passcode required.';
+      const title = String(titleEl.value || '').trim();
+      if (!title) {
+        statusEl.textContent = 'Please enter an idea title.';
         statusEl.className = 'ideas-status error';
         return;
       }
 
+      const passcode = getIdeaPasscode();
+      if (!passcode) {
+        statusEl.textContent = 'Owner passcode is required to save ideas.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
+      const isEditing = Boolean(editingIdeaId);
+      const targetId = editingIdeaId;
+
       submitBtn.disabled = true;
-      statusEl.textContent = 'Saving...';
+      statusEl.textContent = isEditing ? 'Updating...' : 'Saving...';
       statusEl.className = 'ideas-status';
 
       try {
-        const params = new URLSearchParams({
-          action: 'add',
+        const params = {
+          action: isEditing ? 'update' : 'add',
           project: projectEl.value,
           title: title,
           notes: notesEl.value,
           passcode: passcode
-        });
-        const res = await fetch(IDEAS_API_URL + '?' + params.toString());
-        const data = await res.json();
+        };
+        if (isEditing) params.id = targetId;
+
+        const data = await callLandingApi_(params);
         submitBtn.disabled = false;
-        if (!data.ok) {
-          if (/Unauthorized|passcode/i.test(data.error || '')) {
-            try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
-          }
-          statusEl.textContent = data.error || 'Unable to save idea.';
-          statusEl.className = 'ideas-status error';
-          return;
-        }
-        ideasList = data.ideas || [];
-        titleEl.value = '';
-        notesEl.value = '';
-        statusEl.textContent = 'Idea saved.';
+        ideasList = Array.isArray(data.ideas) ? data.ideas : ideasList;
+        cancelIdeaEdit();
+        statusEl.textContent = isEditing ? 'Idea updated.' : 'Idea saved.';
+        statusEl.className = 'ideas-status';
         renderIdeas();
       } catch (err) {
         submitBtn.disabled = false;
-        statusEl.textContent = 'Network error saving idea.';
+        const msg = err && err.message ? err.message : 'Unable to save idea.';
+        if (/Unauthorized|passcode/i.test(msg)) {
+          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
+        }
+        statusEl.textContent = msg;
         statusEl.className = 'ideas-status error';
       }
     }
@@ -692,31 +1486,41 @@
       if (!window.confirm('Delete this saved idea?')) return;
       const statusEl = document.getElementById('idea-status');
       const passcode = getIdeaPasscode();
-      if (!passcode) return;
+      if (!passcode) {
+        statusEl.textContent = 'Owner passcode is required to delete ideas.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
       try {
-        const params = new URLSearchParams({ action: 'delete', id: ideaId, passcode: passcode });
-        const res = await fetch(IDEAS_API_URL + '?' + params.toString());
-        const data = await res.json();
-        if (!data.ok) {
-          statusEl.textContent = data.error || 'Unable to delete idea.';
-          statusEl.className = 'ideas-status error';
-          return;
-        }
-        ideasList = data.ideas || [];
+        const data = await callLandingApi_({
+          action: 'delete',
+          id: ideaId,
+          passcode: passcode
+        });
+        ideasList = Array.isArray(data.ideas) ? data.ideas : ideasList;
+        if (editingIdeaId === ideaId) cancelIdeaEdit();
         statusEl.textContent = 'Idea deleted.';
+        statusEl.className = 'ideas-status';
         renderIdeas();
       } catch (err) {
-        statusEl.textContent = 'Network error deleting idea.';
+        const msg = err && err.message ? err.message : 'Unable to delete idea.';
+        if (/Unauthorized|passcode/i.test(msg)) {
+          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
+        }
+        statusEl.textContent = msg;
         statusEl.className = 'ideas-status error';
       }
     }
 
     document.getElementById('year').textContent = new Date().getFullYear();
     populateIdeaProjectOptions();
-    renderCardGrid('projects-grid', PROJECTS);
-    renderCardGrid('tools-grid', TOOLS);
+    renderProjects();
+    renderTools();
     renderIdeas();
     showView('home');
+    loadProjectsFromApi();
+    loadToolsFromApi();
     loadIdeasFromApi();
   </script>
 </body>
