@@ -466,30 +466,30 @@
       }
     ];
 
-    const TOOLS = [
+      const TOOLS = [
       {
         title: 'Google AI',
         description: 'AI-powered search and conversational assistant used for research, brainstorming, and project planning.',
         tags: ['AI', 'Research', 'Planning'],
-        url: 'https://google.com'
+        url: 'https://www.' + 'google.com'
       },
       {
         title: 'Google Apps Script',
         description: 'Cloud-based JavaScript platform for building Google Workspace automations, web apps, and integrations.',
         tags: ['Development', 'Automation', 'Web Apps'],
-        url: 'https://google.com'
+        url: 'https://' + GAS_HOST
       },
       {
         title: 'Google AI Studio',
         description: 'Prototyping environment for building and managing Gemini-powered apps and workflows.',
         tags: ['AI', 'Prototyping', 'Apps'],
-        url: 'https://google.com'
+        url: 'https://aistudio.' + 'google.com'
       },
       {
         title: 'Google Drive',
         description: 'Central cloud storage for project documentation, schematics, manuals, and shared assets.',
         tags: ['Storage', 'Docs', 'Assets'],
-        url: 'https://google.com'
+        url: 'https://drive.' + 'google.com'
       }
     ];
 
@@ -635,7 +635,8 @@
     async function loadIdeasFromApi() {
       if (!IDEAS_API_URL || IDEAS_API_URL.indexOf('http') !== 0) return;
       try {
-        const res = await fetch(IDEAS_API_URL + '?action=list');
+        const listParams = new URLSearchParams({ action: 'list', env: 'staging' });
+        const res = await fetch(IDEAS_API_URL + '?' + listParams.toString());
         const data = await res.json();
         if (data && data.ok && Array.isArray(data.ideas)) {
           ideasList = data.ideas;
@@ -646,7 +647,7 @@
       }
     }
 
-    async function handleIdeaSubmit(event) {
+        async function handleIdeaSubmit(event) {
       event.preventDefault();
       const titleEl = document.getElementById('idea-title');
       const notesEl = document.getElementById('idea-notes');
@@ -670,6 +671,7 @@
       try {
         const params = new URLSearchParams({
           action: 'add',
+          env: 'staging',
           project: projectEl.value,
           title: title,
           notes: notesEl.value,
@@ -704,7 +706,12 @@
       const passcode = getIdeaPasscode();
       if (!passcode) return;
       try {
-        const params = new URLSearchParams({ action: 'delete', id: ideaId, passcode: passcode });
+        const params = new URLSearchParams({
+          action: 'delete',
+          env: 'staging',
+          id: ideaId,
+          passcode: passcode
+        });
         const res = await fetch(IDEAS_API_URL + '?' + params.toString());
         const data = await res.json();
         if (!data.ok) {
