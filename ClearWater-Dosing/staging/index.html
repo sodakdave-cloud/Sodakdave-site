@@ -355,7 +355,7 @@
     <div id="cw-loading" class="cw-loading">Loading latest pool chemistry &amp; dosing report...</div>
     <div id="cw-error" class="cw-error-box" style="display:none;"></div>
     <section id="view-charts" class="cw-view">
-      <div class="cw-card" style="max-width: 960px; padding: 0; overflow: hidden;">
+      <div class="cw-card" style="max-width: 1200px; padding: 0; overflow: hidden;">
         <iframe
           id="cw-charts-frame"
           title="Pool Chemistry Charts"
@@ -453,6 +453,16 @@
       if (tabName === 'charts' && chartsUrl) {
         const frame = document.getElementById('cw-charts-frame');
         if (frame && !frame.src) frame.src = chartsUrl;
+        const oldMsg = document.getElementById('cw-charts-msg');
+        if (oldMsg) oldMsg.remove();
+      } else if (tabName === 'charts') {
+        if (!document.getElementById('cw-charts-msg')) {
+          const msg = document.createElement('div');
+          msg.id = 'cw-charts-msg';
+          msg.className = 'cw-card';
+          msg.textContent = 'Charts not available';
+          document.getElementById('view-charts').appendChild(msg);
+        }
       }
 
       const isSubmenu = ['comparison', 'equipment', 'reorder'].indexOf(tabName) !== -1;
@@ -550,10 +560,16 @@
           p.latestReportHtml || '<div class="cw-card"><p>No report generated yet.</p></div>';
 
         if (p.chartsPageUrl) {
+          const prevChartsUrl = chartsUrl;
           chartsUrl = p.chartsPageUrl;
-          if (currentTab === 'charts') {
+          const chartsMsg = document.getElementById('cw-charts-msg');
+          if (chartsMsg) chartsMsg.remove();
+          if (currentTab === 'charts' && chartsUrl !== prevChartsUrl) {
             const cf = document.getElementById('cw-charts-frame');
             if (cf) cf.src = chartsUrl;
+          } else if (currentTab !== 'charts' && chartsUrl !== prevChartsUrl) {
+            const staleFrame = document.getElementById('cw-charts-frame');
+            if (staleFrame) staleFrame.removeAttribute('src');
           }
         }
 
