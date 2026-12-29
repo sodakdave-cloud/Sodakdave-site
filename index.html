@@ -1059,10 +1059,7 @@
     function resolveItemUrl_(item) {
       if (item.view === 'rv-solar' || /Thor XG32 RV Solar|RV Solar/i.test(item.title || '')) {
         return './RvSolar.html';
-      }
-      if (/ClearWater Dosing/i.test(item.title || '')) {
-        return './ClearWater-Dosing/';
-      }
+
       return item.url || '';
     }
 
