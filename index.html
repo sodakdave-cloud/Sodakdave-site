@@ -342,6 +342,44 @@
     .idea-date { font-size: 0.8rem; color: var(--muted); }
     .idea-notes { white-space: pre-wrap; }
 
+    body.projects-editing #projects-grid .project-card,
+    body.tools-editing #tools-grid .project-card,
+    body.ideas-editing #ideas-grid .project-card {
+      cursor: grab;
+    }
+
+    .project-card.dragging { opacity: 0.5; cursor: grabbing !important; }
+    .project-card.drag-over { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.25); }
+
+    .idea-card-badges { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+    .priority-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.625rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .priority-high { background-color: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .priority-medium { background-color: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .priority-low { background-color: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+    .btn-move {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.375rem 0.625rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .btn-move:hover { background-color: var(--tag-bg); color: var(--accent); border-color: #7dd3fc; }
+    .btn-move:disabled { opacity: 0.4; cursor: not-allowed; }
+
     footer {
       border-top: 1px solid var(--border);
       background-color: var(--surface);
@@ -503,9 +541,17 @@
               <select id="idea-project" class="form-control"></select>
             </div>
             <div class="form-group">
-              <label for="idea-title">Idea Title</label>
-              <input type="text" id="idea-title" class="form-control" required placeholder="Short summary of the idea">
+              <label for="idea-priority">Priority</label>
+              <select id="idea-priority" class="form-control">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
             </div>
+          </div>
+          <div class="form-group">
+            <label for="idea-title">Idea Title</label>
+            <input type="text" id="idea-title" class="form-control" required placeholder="Short summary of the idea">
           </div>
           <div class="form-group">
             <label for="idea-notes">Details / Notes</label>
@@ -520,8 +566,15 @@
       <div class="ideas-toolbar">
         <h2>Saved Ideas</h2>
         <div class="ideas-filter-wrap">
-          <label for="ideas-filter">Filter:</label>
+          <label for="ideas-filter">Project:</label>
           <select id="ideas-filter" class="form-control" onchange="renderIdeas()"></select>
+          <label for="ideas-priority-filter">Priority:</label>
+          <select id="ideas-priority-filter" class="form-control" onchange="renderIdeas()">
+            <option value="ALL">All Priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
         </div>
       </div>
       <div id="ideas-grid" class="projects-grid"></div>
@@ -549,7 +602,7 @@
         title: 'Heirloom',
         description: 'Heirloom is a voice-first collaborative memoir studio that helps families preserve life stories, photographs, and family trees for future generations. Through guided interviews, a permanent verbatim archive, and shared family contributions, it turns spoken memories into a documentary story alongside private succession tools for drafting an editable eulogy, obituary, and Celebration of Life tribute.',
         tags: ['Web App', 'Voice-First', 'Memoir', 'Family Archive'],
-        url: 'https://ai.studio'
+        url: 'https://heirloom-1227.ai.studio/#interview'
       },
       {
         id: 'default_project_3',
@@ -632,6 +685,7 @@
     function exitProjectsEditMode() {
       isProjectsEditMode = false;
       document.body.classList.remove('projects-editing');
+      renderProjects();
       cancelProjectEdit();
       const toggleBtn = document.getElementById('projects-edit-toggle-btn');
       if (toggleBtn) {
@@ -659,6 +713,7 @@
         try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, trimmed); } catch (e) {}
         isProjectsEditMode = true;
         document.body.classList.add('projects-editing');
+        renderProjects();
         toggleBtn.textContent = 'Done Editing';
       } catch (err) {
         toggleBtn.disabled = false;
@@ -670,6 +725,7 @@
     function exitToolsEditMode() {
       isToolsEditMode = false;
       document.body.classList.remove('tools-editing');
+      renderTools();
       cancelToolEdit();
       const toggleBtn = document.getElementById('tools-edit-toggle-btn');
       if (toggleBtn) {
@@ -697,6 +753,7 @@
         try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, trimmed); } catch (e) {}
         isToolsEditMode = true;
         document.body.classList.add('tools-editing');
+        renderTools();
         toggleBtn.textContent = 'Done Editing';
       } catch (err) {
         toggleBtn.disabled = false;
@@ -708,6 +765,7 @@
     function exitIdeasEditMode() {
       isIdeasEditMode = false;
       document.body.classList.remove('ideas-editing');
+      renderIdeas();
       cancelIdeaEdit();
       const toggleBtn = document.getElementById('ideas-edit-toggle-btn');
       if (toggleBtn) {
@@ -735,6 +793,7 @@
         try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, trimmed); } catch (e) {}
         isIdeasEditMode = true;
         document.body.classList.add('ideas-editing');
+        renderIdeas();
         toggleBtn.textContent = 'Done Editing';
       } catch (err) {
         toggleBtn.disabled = false;
@@ -855,6 +914,150 @@
       });
     }
 
+    let dragState_ = null;
+
+    const reorderKinds_ = {
+      projects: {
+        key: 'projects',
+        action: 'projects_reorder',
+        status: 'project-status',
+        get: function () { return projectsList; },
+        set: function (v) { projectsList = v; },
+        render: function () { renderProjects(); },
+        editing: function () { return isProjectsEditMode; }
+      },
+      tools: {
+        key: 'tools',
+        action: 'tools_reorder',
+        status: 'tool-status',
+        get: function () { return toolsList; },
+        set: function (v) { toolsList = v; },
+        render: function () { renderTools(); },
+        editing: function () { return isToolsEditMode; }
+      },
+      ideas: {
+        key: 'ideas',
+        action: 'ideas_reorder',
+        status: 'idea-status',
+        get: function () { return ideasList; },
+        set: function (v) { ideasList = v; },
+        render: function () { renderIdeas(); },
+        editing: function () { return isIdeasEditMode; }
+      }
+    };
+
+    async function reorderItems_(kind, draggedId, targetId, after) {
+      const cfg = reorderKinds_[kind];
+      const statusEl = document.getElementById(cfg.status);
+      if (!draggedId || !targetId || draggedId === targetId) return;
+      const previous = cfg.get().slice();
+      const list = previous.slice();
+      const from = list.findIndex(function (x) { return x.id === draggedId; });
+      if (from < 0) return;
+      const moved = list.splice(from, 1)[0];
+      let to = list.findIndex(function (x) { return x.id === targetId; });
+      if (to < 0) return;
+      if (after) to += 1;
+      list.splice(to, 0, moved);
+
+      const passcode = getIdeaPasscode();
+      if (!passcode) {
+        statusEl.textContent = 'Owner passcode is required to reorder.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
+      cfg.set(list);
+      cfg.render();
+      statusEl.textContent = 'Saving order...';
+      statusEl.className = 'ideas-status';
+      try {
+        const data = await callLandingApi_({
+          action: cfg.action,
+          ids: list.map(function (x) { return x.id; }).join(','),
+          passcode: passcode
+        });
+        if (data && Array.isArray(data[cfg.key])) {
+          cfg.set(data[cfg.key]);
+          cfg.render();
+        }
+        statusEl.textContent = 'Order saved.';
+        statusEl.className = 'ideas-status';
+      } catch (err) {
+        cfg.set(previous);
+        cfg.render();
+        const msg = err && err.message ? err.message : 'Unable to save order.';
+        if (/Unauthorized|passcode/i.test(msg)) {
+          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
+        }
+        statusEl.textContent = msg;
+        statusEl.className = 'ideas-status error';
+      }
+    }
+
+    function attachReorder_(card, actions, kind, item, visibleItems, index) {
+      const cfg = reorderKinds_[kind];
+      const editClass = kind + '-edit-only';
+      card.draggable = cfg.editing();
+
+      card.addEventListener('dragstart', function (e) {
+        if (!cfg.editing()) { e.preventDefault(); return; }
+        dragState_ = { kind: kind, id: item.id };
+        card.classList.add('dragging');
+        try {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(item.id));
+        } catch (err) {}
+      });
+      card.addEventListener('dragover', function (e) {
+        if (!dragState_ || dragState_.kind !== kind) return;
+        e.preventDefault();
+        card.classList.add('drag-over');
+      });
+      card.addEventListener('dragleave', function () {
+        card.classList.remove('drag-over');
+      });
+      card.addEventListener('drop', function (e) {
+        e.preventDefault();
+        card.classList.remove('drag-over');
+        if (!dragState_ || dragState_.kind !== kind) return;
+        const rect = card.getBoundingClientRect();
+        const after = (e.clientY - rect.top) > rect.height / 2;
+        const draggedId = dragState_.id;
+        dragState_ = null;
+        reorderItems_(kind, draggedId, item.id, after);
+      });
+      card.addEventListener('dragend', function () {
+        card.classList.remove('dragging');
+        dragState_ = null;
+      });
+
+      const upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'btn-move ' + editClass;
+      upBtn.textContent = '\u2191';
+      upBtn.title = 'Move up';
+      upBtn.setAttribute('aria-label', 'Move up');
+      upBtn.disabled = index <= 0;
+      upBtn.onclick = function () {
+        if (index > 0) reorderItems_(kind, item.id, visibleItems[index - 1].id, false);
+      };
+
+      const downBtn = document.createElement('button');
+      downBtn.type = 'button';
+      downBtn.className = 'btn-move ' + editClass;
+      downBtn.textContent = '\u2193';
+      downBtn.title = 'Move down';
+      downBtn.setAttribute('aria-label', 'Move down');
+      downBtn.disabled = index >= visibleItems.length - 1;
+      downBtn.onclick = function () {
+        if (index < visibleItems.length - 1) reorderItems_(kind, item.id, visibleItems[index + 1].id, true);
+      };
+
+      actions.insertBefore(downBtn, actions.firstChild);
+      actions.insertBefore(upBtn, actions.firstChild);
+    }
+
     function renderProjects() {
       renderCardGrid('projects-grid', projectsList);
 
@@ -891,6 +1094,7 @@
 
         actions.appendChild(editBtn);
         actions.appendChild(delBtn);
+        attachReorder_(card, actions, 'projects', project, projectsList, i);
         footer.appendChild(actions);
       });
     }
@@ -1078,6 +1282,7 @@
 
         actions.appendChild(editBtn);
         actions.appendChild(delBtn);
+        attachReorder_(card, actions, 'tools', tool, toolsList, i);
         footer.appendChild(actions);
       });
     }
@@ -1281,6 +1486,13 @@
       }
     }
 
+    function normalizeIdeaPriority(priority) {
+      const value = String(priority || '').trim().toLowerCase();
+      if (value === 'high') return 'High';
+      if (value === 'low') return 'Low';
+      return 'Medium';
+    }
+
     function formatIdeaDate(isoString) {
       if (!isoString) return '';
       const date = new Date(isoString);
@@ -1291,6 +1503,7 @@
     function openAddIdeaForm() {
       editingIdeaId = null;
       document.getElementById('idea-project').value = 'Future Project';
+      document.getElementById('idea-priority').value = 'Medium';
       document.getElementById('idea-title').value = '';
       document.getElementById('idea-notes').value = '';
       document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
@@ -1313,6 +1526,7 @@
       }
       document.getElementById('idea-title').value = idea.title || '';
       document.getElementById('idea-notes').value = idea.notes || '';
+      document.getElementById('idea-priority').value = normalizeIdeaPriority(idea.priority);
       document.getElementById('idea-form-heading').textContent = 'Edit Idea';
       document.getElementById('idea-submit-btn').textContent = 'Update Idea';
       document.getElementById('idea-form-card').style.display = 'block';
@@ -1326,6 +1540,7 @@
     function cancelIdeaEdit() {
       editingIdeaId = null;
       document.getElementById('idea-project').value = 'Future Project';
+      document.getElementById('idea-priority').value = 'Medium';
       document.getElementById('idea-title').value = '';
       document.getElementById('idea-notes').value = '';
       document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
@@ -1336,10 +1551,13 @@
     function renderIdeas() {
       const grid = document.getElementById('ideas-grid');
       const filterValue = document.getElementById('ideas-filter').value || 'ALL';
+      const priorityFilterValue = document.getElementById('ideas-priority-filter').value || 'ALL';
       grid.innerHTML = '';
 
       const filtered = ideasList.filter(function (idea) {
-        return filterValue === 'ALL' || idea.project === filterValue;
+        const matchesProject = filterValue === 'ALL' || idea.project === filterValue;
+        const matchesPriority = priorityFilterValue === 'ALL' || normalizeIdeaPriority(idea.priority) === priorityFilterValue;
+        return matchesProject && matchesPriority;
       });
 
       if (filtered.length === 0) {
@@ -1347,12 +1565,12 @@
         empty.className = 'ideas-empty';
         empty.textContent = ideasList.length === 0
           ? 'No ideas saved yet. Unlock "Edit Ideas" to add your first idea.'
-          : 'No ideas match the selected project filter.';
+          : 'No ideas match the selected filters.';
         grid.appendChild(empty);
         return;
       }
 
-      filtered.forEach(function (idea) {
+      filtered.forEach(function (idea, index) {
         const card = document.createElement('article');
         card.className = 'project-card';
 
@@ -1369,7 +1587,15 @@
         dateEl.className = 'idea-date';
         dateEl.textContent = formatIdeaDate(idea.createdAt);
 
-        meta.appendChild(tag);
+        const priority = normalizeIdeaPriority(idea.priority);
+        const priorityBadge = document.createElement('span');
+        priorityBadge.className = 'priority-badge priority-' + priority.toLowerCase();
+        priorityBadge.textContent = priority + ' Priority';
+        const badges = document.createElement('div');
+        badges.className = 'idea-card-badges';
+        badges.appendChild(tag);
+        badges.appendChild(priorityBadge);
+        meta.appendChild(badges);
         meta.appendChild(dateEl);
 
         const title = document.createElement('h2');
@@ -1405,6 +1631,7 @@
 
         actions.appendChild(editBtn);
         actions.appendChild(delBtn);
+        attachReorder_(card, actions, 'ideas', idea, filtered, index);
         footer.appendChild(actions);
 
         card.appendChild(top);
@@ -1458,6 +1685,7 @@
         const params = {
           action: isEditing ? 'update' : 'add',
           project: projectEl.value,
+          priority: document.getElementById('idea-priority').value,
           title: title,
           notes: notesEl.value,
           passcode: passcode
