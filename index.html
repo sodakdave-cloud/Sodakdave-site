@@ -303,8 +303,43 @@
     .tool-card-actions {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 0.5rem;
     }
+
+    .btn-complete {
+      background: none;
+      border: 1px solid #a7f3d0;
+      border-radius: 6px;
+      padding: 0.375rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #047857;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .btn-complete:hover { background-color: #ecfdf5; border-color: #34d399; color: #065f46; }
+
+    .btn-reopen {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.375rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .btn-reopen:hover { background-color: #f1f5f9; border-color: #94a3b8; color: var(--text); }
 
     .btn-edit {
       background: none;
@@ -340,8 +375,8 @@
 
     .btn-delete:hover { background-color: #fef2f2; color: #dc2626; border-color: #fecaca; }
 
-    .ideas-filter-wrap { display: flex; align-items: center; gap: 0.5rem; }
-    .ideas-filter-wrap select { width: auto; min-width: 180px; }
+    .ideas-filter-wrap { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .ideas-filter-wrap select { width: auto; min-width: 145px; }
 
     .ideas-empty {
       background-color: var(--surface);
@@ -501,11 +536,13 @@
       cursor: default;
     }
 
-    .task-card-done {
+    .task-card-done,
+    .idea-card-completed {
       opacity: 0.82;
     }
 
-    .task-card-done h2:not(.card-title-btn) {
+    .task-card-done h2:not(.card-title-btn),
+    .idea-card-completed h2:not(.card-title-btn) {
       text-decoration: line-through;
       color: var(--muted);
     }
@@ -1005,9 +1042,18 @@
               </select>
             </div>
           </div>
-          <div class="form-group">
-            <label for="idea-title">Idea Title</label>
-            <input type="text" id="idea-title" class="form-control" required placeholder="Short summary of the idea">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="idea-title">Idea Title</label>
+              <input type="text" id="idea-title" class="form-control" required placeholder="Short summary of the idea">
+            </div>
+            <div class="form-group">
+              <label for="idea-status-select">Status</label>
+              <select id="idea-status-select" class="form-control">
+                <option value="open" selected>Open</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
           </div>
           <div class="form-group">
             <label for="idea-notes">Details / Notes</label>
@@ -1030,6 +1076,12 @@
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Low">Low</option>
+          </select>
+          <label for="ideas-status-filter">Status:</label>
+          <select id="ideas-status-filter" class="form-control" onchange="renderIdeas()">
+            <option value="ALL">All Statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="COMPLETED">Completed</option>
           </select>
         </div>
       </div>
@@ -1326,6 +1378,7 @@
     ];
 
     const TASKS_LOCAL_STORAGE_KEY = 'sodakdave_tasks_local_v1';
+    const IDEAS_COMPLETED_LOCAL_KEY = 'sodakdave_ideas_completed_local_v1';
     let ideasList = [];
     let tasksList = [];
     let tasksUseLocalFallback = false;
@@ -1699,10 +1752,10 @@
           const link = document.createElement('a');
           link.className = 'project-link';
           link.href = resolvedUrl;
-          const isInternal = resolvedUrl.indexOf('./') === 0 || resolvedUrl.indexOf('https://sodakdave.com') === 0;
+          const isClearWater = /ClearWater Dosing/i.test(item.title || '') || /ClearWater-Dosing-App/i.test(resolvedUrl);
+          const isInternal = resolvedUrl.indexOf('./') === 0 || resolvedUrl.indexOf('https://sodakdave.com') === 0 || isClearWater;
           link.target = isInternal ? '_self' : '_blank';
           if (!isInternal) link.rel = 'noopener noreferrer';
-          const isClearWater = /ClearWater Dosing/i.test(item.title || '');
           link.textContent = isClearWater ? item.title : (item.title + ' ');
 
           if (!isClearWater) {
@@ -2355,6 +2408,61 @@
       return 'Medium';
     }
 
+    function isIdeaCompleted(idea) {
+      if (!idea) return false;
+      if (idea.completed === true) return true;
+      const str = String(idea.completed || '').trim().toLowerCase();
+      if (str === 'true' || str === '1' || str === 'yes') return true;
+      const statusStr = String(idea.status || '').trim().toLowerCase();
+      return statusStr === 'completed' || statusStr === 'done';
+    }
+
+    function loadLocalIdeaCompletions_() {
+      try {
+        const raw = localStorage.getItem(IDEAS_COMPLETED_LOCAL_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveLocalIdeaCompletion_(ideaId, completed) {
+      if (!ideaId) return;
+      try {
+        const map = loadLocalIdeaCompletions_();
+        map[ideaId] = Boolean(completed);
+        localStorage.setItem(IDEAS_COMPLETED_LOCAL_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function clearLocalIdeaCompletion_(ideaId) {
+      if (!ideaId) return;
+      try {
+        const map = loadLocalIdeaCompletions_();
+        if (Object.prototype.hasOwnProperty.call(map, ideaId)) {
+          delete map[ideaId];
+          localStorage.setItem(IDEAS_COMPLETED_LOCAL_KEY, JSON.stringify(map));
+        }
+      } catch (e) {}
+    }
+
+    function hydrateIdeasCompletion_(list) {
+      const localMap = loadLocalIdeaCompletions_();
+      return (Array.isArray(list) ? list : []).map(function (item) {
+        if (!item || typeof item !== 'object') return item;
+        const hasServerCompleted = item.completed !== undefined && item.completed !== null && item.completed !== '';
+        if (hasServerCompleted) {
+          return Object.assign({}, item, { completed: isIdeaCompleted(item) });
+        }
+        if (item.id && Object.prototype.hasOwnProperty.call(localMap, item.id)) {
+          return Object.assign({}, item, { completed: Boolean(localMap[item.id]) });
+        }
+        return Object.assign({}, item, { completed: isIdeaCompleted(item) });
+      });
+    }
+
     function formatIdeaDate(isoString) {
       if (!isoString) return '';
       const date = new Date(isoString);
@@ -2366,6 +2474,7 @@
       editingIdeaId = null;
       document.getElementById('idea-project').value = 'Future Project';
       document.getElementById('idea-priority').value = 'Medium';
+      document.getElementById('idea-status-select').value = 'open';
       document.getElementById('idea-title').value = '';
       document.getElementById('idea-notes').value = '';
       document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
@@ -2389,6 +2498,7 @@
       document.getElementById('idea-title').value = idea.title || '';
       document.getElementById('idea-notes').value = idea.notes || '';
       document.getElementById('idea-priority').value = normalizeIdeaPriority(idea.priority);
+      document.getElementById('idea-status-select').value = isIdeaCompleted(idea) ? 'completed' : 'open';
       document.getElementById('idea-form-heading').textContent = 'Edit Idea';
       document.getElementById('idea-submit-btn').textContent = 'Update Idea';
       document.getElementById('idea-form-card').style.display = 'block';
@@ -2403,6 +2513,7 @@
       editingIdeaId = null;
       document.getElementById('idea-project').value = 'Future Project';
       document.getElementById('idea-priority').value = 'Medium';
+      document.getElementById('idea-status-select').value = 'open';
       document.getElementById('idea-title').value = '';
       document.getElementById('idea-notes').value = '';
       document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
@@ -2414,12 +2525,17 @@
       const grid = document.getElementById('ideas-grid');
       const filterValue = document.getElementById('ideas-filter').value || 'ALL';
       const priorityFilterValue = document.getElementById('ideas-priority-filter').value || 'ALL';
+      const statusFilterEl = document.getElementById('ideas-status-filter');
+      const statusFilterValue = statusFilterEl ? (statusFilterEl.value || 'ALL') : 'ALL';
       grid.innerHTML = '';
 
       const filtered = ideasList.filter(function (idea) {
         const matchesProject = filterValue === 'ALL' || idea.project === filterValue;
         const matchesPriority = priorityFilterValue === 'ALL' || normalizeIdeaPriority(idea.priority) === priorityFilterValue;
-        return matchesProject && matchesPriority;
+        const completed = isIdeaCompleted(idea);
+        const matchesStatus = statusFilterValue === 'ALL' ||
+          (statusFilterValue === 'COMPLETED' ? completed : !completed);
+        return matchesProject && matchesPriority && matchesStatus;
       });
 
       if (filtered.length === 0) {
@@ -2433,8 +2549,9 @@
       }
 
       filtered.forEach(function (idea, index) {
+        const completed = isIdeaCompleted(idea);
         const card = document.createElement('article');
-        card.className = 'project-card';
+        card.className = 'project-card' + (completed ? ' idea-card-completed' : '');
 
         const top = document.createElement('div');
 
@@ -2457,6 +2574,13 @@
         badges.className = 'idea-card-badges';
         badges.appendChild(tag);
         badges.appendChild(priorityBadge);
+
+        if (completed) {
+          const doneBadge = document.createElement('span');
+          doneBadge.className = 'status-badge status-done';
+          doneBadge.textContent = '\u2713 Completed';
+          badges.appendChild(doneBadge);
+        }
 
         const childTasks = tasksList.filter(function (t) { return t.ideaId && t.ideaId === idea.id; });
         if (childTasks.length > 0) {
@@ -2492,6 +2616,12 @@
         const actions = document.createElement('div');
         actions.className = 'tool-card-actions';
 
+        const completeBtn = document.createElement('button');
+        completeBtn.type = 'button';
+        completeBtn.className = (completed ? 'btn-reopen' : 'btn-complete') + ' ideas-edit-only';
+        completeBtn.textContent = completed ? 'Reopen' : 'Mark Complete';
+        completeBtn.onclick = function () { handleToggleIdeaComplete(idea); };
+
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
         editBtn.className = 'btn-edit ideas-edit-only';
@@ -2504,6 +2634,7 @@
         delBtn.textContent = 'Delete';
         delBtn.onclick = function () { handleDeleteIdea(idea.id); };
 
+        actions.appendChild(completeBtn);
         actions.appendChild(editBtn);
         actions.appendChild(delBtn);
         attachReorder_(card, actions, 'ideas', idea, filtered, index);
@@ -2519,7 +2650,7 @@
       try {
         const data = await callLandingApi_({ action: 'list' });
         if (Array.isArray(data.ideas)) {
-          ideasList = data.ideas;
+          ideasList = hydrateIdeasCompletion_(data.ideas);
           populateTaskIdeaOptions();
           renderIdeas();
           renderTasks();
@@ -2529,11 +2660,62 @@
       }
     }
 
+    async function handleToggleIdeaComplete(idea) {
+      const statusEl = document.getElementById('idea-status');
+      const passcode = await getIdeaPasscode();
+      if (!passcode) {
+        statusEl.textContent = 'Owner passcode is required to update ideas.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
+      const nextCompleted = !isIdeaCompleted(idea);
+      statusEl.textContent = nextCompleted ? 'Marking complete...' : 'Reopening idea...';
+      statusEl.className = 'ideas-status';
+
+      try {
+        const data = await callLandingApi_({
+          action: 'update',
+          id: idea.id,
+          project: idea.project || 'Future Project',
+          priority: normalizeIdeaPriority(idea.priority),
+          title: idea.title || '',
+          notes: idea.notes || '',
+          completed: nextCompleted ? 'true' : 'false',
+          passcode: passcode
+        });
+        const returned = Array.isArray(data.ideas) ? data.ideas : ideasList;
+        const matched = returned.find(function (item) { return item.id === idea.id; });
+        const serverSavedCompletion = matched && matched.completed !== undefined && isIdeaCompleted(matched) === nextCompleted;
+        if (serverSavedCompletion) {
+          clearLocalIdeaCompletion_(idea.id);
+          ideasList = hydrateIdeasCompletion_(returned);
+          statusEl.textContent = nextCompleted ? 'Idea marked complete.' : 'Idea reopened.';
+        } else {
+          saveLocalIdeaCompletion_(idea.id, nextCompleted);
+          ideasList = hydrateIdeasCompletion_(returned);
+          statusEl.textContent = (nextCompleted ? 'Idea marked complete locally' : 'Idea reopened locally') + ' (update Code.gs to sync completion to cloud).';
+        }
+        statusEl.className = 'ideas-status';
+        populateTaskIdeaOptions();
+        renderIdeas();
+        renderTasks();
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'Unable to update idea.';
+        if (/Unauthorized|passcode/i.test(msg)) {
+          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
+        }
+        statusEl.textContent = msg;
+        statusEl.className = 'ideas-status error';
+      }
+    }
+
     async function handleIdeaSubmit(event) {
       event.preventDefault();
       const projectEl = document.getElementById('idea-project');
       const titleEl = document.getElementById('idea-title');
       const notesEl = document.getElementById('idea-notes');
+      const statusSelectEl = document.getElementById('idea-status-select');
       const submitBtn = document.getElementById('idea-submit-btn');
       const statusEl = document.getElementById('idea-status');
 
@@ -2553,6 +2735,7 @@
 
       const isEditing = Boolean(editingIdeaId);
       const targetId = editingIdeaId;
+      const desiredCompleted = statusSelectEl && statusSelectEl.value === 'completed';
 
       submitBtn.disabled = true;
       statusEl.textContent = isEditing ? 'Updating...' : 'Saving...';
@@ -2565,15 +2748,31 @@
           priority: document.getElementById('idea-priority').value,
           title: title,
           notes: notesEl.value,
+          completed: desiredCompleted ? 'true' : 'false',
           passcode: passcode
         };
         if (isEditing) params.id = targetId;
 
         const data = await callLandingApi_(params);
         submitBtn.disabled = false;
-        ideasList = Array.isArray(data.ideas) ? data.ideas : ideasList;
+        const returned = Array.isArray(data.ideas) ? data.ideas : ideasList;
+        const savedItem = isEditing
+          ? returned.find(function (item) { return item.id === targetId; })
+          : returned[0];
+        let usedLocalCompletion = false;
+        if (savedItem && savedItem.id) {
+          const serverHasCompleted = savedItem.completed !== undefined && isIdeaCompleted(savedItem) === desiredCompleted;
+          if (serverHasCompleted) {
+            clearLocalIdeaCompletion_(savedItem.id);
+          } else if (desiredCompleted || isEditing) {
+            saveLocalIdeaCompletion_(savedItem.id, desiredCompleted);
+            usedLocalCompletion = desiredCompleted;
+          }
+        }
+        ideasList = hydrateIdeasCompletion_(returned);
         cancelIdeaEdit();
-        statusEl.textContent = isEditing ? 'Idea updated.' : 'Idea saved.';
+        statusEl.textContent = (isEditing ? 'Idea updated.' : 'Idea saved.') +
+          (usedLocalCompletion ? ' (Update Code.gs to sync completion to cloud.)' : '');
         statusEl.className = 'ideas-status';
         populateTaskIdeaOptions();
         renderIdeas();
@@ -2605,7 +2804,8 @@
           id: ideaId,
           passcode: passcode
         });
-        ideasList = Array.isArray(data.ideas) ? data.ideas : ideasList;
+        clearLocalIdeaCompletion_(ideaId);
+        ideasList = hydrateIdeasCompletion_(Array.isArray(data.ideas) ? data.ideas : ideasList);
         if (editingIdeaId === ideaId) cancelIdeaEdit();
         statusEl.textContent = 'Idea deleted.';
         statusEl.className = 'ideas-status';
@@ -2738,7 +2938,8 @@
         filterGroup.label = 'Parent Ideas';
 
         ideasList.forEach(function (idea) {
-          const label = idea.title + (idea.project ? ' (' + idea.project + ')' : '');
+          const doneSuffix = isIdeaCompleted(idea) ? ' \u2713' : '';
+          const label = idea.title + (idea.project ? ' (' + idea.project + ')' : '') + doneSuffix;
           const opt = document.createElement('option');
           opt.value = idea.id;
           opt.textContent = label;
@@ -2746,7 +2947,7 @@
 
           const filterOpt = document.createElement('option');
           filterOpt.value = idea.id;
-          filterOpt.textContent = idea.title;
+          filterOpt.textContent = idea.title + doneSuffix;
           filterGroup.appendChild(filterOpt);
         });
 

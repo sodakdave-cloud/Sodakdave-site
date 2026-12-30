@@ -109,8 +109,25 @@ function doGet(e) {
     try {
       const updated = addIdea({
         project: e.parameter.project || 'Future Project',
+        priority: e.parameter.priority || 'Medium',
         title: e.parameter.title || '',
-        notes: e.parameter.notes || ''
+        notes: e.parameter.notes || '',
+        completed: e.parameter.completed || 'false'
+      }, e.parameter.passcode || '');
+      return jsonOut_({ ok: true, ideas: updated });
+    } catch (err) {
+      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+    }
+  }
+  if (action === 'update') {
+    try {
+      const updated = updateIdea({
+        id: e.parameter.id || '',
+        project: e.parameter.project,
+        priority: e.parameter.priority,
+        title: e.parameter.title,
+        notes: e.parameter.notes,
+        completed: e.parameter.completed
       }, e.parameter.passcode || '');
       return jsonOut_({ ok: true, ideas: updated });
     } catch (err) {
@@ -208,6 +225,19 @@ function getIdeas() {
  * @returns {Array<Object>} Updated array of saved idea objects.
  * @throws {Error} If unauthorized or if the idea title is missing.
  */
+function parseIdeaCompleted_(raw) {
+  if (raw === true) return true;
+  const val = String(raw || '').trim().toLowerCase();
+  return val === 'true' || val === '1' || val === 'yes';
+}
+
+function normalizeIdeaPriority_(raw) {
+  const val = String(raw || '').trim().toLowerCase();
+  if (val === 'high') return 'High';
+  if (val === 'low') return 'Low';
+  return 'Medium';
+}
+
 function addIdea(payload, passcode) {
   verifyIdeaPasscode_(passcode);
 
@@ -217,7 +247,9 @@ function addIdea(payload, passcode) {
   }
 
   const project = payload && payload.project ? String(payload.project).trim() : 'Future Project';
+  const priority = normalizeIdeaPriority_(payload && payload.priority);
   const notes = payload && payload.notes ? String(payload.notes).trim() : '';
+  const completed = parseIdeaCompleted_(payload && payload.completed);
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -226,12 +258,54 @@ function addIdea(payload, passcode) {
     ideas.unshift({
       id: Utilities.getUuid(),
       project: project || 'Future Project',
+      priority: priority,
       title: title,
       notes: notes,
+      completed: completed,
+      completedAt: completed ? new Date().toISOString() : '',
       createdAt: new Date().toISOString()
     });
     PropertiesService.getScriptProperties().setProperty(IDEAS_PROPERTY_KEY, JSON.stringify(ideas));
     console.log('Added idea "' + title + '" for "' + (project || 'Future Project') + '".');
+    return ideas;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Updates an existing saved project idea by ID, including completion state.
+ *
+ * @param {Object} payload Updated idea fields including id.
+ * @param {string} passcode The owner passcode for write access.
+ * @returns {Array<Object>} Updated array of saved idea objects.
+ */
+function updateIdea(payload, passcode) {
+  verifyIdeaPasscode_(passcode);
+
+  const targetId = payload && payload.id ? String(payload.id).trim() : '';
+  if (!targetId) throw new Error('Idea ID is required.');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const ideas = getIdeas().map(function (item) {
+      if (item.id !== targetId) return item;
+      const nextCompleted = payload.completed !== undefined ? parseIdeaCompleted_(payload.completed) : Boolean(item.completed);
+      const nextTitle = payload.title !== undefined ? String(payload.title).trim() : item.title;
+      if (!nextTitle) throw new Error('Please enter an idea title.');
+      return {
+        id: item.id,
+        project: payload.project !== undefined ? (String(payload.project).trim() || 'Future Project') : (item.project || 'Future Project'),
+        priority: payload.priority !== undefined ? normalizeIdeaPriority_(payload.priority) : normalizeIdeaPriority_(item.priority),
+        title: nextTitle,
+        notes: payload.notes !== undefined ? String(payload.notes).trim() : (item.notes || ''),
+        completed: nextCompleted,
+        completedAt: nextCompleted ? (item.completedAt || new Date().toISOString()) : '',
+        createdAt: item.createdAt || new Date().toISOString()
+      };
+    });
+    PropertiesService.getScriptProperties().setProperty(IDEAS_PROPERTY_KEY, JSON.stringify(ideas));
     return ideas;
   } finally {
     lock.releaseLock();

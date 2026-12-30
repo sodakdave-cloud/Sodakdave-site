@@ -2,41 +2,36 @@
 
 **Project:** `sodakdave.com` (`sodakdave-cloud/Sodakdave-site`)  
 **Owner:** Dave Butterfield  
-**Purpose:** Central personal project hub for live web apps, developer tools, project ideas, actionable tasks, and technical documentation (including the Thor XG32 RV Solar manual and ClearWater Dosing portal).
+**Purpose:** Central personal project hub for live web apps, developer tools, project ideas, actionable tasks, and technical documentation (including the Thor XG32 RV Solar manual and links to companion apps like ClearWater Dosing).
 
 ---
 
 ## 1. Architecture Overview
 
-`Sodakdave-site` uses a **static-first, zero-framework frontend** backed by **Google Apps Script JSON endpoints** and hosted in production on **GitHub Pages** (`CNAME` → `sodakdave.com`). A lightweight Node/Express static server (`server.js`) provides local and AI Studio preview parity without introducing a build pipeline.
+`Sodakdave-site` uses a **static-first, zero-framework frontend** backed by a single **Google Apps Script JSON endpoint** and hosted directly in production on **GitHub Pages** (`CNAME` → `sodakdave.com`). Because the hub and its companion apps are personal/household-only, there is no separate staging deployment—AI Studio's preview server (`server.js`) handles pre-push testing and GitHub provides instant rollback.
 
 ```text
 +-------------------------------------------------------------------------+
 |                           Browser Client                                |
 |                                                                         |
 |  /index.html                  Main Hub SPA (#home|#projects|#tools|     |
-|                               #ideas|#tasks)                            |
+|                               #ideas|#tasks|#help)                      |
 |  /RvSolar.html                Thor XG32 RV Solar Master Manual (Rev 13) |
-|  /ClearWater-Dosing/          Standalone Pool Chemistry Portal          |
-|  /staging/ & .../staging/     Staging mirrors (?env=staging)            |
+|  /DESIGN.md                   Live design doc rendered in Help tab      |
 |                                                                         |
 |  Client Storage:                                                        |
 |   - sessionStorage['sodakdave_idea_passcode'] (cached owner passcode)   |
 |   - localStorage['sodakdave_tasks_local_v1']  (Tasks offline fallback)  |
 +-------------------+-----------------------------------+-----------------+
-                    | Static HTML/CSS/JS                | HTTPS GET JSON
+                    | Static HTML/CSS/JS/MD             | HTTPS GET JSON
                     v                                   v
 +---------------------------------------+   +-----------------------------+
-| Hosting Layer                         |   | Google Apps Script Backends |
+| Hosting Layer                         |   | Google Apps Script Backend  |
 | - Production: GitHub Pages            |   |                             |
-|   (sodakdave.com via /CNAME)          |   | 1) Hub API (Code.gs)        |
-| - Preview/Dev: Express (server.js)    |   |    Script Properties Store  |
-|   Port 3000, blocks internal files    |   |    + LockService mutex      |
-+---------------------------------------+   |                             |
-                                            | 2) ClearWater Dosing API    |
-                                            |    (?format=json)           |
-                                            |    Reports, Charts, Sheets  |
-                                            +-----------------------------+
+|   (sodakdave.com via /CNAME)          |   | Hub API (Code.gs)           |
+| - Preview/Dev: Express (server.js)    |   |  - Script Properties Store  |
+|   Port 3000, blocks internal files    |   |  - LockService mutex        |
++---------------------------------------+   +-----------------------------+
 ```
 
 ### Architectural Principles
@@ -54,9 +49,6 @@
 | `/index.html` | Production main hub SPA (`Home`, `Projects`, `Tools`, `Ideas`, `Tasks`, `Help`). |
 | `/DESIGN.md` | System & software design document rendered live inside the Help → Design Docs tab. |
 | `/RvSolar.html` | Revision 13 Thor XG32 RV Electrical & Solar Master Manual & Google Drive binder hub. |
-| `/ClearWater-Dosing/index.html` | Native client-side ClearWater Dosing portal fetching live production JSON. |
-| `/staging/index.html` | Staging mirror of the main hub (`env=staging`). |
-| `/ClearWater-Dosing/staging/index.html` | Staging mirror of ClearWater Dosing (`env=staging`). |
 | `/Code.gs` | Google Apps Script backend (`doGet` JSON API + legacy `HtmlService` fallback). |
 | `/Landing.html` | Legacy Apps Script HTML template rendered when `Code.gs` is opened directly without `?action=`. |
 | `/appsscript.json` | Apps Script manifest (V8 runtime, `America/Los_Angeles`, `ANYONE_ANONYMOUS` web app). |
@@ -82,17 +74,17 @@ Uses client-side view switching (`showView(viewName)`) with URL hash initializat
 | **Home** | `#view-home` | `#nav-home` | Hero summary with primary CTAs to Projects, Tools, Ideas, and Tasks. |
 | **Projects** | `#view-projects` | `#nav-projects` | Editable/reorderable portfolio cards (ClearWater Dosing, Heirloom, Thor XG32 RV Solar, etc.). |
 | **Tools** | `#view-tools` | `#nav-tools` | Editable/reorderable quick-launch links (Google AI, Apps Script, AI Studio, Drive, GitHub). |
-| **Ideas** | `#view-ideas` | `#nav-ideas` | Backlog of project ideas filterable by Project and Priority (`High`/`Medium`/`Low`), with linked child-task counts. |
+| **Ideas** | `#view-ideas` | `#nav-ideas` | Backlog of project ideas filterable by Project, Priority (`High`/`Medium`/`Low`), and Status (`Open`/`Completed`), with one-click Mark Complete / Reopen and linked child-task counts. |
 | **Tasks** | `#view-tasks` | `#nav-tasks` | Actionable task manager with numeric `1–10` priority, status tracking, parent Idea linking, filtering, sorting, and reordering. |
 | **Help** | `#view-help` | `#nav-help` | Quick Guide cards plus a live Design Docs viewer that loads `/DESIGN.md` and fetches companion repo docs directly from GitHub Pages. |
 
 #### Special URL Resolution Rules (`resolveItemUrl_`)
 - Any project matching `view === 'rv-solar'` or title `/Thor XG32 RV Solar|RV Solar/i` resolves to `./RvSolar.html`.
-- Internal links (`./...` or `https://sodakdave.com...`) open in `_self`; external links open in `_blank` with `rel="noopener noreferrer"`.
+- Internal links (`./...`, `https://sodakdave.com...`) and **ClearWater Dosing** (`ClearWater-Dosing-App`) open in `_self`; other external links open in `_blank` with `rel="noopener noreferrer"`.
 - Card titles on Projects and Tools render as full-width, centered `.project-link` buttons; external links include an inline SVG icon except on the ClearWater Dosing card, which omits the external-link icon.
 
-### 3.2 ClearWater Dosing (`ClearWater-Dosing-App` & Legacy `/ClearWater-Dosing/`)
-- **Canonical App:** ClearWater Dosing lives in its own repository deployed via GitHub Pages at [ClearWater-Dosing-App](https://sodakdave-cloud.github.io/ClearWater-Dosing-App/) (static Vite + React + TypeScript SPA with zero-iframe GAS JSON integration and a normal `<a>` return link to `https://sodakdave.com`). `/ClearWater-Dosing/` remains in this repo only as a legacy portal route.
+### 3.2 ClearWater Dosing (`ClearWater-Dosing-App`)
+- **Canonical App:** ClearWater Dosing lives in its own repository deployed via GitHub Pages at [ClearWater-Dosing-App](https://sodakdave-cloud.github.io/ClearWater-Dosing-App/) (static Vite + React + TypeScript SPA with zero-iframe GAS JSON integration and a normal `<a>` return link to `https://sodakdave.com`).
 - **Single Source of Truth (Docs Sync Rule):** To prevent drift between sites, `Sodakdave-site` owns `/DESIGN.md` while `ClearWater-Dosing-App` owns its own Markdown docs, which are fetched live in the **Help → Design Docs** selector:
   - [ecosystem-conventions.md](https://sodakdave-cloud.github.io/ClearWater-Dosing-App/docs/ecosystem-conventions.md)
   - [architecture.md](https://sodakdave-cloud.github.io/ClearWater-Dosing-App/docs/architecture.md)
@@ -157,10 +149,13 @@ Uses client-side view switching (`showView(viewName)`) with URL hash initializat
   "priority": "High",
   "title": "Add LSI target alerts",
   "notes": "Notify when LSI drifts outside -0.3 to +0.3",
+  "completed": false,
+  "completedAt": "",
   "createdAt": "2026-01-15T18:00:00.000Z"
 }
 ```
 - `priority`: `"High" | "Medium" | "Low"` (defaults to `"Medium"`).
+- `completed`: Boolean indicating whether the idea is completed (`completedAt` stores the ISO timestamp when marked complete). Falls back to `localStorage['sodakdave_ideas_completed_local_v1']` if the live Apps Script `update` endpoint has not yet been updated to persist `completed`.
 - `project`: Selected from live `projectsList` titles plus `"General / New Project"` / `"Future Project"`.
 
 #### Task
@@ -231,14 +226,13 @@ Because the live Apps Script deployment may lag behind repo edits to `Code.gs`:
 | Service | Environment | Base Endpoint |
 |---|---|---|
 | Hub API (`index.html`) | Production (`env=production`) | `https://script.google.com/macros/s/AKfycbwTQN2XN4GzrHA-j9fJMpUsLgOFoSvSarRpkx5nwfBdbklegKOpNQ6xoTeJfHhdhTLD/exec` |
-| Legacy ClearWater Portal (`/ClearWater-Dosing/`) | Production | `https://script.google.com/macros/s/AKfycbx3csKZQwhAd0Wjs90Q0737oQS4B5aDSdXO2D1KIABdGb1HJC-wO-i2v9gJ4AqnxB5U/exec?format=json` |
 
-*(For the canonical ClearWater Dosing App's live GAS endpoint, camelCase JSON actions, and pool calibration specs, see ClearWater's own [gas-api-contract.md](https://sodakdave-cloud.github.io/ClearWater-Dosing-App/docs/gas-api-contract.md) and [pool-chemistry-spec.md](https://sodakdave-cloud.github.io/ClearWater-Dosing-App/docs/pool-chemistry-spec.md), also selectable directly in **Help → Design Docs**.)*
+*(For ClearWater Dosing's live GAS endpoint, camelCase JSON actions, and pool calibration specs, see ClearWater's own [gas-api-contract.md](https://sodakdave-cloud.github.io/ClearWater-Dosing-App/docs/gas-api-contract.md) and [pool-chemistry-spec.md](https://sodakdave-cloud.github.io/ClearWater-Dosing-App/docs/pool-chemistry-spec.md), also selectable directly in **Help → Design Docs**.)*
 
 ### 6.2 Hub API Actions (`GET` with Query Parameters)
 
 All responses use JSON envelopes: `{ "ok": true, ... }` or `{ "ok": false, "error": "..." }`.  
-Every request includes `env=production` (or `env=staging`). Mutating actions require `passcode` and acquire `LockService.getScriptLock()` (`10000 ms` timeout) around Script Properties reads/writes.
+Every request includes `env=production`. Mutating actions require `passcode` and acquire `LockService.getScriptLock()` (`10000 ms` timeout) around Script Properties reads/writes.
 
 | Domain | Action | Auth | Parameters | Response Payload |
 |---|---|---|---|---|
@@ -250,8 +244,8 @@ Every request includes `env=production` (or `env=staging`). Mutating actions req
 | | `projects_reorder` | Required | `ids` (CSV), `passcode` | `{ ok: true, projects: Project[] }` |
 | **Tools** | `tools_list` / `tools_add` / `tools_update` / `tools_delete` / `tools_reorder` | Public / Required | Same shape as Projects | `{ ok: true, tools: Tool[] }` |
 | **Ideas** | `list` | Public | — | `{ ok: true, ideas: Idea[] }` |
-| | `add` | Required | `project, priority, title, notes, passcode` | `{ ok: true, ideas: Idea[] }` |
-| | `update` | Required | `id, project, priority, title, notes, passcode` | `{ ok: true, ideas: Idea[] }` |
+| | `add` | Required | `project, priority, title, notes, completed, passcode` | `{ ok: true, ideas: Idea[] }` |
+| | `update` | Required | `id, project, priority, title, notes, completed, passcode` | `{ ok: true, ideas: Idea[] }` |
 | | `delete` | Required | `id, passcode` | `{ ok: true, ideas: Idea[] }` |
 | | `ideas_reorder` | Required | `ids` (CSV), `passcode` | `{ ok: true, ideas: Idea[] }` |
 | **Tasks** | `tasks_list` | Public | — | `{ ok: true, tasks: Task[] }` |
@@ -284,7 +278,7 @@ Every request includes `env=production` (or `env=staging`). Mutating actions req
 
 ### Layout & Component Conventions
 - **Typography:** System UI stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`), `1.6` body line-height.
-- **Container:** `max-width: 960px` centered main column (`1200px` for ClearWater Dosing portal).
+- **Container:** `max-width: 960px` centered main column.
 - **Buttons:** Centered text (`justify-content: center; text-align: center`) across all primary, secondary, nav, modal, and card buttons. Card title links on Projects & Tools span `width: 100%`.
 - **Grid:** Responsive auto-fill card grid (`repeat(auto-fill, minmax(280px, 1fr))` / single-column stack on narrow viewports).
 - **Status Badges (Tasks):**
@@ -296,14 +290,15 @@ Every request includes `env=production` (or `env=staging`). Mutating actions req
 
 ## 8. Deployment & Operations
 
-### Production (GitHub Pages)
-1. Push static changes (`index.html`, `RvSolar.html`, `ClearWater-Dosing/`, etc.) to the default branch of `sodakdave-cloud/Sodakdave-site`.
-2. GitHub Pages automatically publishes to `https://sodakdave.com` using `/CNAME`.
+### Production (GitHub Pages — Single Environment)
+1. Preview UI changes locally or in AI Studio (`server.js`).
+2. Push static changes (`index.html`, `RvSolar.html`, `DESIGN.md`, etc.) to the default branch of `sodakdave-cloud/Sodakdave-site`.
+3. GitHub Pages automatically publishes to `https://sodakdave.com` using `/CNAME`.
 
 ### Backend (Google Apps Script)
-1. Copy updated `/Code.gs` into the Google Apps Script project bound to deployment `AKfycbwTQN2XN4GzrHA-j9fJMpUsLgOFoSvSarRpkx5nwfBdbklegKOpNQ6xoTeJfHhdhTLD`.
+1. Update `Code.gs` in the Google Apps Script project bound to deployment `AKfycbwTQN2XN4GzrHA-j9fJMpUsLgOFoSvSarRpkx5nwfBdbklegKOpNQ6xoTeJfHhdhTLD`.
 2. Ensure `IDEA_PASSCODE` is set in **Project Settings → Script Properties**.
-3. Deploy a new version of the Web App (**Execute as: Me**, **Who has access: Anyone**).
+3. Go to **Deploy → Manage deployments → Edit → New version** so the Web App URL stays unchanged (**Execute as: Me**, **Who has access: Anyone**).
 
 ### Local / AI Studio Preview
 ```bash
@@ -313,10 +308,8 @@ npm run dev   # Launches Express static server on http://0.0.0.0:3000
 
 ---
 
-## 9. Known Issues & Action Items
+## 9. Action Items
 
 1. **Backend Parity for `tasks_*` and `projects_*`/`tools_*`:**
-   - The repo's `/Code.gs` includes `tasks_*` handlers (`tasks_list`, `tasks_add`, `tasks_update`, `tasks_delete`, `tasks_reorder`), which need to be deployed to the live Apps Script web app so Tasks sync to Script Properties instead of falling back to browser `localStorage`.
-   - Confirm the live Apps Script project's existing `projects_*`, `tools_*`, `update`, and `ideas_reorder` handlers are merged with the repo's `/Code.gs` `tasks_*` handlers before publishing a new deployment version so none of the live endpoints are overwritten.
-2. **ClearWater Dosing URL Sync:** Both `index.html` and `Code.gs` now point ClearWater Dosing to its canonical GitHub Pages home (`https://sodakdave-cloud.github.io/ClearWater-Dosing-App/`). Because the live Apps Script backend reads from Script Properties once `CUSTOM_PROJECTS_SEEDED === 'true'`, make sure the live ClearWater Dosing card is also updated via **Edit Projects** in the web app UI (and in the live Apps Script `PROJECTS` default).
-3. **Staging Sync:** `/staging/index.html` should be updated to mirror `/index.html` whenever production UI features (such as Tasks and custom passcode modals) are promoted to staging testing.
+   - Ensure the live Apps Script deployment includes the `tasks_*` handlers (`tasks_list`, `tasks_add`, `tasks_update`, `tasks_delete`, `tasks_reorder`) alongside the existing `projects_*`, `tools_*`, and Ideas handlers, published as a new version on the active deployment so Tasks sync to Script Properties instead of falling back to browser `localStorage`.
+2. **ClearWater Dosing URL Sync:** Both `index.html` and `Code.gs` point ClearWater Dosing to `https://sodakdave-cloud.github.io/ClearWater-Dosing-App/`. Because the live Apps Script backend reads from Script Properties once `CUSTOM_PROJECTS_SEEDED === 'true'`, make sure the live ClearWater Dosing card is also updated via **Edit Projects** in the web app UI.
