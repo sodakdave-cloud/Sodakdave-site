@@ -576,10 +576,276 @@
       background-color: #b91c1c;
     }
 
+    .help-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .help-tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .help-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 1.05rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .help-tab-btn:hover {
+      background-color: #f8fafc;
+      border-color: var(--accent);
+    }
+
+    .help-tab-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .help-panel {
+      display: none;
+    }
+
+    .help-panel.active {
+      display: block;
+    }
+
+    .help-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .help-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .help-card h2 {
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .help-card p,
+    .help-card li {
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .help-card ul {
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .help-card code {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 0.08rem 0.35rem;
+      font-size: 0.84rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .doc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .doc-toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .doc-selector-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1 1 280px;
+    }
+
+    .doc-selector-wrap label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .doc-selector-wrap select {
+      min-width: 240px;
+      flex: 1 1 240px;
+      max-width: 420px;
+    }
+
+    .doc-source-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .doc-source-meta a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .doc-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+    }
+
+    .doc-content h1 {
+      font-size: 1.65rem;
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-content h2 {
+      font-size: 1.25rem;
+      margin-top: 1.75rem;
+      margin-bottom: 0.65rem;
+      color: var(--text);
+    }
+
+    .doc-content h3 {
+      font-size: 1.05rem;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .doc-content h4 {
+      font-size: 0.96rem;
+      margin-top: 1rem;
+      margin-bottom: 0.4rem;
+      color: var(--text);
+    }
+
+    .doc-content p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .doc-content ul,
+    .doc-content ol {
+      padding-left: 1.35rem;
+      margin-bottom: 0.9rem;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .doc-content li {
+      margin-bottom: 0.35rem;
+    }
+
+    .doc-content hr {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      margin: 1.5rem 0;
+    }
+
+    .doc-content code {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 0.08rem 0.35rem;
+      font-size: 0.84rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .doc-content pre {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      margin: 0.85rem 0 1.1rem;
+      line-height: 1.45;
+    }
+
+    .doc-content pre code {
+      background: none;
+      border: none;
+      color: inherit;
+      padding: 0;
+      font-size: 0.82rem;
+    }
+
+    .doc-content a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .doc-table-wrap {
+      overflow-x: auto;
+      margin: 0.85rem 0 1.15rem;
+    }
+
+    .doc-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .doc-content th,
+    .doc-content td {
+      border: 1px solid #e2e8f0;
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .doc-content th {
+      background-color: #f8fafc;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .doc-content td {
+      color: var(--muted);
+    }
+
     @media (max-width: 600px) {
       .hero { padding: 2rem 1.5rem; }
       .hero h1 { font-size: 1.75rem; }
       .form-grid { grid-template-columns: 1fr; }
+      .doc-card { padding: 1.25rem; }
     }
   </style>
 </head>
@@ -593,6 +859,7 @@
         <button type="button" id="nav-tools" class="nav-btn" onclick="showView('tools')">Tools</button>
         <button type="button" id="nav-ideas" class="nav-btn" onclick="showView('ideas')">Ideas</button>
         <button type="button" id="nav-tasks" class="nav-btn" onclick="showView('tasks')">Tasks</button>
+        <button type="button" id="nav-help" class="nav-btn" onclick="showView('help')">Help</button>
       </nav>
     </div>
   </header>
@@ -866,6 +1133,95 @@
         </div>
       </div>
       <div id="tasks-grid" class="projects-grid"></div>
+    </section>
+
+    <section id="view-help" class="view" aria-labelledby="help-heading">
+      <div class="page-header">
+        <h1 id="help-heading">Help &amp; Design Docs</h1>
+        <p>Quick guide for using sodakdave.com plus the live system design documentation.</p>
+      </div>
+      <div class="help-tabs">
+        <div class="help-tab-group" role="tablist" aria-label="Help sections">
+          <button type="button" id="help-tab-guide" class="help-tab-btn active" role="tab" aria-selected="true" onclick="showHelpTab('guide')">Quick Guide</button>
+          <button type="button" id="help-tab-design" class="help-tab-btn" role="tab" aria-selected="false" onclick="showHelpTab('design')">Design Docs</button>
+        </div>
+        <span id="help-doc-status" class="ideas-status" aria-live="polite"></span>
+      </div>
+
+      <div id="help-panel-guide" class="help-panel active" role="tabpanel" aria-labelledby="help-tab-guide">
+        <div class="help-grid">
+          <article class="help-card">
+            <h2>Navigating the Hub</h2>
+            <p>Use the top bar or direct URL hashes to jump straight to any section:</p>
+            <ul>
+              <li><code>#projects</code> — Live project cards (ClearWater Dosing, Heirloom, Thor XG32 RV Solar).</li>
+              <li><code>#tools</code> — Quick-launch links for development and AI platforms.</li>
+              <li><code>#ideas</code> — Project backlog filterable by Project and High/Medium/Low priority.</li>
+              <li><code>#tasks</code> — Actionable tasks prioritized 1–10 and optionally linked to a parent Idea.</li>
+            </ul>
+          </article>
+
+          <article class="help-card">
+            <h2>Editing &amp; Reordering</h2>
+            <p>Projects, Tools, Ideas, and Tasks are read-only by default and share the same edit flow:</p>
+            <ul>
+              <li>Click <strong>Edit Projects / Tools / Ideas / Tasks</strong> and enter the owner passcode.</li>
+              <li>Your passcode stays cached for the current browser session and auto-locks when switching tabs or clicking <strong>Done Editing</strong>.</li>
+              <li>Drag cards directly or use the <strong>&uarr;</strong> / <strong>&darr;</strong> buttons to reorder and save automatically.</li>
+            </ul>
+          </article>
+
+          <article class="help-card">
+            <h2>Ideas &harr; Tasks Workflow</h2>
+            <ul>
+              <li><strong>Priority 1–10:</strong> 1–3 High (red), 4–7 Medium (amber), 8–10 Low (slate).</li>
+              <li><strong>Parent Linking:</strong> Assign any task to a parent Idea or leave it as <em>Independent (No Linked Idea)</em>.</li>
+              <li><strong>Quick Filter:</strong> Click the task count badge on any Idea card to jump straight to its child tasks; adding a task while filtered pre-selects that Idea.</li>
+              <li>Switch Sort to <strong>Manual Order</strong> to drag/reorder tasks, or <strong>Priority (1 &rarr; 10)</strong> to focus on top work.</li>
+            </ul>
+          </article>
+
+          <article class="help-card">
+            <h2>Hosting &amp; Live Docs</h2>
+            <ul>
+              <li><strong>Frontend:</strong> Hosted on GitHub Pages at <code>sodakdave.com</code> and companion apps (including ClearWater Dosing on GitHub Pages).</li>
+              <li><strong>Backend:</strong> Google Apps Script Web Apps persisting lists in Script Properties with concurrency locking.</li>
+              <li><strong>Single Source of Truth:</strong> Open the <strong>Design Docs</strong> tab above to view this site's <code>DESIGN.md</code> or switch to ClearWater Dosing's live docs fetched directly from its repository.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+
+      <div id="help-panel-design" class="help-panel" role="tabpanel" aria-labelledby="help-tab-design">
+        <div class="doc-toolbar">
+          <div class="doc-selector-wrap">
+            <label for="help-doc-select">Document:</label>
+            <select id="help-doc-select" class="form-control" onchange="handleDesignDocChange()">
+              <optgroup label="Sodakdave Hub (This Repo)">
+                <option value="sodakdave-design">Sodakdave Hub — System &amp; Design Doc (DESIGN.md)</option>
+              </optgroup>
+              <optgroup label="ClearWater Dosing (Live from GitHub Pages)">
+                <option value="cw-ecosystem">ClearWater — Ecosystem Conventions</option>
+                <option value="cw-architecture">ClearWater — Architecture</option>
+                <option value="cw-gas-api">ClearWater — GAS API Contract</option>
+                <option value="cw-chemistry">ClearWater — Pool Chemistry Spec</option>
+                <option value="cw-deployment">ClearWater — Deployment Guide</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="doc-toolbar-actions">
+            <button type="button" class="btn-secondary" onclick="loadDesignDocs(true)">Refresh Doc</button>
+            <button type="button" class="btn-secondary" onclick="copyDesignDocs()">Copy Markdown</button>
+            <a id="help-doc-raw-link" href="./DESIGN.md" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration:none;">Open Raw Doc</a>
+          </div>
+        </div>
+        <div id="help-doc-source-meta" class="doc-source-meta"></div>
+        <div class="doc-card">
+          <div id="design-doc-content" class="doc-content">
+            <p>Loading design documentation...</p>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -1278,6 +1634,7 @@
       const isTools = viewName === 'tools';
       const isIdeas = viewName === 'ideas';
       const isTasks = viewName === 'tasks';
+      const isHelp = viewName === 'help';
 
       if (!isProjects && isProjectsEditMode) exitProjectsEditMode();
       if (!isTools && isToolsEditMode) exitToolsEditMode();
@@ -1289,12 +1646,14 @@
       document.getElementById('view-tools').classList.toggle('active', isTools);
       document.getElementById('view-ideas').classList.toggle('active', isIdeas);
       document.getElementById('view-tasks').classList.toggle('active', isTasks);
+      document.getElementById('view-help').classList.toggle('active', isHelp);
 
       document.getElementById('nav-home').classList.toggle('active', isHome);
       document.getElementById('nav-projects').classList.toggle('active', isProjects);
       document.getElementById('nav-tools').classList.toggle('active', isTools);
       document.getElementById('nav-ideas').classList.toggle('active', isIdeas);
       document.getElementById('nav-tasks').classList.toggle('active', isTasks);
+      document.getElementById('nav-help').classList.toggle('active', isHelp);
 
       if (isProjects) {
         document.title = 'Projects | Dave Butterfield';
@@ -1304,6 +1663,11 @@
         document.title = 'Ideas | Dave Butterfield';
       } else if (isTasks) {
         document.title = 'Tasks | Dave Butterfield';
+      } else if (isHelp) {
+        document.title = 'Help | Dave Butterfield';
+        if (activeHelpTab === 'design' && !designDocsCache_[selectedDesignDocKey]) {
+          loadDesignDocs(false);
+        }
       } else {
         document.title = 'Dave Butterfield | Projects';
       }
@@ -2843,6 +3207,287 @@
       }
     }
 
+    const CLEARWATER_DOCS_BASE = 'https://sodakdave-cloud.github.io/ClearWater-Dosing-App/docs/';
+    const DESIGN_DOCS_CATALOG = {
+      'sodakdave-design': {
+        label: 'DESIGN.md',
+        sourceLabel: 'Sodakdave-site (local repo)',
+        url: './DESIGN.md'
+      },
+      'cw-ecosystem': {
+        label: 'ecosystem-conventions.md',
+        sourceLabel: 'ClearWater-Dosing-App (live from GitHub Pages)',
+        url: CLEARWATER_DOCS_BASE + 'ecosystem-conventions.md'
+      },
+      'cw-architecture': {
+        label: 'architecture.md',
+        sourceLabel: 'ClearWater-Dosing-App (live from GitHub Pages)',
+        url: CLEARWATER_DOCS_BASE + 'architecture.md'
+      },
+      'cw-gas-api': {
+        label: 'gas-api-contract.md',
+        sourceLabel: 'ClearWater-Dosing-App (live from GitHub Pages)',
+        url: CLEARWATER_DOCS_BASE + 'gas-api-contract.md'
+      },
+      'cw-chemistry': {
+        label: 'pool-chemistry-spec.md',
+        sourceLabel: 'ClearWater-Dosing-App (live from GitHub Pages)',
+        url: CLEARWATER_DOCS_BASE + 'pool-chemistry-spec.md'
+      },
+      'cw-deployment': {
+        label: 'deployment-guide.md',
+        sourceLabel: 'ClearWater-Dosing-App (live from GitHub Pages)',
+        url: CLEARWATER_DOCS_BASE + 'deployment-guide.md'
+      }
+    };
+
+    let activeHelpTab = 'guide';
+    let selectedDesignDocKey = 'sodakdave-design';
+    const designDocsCache_ = {};
+
+    function escapeHtml_(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatInlineMarkdown_(raw) {
+      const codeTokens = [];
+      let text = escapeHtml_(raw).replace(/`([^`]+)`/g, function (_, code) {
+        const token = '@@CODE' + codeTokens.length + '@@';
+        codeTokens.push('<code>' + code + '</code>');
+        return token;
+      });
+      text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, label, url) {
+        return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+      });
+      text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return text.replace(/@@CODE(\d+)@@/g, function (_, idx) {
+        return codeTokens[Number(idx)] || '';
+      });
+    }
+
+    function renderMarkdownToHtml_(markdown) {
+      const lines = String(markdown || '').replace(/\r\n/g, '\n').split('\n');
+      const out = [];
+      let i = 0;
+
+      function isTableRow(line) {
+        const trimmed = line.trim();
+        return trimmed.startsWith('|') && trimmed.endsWith('|') && trimmed.indexOf('|', 1) !== -1;
+      }
+
+      function isTableSeparator(line) {
+        const trimmed = line.trim();
+        return /^\|[\s:|-]+\|$/.test(trimmed) && trimmed.indexOf('-') !== -1;
+      }
+
+      function splitTableCells(line) {
+        return line.trim().slice(1, -1).split('|').map(function (c) { return c.trim(); });
+      }
+
+      while (i < lines.length) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+          i++;
+          continue;
+        }
+
+        if (trimmed.startsWith('```')) {
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith('```')) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++;
+          out.push('<pre><code>' + escapeHtml_(codeLines.join('\n')) + '</code></pre>');
+          continue;
+        }
+
+        if (/^---+$/.test(trimmed)) {
+          out.push('<hr>');
+          i++;
+          continue;
+        }
+
+        const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (headingMatch) {
+          const level = headingMatch[1].length;
+          out.push('<h' + level + '>' + formatInlineMarkdown_(headingMatch[2]) + '</h' + level + '>');
+          i++;
+          continue;
+        }
+
+        if (isTableRow(line) && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+          const headers = splitTableCells(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && isTableRow(lines[i])) {
+            rows.push(splitTableCells(lines[i]));
+            i++;
+          }
+          let tableHtml = '<div class="doc-table-wrap"><table><thead><tr>';
+          headers.forEach(function (h) {
+            tableHtml += '<th>' + formatInlineMarkdown_(h) + '</th>';
+          });
+          tableHtml += '</tr></thead><tbody>';
+          rows.forEach(function (row) {
+            tableHtml += '<tr>';
+            headers.forEach(function (_, idx) {
+              tableHtml += '<td>' + formatInlineMarkdown_(row[idx] || '') + '</td>';
+            });
+            tableHtml += '</tr>';
+          });
+          tableHtml += '</tbody></table></div>';
+          out.push(tableHtml);
+          continue;
+        }
+
+        if (/^\s*[-*]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+            items.push('<li>' + formatInlineMarkdown_(lines[i].replace(/^\s*[-*]\s+/, '')) + '</li>');
+            i++;
+          }
+          out.push('<ul>' + items.join('') + '</ul>');
+          continue;
+        }
+
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            items.push('<li>' + formatInlineMarkdown_(lines[i].replace(/^\s*\d+\.\s+/, '')) + '</li>');
+            i++;
+          }
+          out.push('<ol>' + items.join('') + '</ol>');
+          continue;
+        }
+
+        const paraLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !lines[i].trim().startsWith('```') &&
+          !/^---+$/.test(lines[i].trim()) &&
+          !/^#{1,4}\s+/.test(lines[i].trim()) &&
+          !/^\s*[-*]\s+/.test(lines[i]) &&
+          !/^\s*\d+\.\s+/.test(lines[i]) &&
+          !(isTableRow(lines[i]) && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
+        ) {
+          paraLines.push(lines[i].trim());
+          i++;
+        }
+        out.push('<p>' + formatInlineMarkdown_(paraLines.join(' ')) + '</p>');
+      }
+
+      return out.join('\n');
+    }
+
+    function getSelectedDesignDoc_() {
+      return DESIGN_DOCS_CATALOG[selectedDesignDocKey] || DESIGN_DOCS_CATALOG['sodakdave-design'];
+    }
+
+    function updateDesignDocMeta_(doc) {
+      const rawLink = document.getElementById('help-doc-raw-link');
+      const metaEl = document.getElementById('help-doc-source-meta');
+      if (rawLink) {
+        rawLink.href = doc.url;
+        rawLink.textContent = 'Open Raw ' + doc.label;
+      }
+      if (metaEl) {
+        metaEl.innerHTML = 'Source: <strong>' + escapeHtml_(doc.sourceLabel) + '</strong> &middot; <a href="' + escapeHtml_(doc.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml_(doc.url) + '</a>';
+      }
+    }
+
+    function handleDesignDocChange() {
+      const selectEl = document.getElementById('help-doc-select');
+      if (!selectEl) return;
+      selectedDesignDocKey = selectEl.value || 'sodakdave-design';
+      loadDesignDocs(false);
+    }
+
+    function showHelpTab(tabName) {
+      activeHelpTab = tabName === 'design' ? 'design' : 'guide';
+      const isGuide = activeHelpTab === 'guide';
+
+      const guideBtn = document.getElementById('help-tab-guide');
+      const designBtn = document.getElementById('help-tab-design');
+      guideBtn.classList.toggle('active', isGuide);
+      guideBtn.setAttribute('aria-selected', String(isGuide));
+      designBtn.classList.toggle('active', !isGuide);
+      designBtn.setAttribute('aria-selected', String(!isGuide));
+
+      document.getElementById('help-panel-guide').classList.toggle('active', isGuide);
+      document.getElementById('help-panel-design').classList.toggle('active', !isGuide);
+
+      if (!isGuide) {
+        loadDesignDocs(false);
+      }
+    }
+
+    async function loadDesignDocs(forceReload) {
+      const container = document.getElementById('design-doc-content');
+      const statusEl = document.getElementById('help-doc-status');
+      if (!container) return;
+
+      const docKey = selectedDesignDocKey;
+      const doc = getSelectedDesignDoc_();
+      updateDesignDocMeta_(doc);
+
+      if (designDocsCache_[docKey] && !forceReload) {
+        container.innerHTML = renderMarkdownToHtml_(designDocsCache_[docKey]);
+        statusEl.textContent = '';
+        statusEl.className = 'ideas-status';
+        return;
+      }
+
+      statusEl.textContent = 'Loading ' + doc.label + '...';
+      statusEl.className = 'ideas-status';
+      container.innerHTML = '<p>Loading ' + escapeHtml_(doc.label) + '...</p>';
+
+      try {
+        const res = await fetch(doc.url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        designDocsCache_[docKey] = text;
+        if (selectedDesignDocKey !== docKey) return;
+        container.innerHTML = renderMarkdownToHtml_(text);
+        statusEl.textContent = forceReload ? (doc.label + ' refreshed.') : '';
+        statusEl.className = 'ideas-status';
+      } catch (err) {
+        if (selectedDesignDocKey !== docKey) return;
+        statusEl.textContent = 'Could not load ' + doc.label + '.';
+        statusEl.className = 'ideas-status error';
+        container.innerHTML =
+          '<p>Unable to load <code>' + escapeHtml_(doc.label) + '</code> (' + escapeHtml_(err && err.message ? err.message : err) + ').</p>' +
+          '<p>You can open <a href="' + escapeHtml_(doc.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml_(doc.label) + ' directly</a> or click Refresh Doc to try again.</p>';
+      }
+    }
+
+    async function copyDesignDocs() {
+      const statusEl = document.getElementById('help-doc-status');
+      const doc = getSelectedDesignDoc_();
+      if (!designDocsCache_[selectedDesignDocKey]) {
+        await loadDesignDocs(false);
+      }
+      const rawText = designDocsCache_[selectedDesignDocKey];
+      if (!rawText) return;
+      try {
+        await navigator.clipboard.writeText(rawText);
+        statusEl.textContent = doc.label + ' copied to clipboard.';
+        statusEl.className = 'ideas-status';
+      } catch (err) {
+        statusEl.textContent = 'Copy unavailable in this browser—use Open Raw ' + doc.label + '.';
+        statusEl.className = 'ideas-status error';
+      }
+    }
+
     document.getElementById('year').textContent = new Date().getFullYear();
     populateIdeaProjectOptions();
     populateTaskIdeaOptions();
@@ -2851,7 +3496,7 @@
     renderIdeas();
     renderTasks();
     const initialHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-    const initialView = ['home', 'projects', 'tools', 'ideas', 'tasks'].indexOf(initialHash) !== -1 ? initialHash : 'home';
+    const initialView = ['home', 'projects', 'tools', 'ideas', 'tasks', 'help'].indexOf(initialHash) !== -1 ? initialHash : 'home';
     showView(initialView);
     loadProjectsFromApi();
     loadToolsFromApi();

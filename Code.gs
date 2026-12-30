@@ -4,8 +4,7 @@ const PROJECTS = [
     title: 'ClearWater Dosing',
     description: 'Automated pool chemistry monitor, tracker, and dosing report generator. Collects readings via WaterGuru cloud polling and OCR screenshot processing, calculates LSI and chemical doses with cold-water and suspicious-reading guardrails, and delivers email notifications, Safari-ready web reports, Google Sheets logging, and yearly trend charts.',
     tags: ['Web App', 'Automation', 'OCR', 'Google Sheets', 'Email Alerts'],
-    url:'https://sodakdave-cloud.github.io/ClearWater-Dosing-App/'
-'
+    url: 'https://sodakdave-cloud.github.io/ClearWater-Dosing-App/'
   },
   {
     title: 'Heirloom',
