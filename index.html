@@ -97,33 +97,71 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
-      min-height: 36px;
-      padding: 0.4rem 0.85rem;
-      border-radius: 6px;
-      border: 1px solid #334155;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
       background-color: #1e293b;
       color: #f8fafc;
       font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .user-menu-trigger:hover {
       background-color: #334155;
-      border-color: #475569;
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .user-menu-trigger:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45);
     }
 
     .user-menu-trigger.signin-btn {
-      background-color: #0369a1;
-      border-color: #0284c7;
-      color: #ffffff;
+      background-color: #1e293b;
+      border-color: #475569;
+      color: #e2e8f0;
     }
 
     .user-menu-trigger.signin-btn:hover {
-      background-color: #0284c7;
+      background-color: #0369a1;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .user-menu-trigger.avatar-admin {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+
+    .user-menu-trigger.avatar-admin:hover {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      border-color: #bae6fd;
+    }
+
+    .user-menu-trigger.avatar-member {
+      background-color: #334155;
+      border-color: #94a3b8;
+      color: #f8fafc;
+    }
+
+    .user-menu-trigger.avatar-preview {
+      background-color: #d97706;
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .user-avatar-icon {
+      width: 19px;
+      height: 19px;
+      display: block;
     }
 
     .role-badge {
@@ -1413,7 +1451,7 @@
       .hero h1 { font-size: 1.75rem; }
       .form-grid { grid-template-columns: 1fr; }
       .doc-card { padding: 1.25rem; }
-      .user-menu-trigger { min-height: 42px; }
+      .user-menu-trigger { width: 42px; height: 42px; }
       .auth-modal-card { padding: 1.35rem; }
       .auth-modal-actions { flex-direction: column-reverse; align-items: stretch; }
       .auth-modal-actions button { width: 100%; }
@@ -1434,7 +1472,12 @@
           <button type="button" id="nav-help" class="nav-btn" onclick="showView('help')">Help</button>
         </nav>
         <div id="auth-header-slot" class="user-menu-wrap">
-          <button type="button" id="header-signin-btn" class="user-menu-trigger signin-btn" onclick="openAuthModal()">Sign In</button>
+          <button type="button" id="header-signin-btn" class="user-menu-trigger signin-btn" aria-label="Sign In" title="Sign In" onclick="openAuthModal()">
+            <svg class="user-avatar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </button>
         </div>
       </div>
     </div>
@@ -1650,6 +1693,10 @@
           <label class="ideas-filter-checkbox" for="ideas-show-completed">
             <input type="checkbox" id="ideas-show-completed" onchange="renderIdeas()">
             <span>Show Completed</span>
+          </label>
+          <label class="ideas-filter-checkbox" for="ideas-filter-ai">
+            <input type="checkbox" id="ideas-filter-ai" onchange="renderIdeas()">
+            <span>Show AI</span>
           </label>
         </div>
       </div>
@@ -2230,6 +2277,38 @@
       applyAuthUiState_();
     }
 
+    function getUserInitials_(name) {
+      const cleaned = String(name || '').trim();
+      if (!cleaned) return 'U';
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) {
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+      return cleaned.slice(0, 1).toUpperCase();
+    }
+
+    function createUserAvatarSvg_() {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'user-avatar-icon');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2');
+      const circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('cx', '12');
+      circle.setAttribute('cy', '7');
+      circle.setAttribute('r', '4');
+      svg.appendChild(path);
+      svg.appendChild(circle);
+      return svg;
+    }
+
     function renderAuthHeader_() {
       const slot = document.getElementById('auth-header-slot');
       if (!slot) return;
@@ -2240,7 +2319,9 @@
         signInBtn.type = 'button';
         signInBtn.id = 'header-signin-btn';
         signInBtn.className = 'user-menu-trigger signin-btn';
-        signInBtn.textContent = 'Sign In';
+        signInBtn.setAttribute('aria-label', 'Sign In');
+        signInBtn.title = 'Sign In';
+        signInBtn.appendChild(createUserAvatarSvg_());
         signInBtn.onclick = function () { openAuthModal(); };
         slot.appendChild(signInBtn);
         return;
@@ -2250,29 +2331,23 @@
       const trigger = document.createElement('button');
       trigger.type = 'button';
       trigger.id = 'user-menu-trigger-btn';
-      trigger.className = 'user-menu-trigger';
+      const avatarVariant = adminPreviewRole
+        ? 'avatar-preview'
+        : (realRole === 'admin' ? 'avatar-admin' : 'avatar-member');
+      trigger.className = 'user-menu-trigger ' + avatarVariant;
       trigger.setAttribute('aria-haspopup', 'menu');
       trigger.setAttribute('aria-expanded', 'false');
+      const roleSummary = adminPreviewRole
+        ? (adminPreviewRole === 'guest' ? 'Previewing as Guest' : 'Previewing as Non-Admin')
+        : (realRole === 'admin' ? 'Admin' : 'Member');
+      trigger.setAttribute('aria-label', authSession.editor + ' (' + roleSummary + ') user menu');
+      trigger.title = authSession.editor + ' (' + roleSummary + ')';
       trigger.onclick = toggleUserMenuDropdown_;
 
-      const nameSpan = document.createElement('span');
-      nameSpan.textContent = authSession.editor;
-      trigger.appendChild(nameSpan);
-
-      const badge = document.createElement('span');
-      if (adminPreviewRole) {
-        badge.className = 'role-badge role-preview';
-        badge.textContent = adminPreviewRole === 'guest' ? 'Preview: Guest' : 'Preview: Member';
-      } else {
-        badge.className = 'role-badge ' + (realRole === 'admin' ? 'role-admin' : 'role-member');
-        badge.textContent = realRole === 'admin' ? 'Admin' : 'Member';
-      }
-      trigger.appendChild(badge);
-
-      const caret = document.createElement('span');
-      caret.setAttribute('aria-hidden', 'true');
-      caret.textContent = '\u25BE';
-      trigger.appendChild(caret);
+      const initialsSpan = document.createElement('span');
+      initialsSpan.setAttribute('aria-hidden', 'true');
+      initialsSpan.textContent = getUserInitials_(authSession.editor);
+      trigger.appendChild(initialsSpan);
 
       const dropdown = document.createElement('div');
       dropdown.id = 'user-menu-dropdown';
@@ -2283,7 +2358,20 @@
       header.className = 'user-menu-header';
       const headerName = document.createElement('div');
       headerName.className = 'user-menu-name';
-      headerName.textContent = authSession.editor;
+      const headerNameText = document.createElement('span');
+      headerNameText.textContent = authSession.editor;
+      headerName.appendChild(headerNameText);
+
+      const badge = document.createElement('span');
+      if (adminPreviewRole) {
+        badge.className = 'role-badge role-preview';
+        badge.textContent = adminPreviewRole === 'guest' ? 'Preview: Guest' : 'Preview: Member';
+      } else {
+        badge.className = 'role-badge ' + (realRole === 'admin' ? 'role-admin' : 'role-member');
+        badge.textContent = realRole === 'admin' ? 'Admin' : 'Member';
+      }
+      headerName.appendChild(badge);
+
       const headerSub = document.createElement('div');
       headerSub.className = 'user-menu-sub';
       headerSub.textContent = 'Role: ' + (realRole === 'admin' ? 'Admin' : 'Member') +
@@ -4012,10 +4100,40 @@
       handleDeleteIdea(editingIdeaId);
     }
 
-    function updateGenerateAiButtonLabel_() {
+    function getFilteredIdeas_() {
+      const filterEl = document.getElementById('ideas-filter');
+      const filterValue = filterEl ? (filterEl.value || 'ALL') : 'ALL';
+      const priorityEl = document.getElementById('ideas-priority-filter');
+      const priorityFilterValue = priorityEl ? (priorityEl.value || 'ALL') : 'ALL';
+      const statusFilterEl = document.getElementById('ideas-status-filter');
+      const statusFilterValue = statusFilterEl ? (statusFilterEl.value || 'ALL') : 'ALL';
+      const showCompletedEl = document.getElementById('ideas-show-completed');
+      const showCompleted = showCompletedEl ? Boolean(showCompletedEl.checked) : false;
+      const showAiEl = document.getElementById('ideas-filter-ai');
+      const showAiOnly = showAiEl ? Boolean(showAiEl.checked) : false;
+
+      return ideasList.filter(function (idea) {
+        const matchesProject = filterValue === 'ALL' || idea.project === filterValue;
+        const matchesPriority = priorityFilterValue === 'ALL' || normalizeIdeaPriority(idea.priority) === priorityFilterValue;
+        const status = getIdeaStatus(idea);
+        const completed = status === 'Completed';
+        const matchesStatus = completed
+          ? showCompleted
+          : (statusFilterValue === 'ALL' || status === statusFilterValue);
+        const matchesAi = !showAiOnly || isIdeaAiSelected(idea);
+        return matchesProject && matchesPriority && matchesStatus && matchesAi;
+      });
+    }
+
+    function getFilteredAiIdeas_(filteredList) {
+      const list = Array.isArray(filteredList) ? filteredList : getFilteredIdeas_();
+      return list.filter(isIdeaAiSelected);
+    }
+
+    function updateGenerateAiButtonLabel_(filteredList) {
       const btn = document.getElementById('idea-generate-ai-btn');
       if (!btn) return;
-      const count = ideasList.filter(isIdeaAiSelected).length;
+      const count = getFilteredAiIdeas_(filteredList).length;
       btn.textContent = count > 0
         ? 'Generate AI Instructions (' + count + ')'
         : 'Generate AI Instructions';
@@ -4078,11 +4196,11 @@
     }
 
     function openAiInstructionsModal() {
-      const selectedIdeas = ideasList.filter(isIdeaAiSelected);
+      const selectedIdeas = getFilteredAiIdeas_();
       const pageStatusEl = document.getElementById('idea-status');
       if (selectedIdeas.length === 0) {
         if (pageStatusEl) {
-          pageStatusEl.textContent = 'Check the AI box on one or more ideas first.';
+          pageStatusEl.textContent = 'No filtered ideas have the AI box checked.';
           pageStatusEl.className = 'ideas-status error';
         }
         return;
@@ -4099,7 +4217,7 @@
 
       const count = selectedIdeas.length;
       if (summaryEl) {
-        summaryEl.textContent = count + (count === 1 ? ' idea' : ' ideas') + ' formatted for AI Studio Chat.';
+        summaryEl.textContent = count + (count === 1 ? ' filtered idea' : ' filtered ideas') + ' formatted for AI Studio Chat.';
       }
       outputEl.value = buildAiInstructionsText_(selectedIdeas);
       if (modalStatusEl) {
@@ -4125,26 +4243,11 @@
     });
 
     function renderIdeas() {
-      updateGenerateAiButtonLabel_();
       const grid = document.getElementById('ideas-grid');
-      const filterValue = document.getElementById('ideas-filter').value || 'ALL';
-      const priorityFilterValue = document.getElementById('ideas-priority-filter').value || 'ALL';
-      const statusFilterEl = document.getElementById('ideas-status-filter');
-      const statusFilterValue = statusFilterEl ? (statusFilterEl.value || 'ALL') : 'ALL';
-      const showCompletedEl = document.getElementById('ideas-show-completed');
-      const showCompleted = showCompletedEl ? Boolean(showCompletedEl.checked) : false;
       grid.innerHTML = '';
 
-      const filtered = ideasList.filter(function (idea) {
-        const matchesProject = filterValue === 'ALL' || idea.project === filterValue;
-        const matchesPriority = priorityFilterValue === 'ALL' || normalizeIdeaPriority(idea.priority) === priorityFilterValue;
-        const status = getIdeaStatus(idea);
-        const completed = status === 'Completed';
-        const matchesStatus = completed
-          ? showCompleted
-          : (statusFilterValue === 'ALL' || status === statusFilterValue);
-        return matchesProject && matchesPriority && matchesStatus;
-      });
+      const filtered = getFilteredIdeas_();
+      updateGenerateAiButtonLabel_(filtered);
 
       if (filtered.length === 0) {
         const empty = document.createElement('div');
