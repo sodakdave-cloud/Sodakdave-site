@@ -375,6 +375,10 @@
       gap: 1.5rem;
     }
 
+    #ideas-grid {
+      grid-template-columns: 1fr;
+    }
+
     .project-card {
       background-color: var(--surface);
       border: 1px solid var(--border);
@@ -693,6 +697,87 @@
     .idea-form-radios .idea-status-radio-label {
       padding: 0.45rem 0.8rem;
       font-size: 0.88rem;
+    }
+
+    .idea-card-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .idea-ai-checkbox {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .idea-ai-checkbox:hover {
+      border-color: #6366f1;
+      color: var(--text);
+    }
+
+    .idea-ai-checkbox input[type="checkbox"] {
+      margin: 0;
+      width: 0.95rem;
+      height: 0.95rem;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+
+    .idea-ai-checkbox.is-selected {
+      background-color: #eef2ff;
+      border-color: #818cf8;
+      color: #3730a3;
+    }
+
+    .idea-ai-form-wrap {
+      margin-bottom: 1rem;
+    }
+
+    .ai-modal-card {
+      max-width: 680px;
+      width: 100%;
+    }
+
+    .ai-instructions-textarea {
+      width: 100%;
+      min-height: 260px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--bg);
+      color: var(--text);
+      resize: vertical;
+      margin-bottom: 0.75rem;
+    }
+
+    .ai-instructions-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.15);
+    }
+
+    .ai-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.25rem;
     }
 
     .ideas-empty {
@@ -1483,6 +1568,7 @@
         <div class="tools-toolbar-actions">
           <button type="button" id="ideas-edit-toggle-btn" class="btn-secondary member-edit-control" onclick="toggleIdeasEditMode()">Edit Ideas</button>
           <button type="button" id="idea-add-new-btn" class="btn-primary ideas-edit-only member-edit-control" onclick="openAddIdeaForm()">+ Add New</button>
+          <button type="button" id="idea-generate-ai-btn" class="btn-secondary" onclick="openAiInstructionsModal()">Generate AI Instructions</button>
         </div>
         <span id="idea-status" class="ideas-status" aria-live="polite"></span>
       </div>
@@ -1529,6 +1615,12 @@
           <div class="form-group">
             <label for="idea-notes">Details / Notes</label>
             <textarea id="idea-notes" class="form-control" rows="3" placeholder="Describe what you want to build, change, or explore..."></textarea>
+          </div>
+          <div class="form-group idea-ai-form-wrap">
+            <label class="ideas-filter-checkbox" for="idea-ai-checkbox">
+              <input type="checkbox" id="idea-ai-checkbox" checked>
+              <span>AI (Include in Generate AI Instructions)</span>
+            </label>
           </div>
           <div class="ideas-form-actions">
             <button type="submit" id="idea-submit-btn" class="btn-primary">Save Idea</button>
@@ -1811,6 +1903,21 @@
     </div>
   </div>
 
+  <div id="ai-instructions-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ai-instructions-modal-title" onclick="if (event.target === this) closeAiInstructionsModal()">
+    <div class="modal-card ai-modal-card">
+      <h2 id="ai-instructions-modal-title">AI Studio Instructions</h2>
+      <p id="ai-instructions-summary"></p>
+      <textarea id="ai-instructions-output" class="ai-instructions-textarea" readonly aria-label="Generated AI Studio instructions"></textarea>
+      <div class="ai-modal-footer">
+        <span id="ai-instructions-status" class="ideas-status" aria-live="polite"></span>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeAiInstructionsModal()">Close</button>
+          <button type="button" id="ai-instructions-copy-btn" class="btn-primary" onclick="copyAiInstructionsText_()">Copy Instructions</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const GAS_HOST = 'script.' + 'google.com';
     const DEPLOYMENT_ID = 'AKfycbwTQN2XN4GzrHA-j9fJMpUsLgOFoSvSarRpkx5nwfBdbklegKOpNQ6xoTeJfHhdhTLD';
@@ -1895,6 +2002,7 @@
     let isToolsEditMode = false;
     let editingIdeaId = null;
     let isIdeasEditMode = false;
+    let ideasEditManuallyExited = false;
     let editingTaskId = null;
     let isTasksEditMode = false;
 
@@ -2236,10 +2344,16 @@
       if (!canAdminAction_()) {
         if (isProjectsEditMode) exitProjectsEditMode();
         if (isToolsEditMode) exitToolsEditMode();
+        if (isIdeasEditMode && adminPreviewRole === 'member') exitIdeasEditMode();
       }
       if (!canEditContent_()) {
         if (isIdeasEditMode) exitIdeasEditMode();
         if (isTasksEditMode) exitTasksEditMode();
+      }
+
+      const ideasViewEl = document.getElementById('view-ideas');
+      if (canAdminAction_() && ideasViewEl && ideasViewEl.classList.contains('active') && !isIdeasEditMode && !ideasEditManuallyExited) {
+        enterIdeasEditMode_(false);
       }
 
       const banner = document.getElementById('role-preview-banner');
@@ -2791,6 +2905,19 @@
       toggleBtn.textContent = 'Done Editing';
     }
 
+    function enterIdeasEditMode_(shouldRender) {
+      isIdeasEditMode = true;
+      document.body.classList.add('ideas-editing');
+      const toggleBtn = document.getElementById('ideas-edit-toggle-btn');
+      if (toggleBtn) {
+        toggleBtn.disabled = false;
+        toggleBtn.textContent = 'Done Editing';
+      }
+      if (shouldRender !== false) {
+        renderIdeas();
+      }
+    }
+
     function exitIdeasEditMode() {
       isIdeasEditMode = false;
       document.body.classList.remove('ideas-editing');
@@ -2804,9 +2931,9 @@
     }
 
     async function toggleIdeasEditMode() {
-      const toggleBtn = document.getElementById('ideas-edit-toggle-btn');
       const statusEl = document.getElementById('idea-status');
       if (isIdeasEditMode) {
+        ideasEditManuallyExited = true;
         exitIdeasEditMode();
         return;
       }
@@ -2819,10 +2946,8 @@
         return;
       }
 
-      isIdeasEditMode = true;
-      document.body.classList.add('ideas-editing');
-      renderIdeas();
-      toggleBtn.textContent = 'Done Editing';
+      ideasEditManuallyExited = false;
+      enterIdeasEditMode_(true);
     }
 
     function exitTasksEditMode() {
@@ -2870,6 +2995,7 @@
       if (!isProjects && isProjectsEditMode) exitProjectsEditMode();
       if (!isTools && isToolsEditMode) exitToolsEditMode();
       if (!isIdeas && isIdeasEditMode) exitIdeasEditMode();
+      if (!isIdeas) ideasEditManuallyExited = false;
       if (!isTasks && isTasksEditMode) exitTasksEditMode();
 
       document.getElementById('view-home').classList.toggle('active', isHome);
@@ -2878,6 +3004,11 @@
       document.getElementById('view-ideas').classList.toggle('active', isIdeas);
       document.getElementById('view-tasks').classList.toggle('active', isTasks);
       document.getElementById('view-help').classList.toggle('active', isHelp);
+
+      if (isIdeas && canAdminAction_()) {
+        ideasEditManuallyExited = false;
+        if (!isIdeasEditMode) enterIdeasEditMode_(true);
+      }
 
       document.getElementById('nav-home').classList.toggle('active', isHome);
       document.getElementById('nav-projects').classList.toggle('active', isProjects);
@@ -3590,6 +3721,7 @@
     }
 
     const IDEAS_STATUS_LOCAL_KEY = 'sodakdave_ideas_status_local_v1';
+    const IDEAS_AI_LOCAL_KEY = 'sodakdave_ideas_ai_local_v1';
     const IDEAS_LAST_PROJECT_KEY = 'sodakdave_last_idea_project_v1';
     const IDEA_STATUS_OPTIONS = ['Open', 'In Progress', 'Completed'];
     let lastSelectedIdeaProject = '';
@@ -3702,12 +3834,61 @@
       } catch (e) {}
     }
 
+    function parseIdeaBool_(raw) {
+      if (raw === true) return true;
+      const val = String(raw || '').trim().toLowerCase();
+      return val === 'true' || val === '1' || val === 'yes';
+    }
+
+    function isIdeaAiSelected(idea) {
+      if (!idea) return false;
+      return parseIdeaBool_(idea.ai);
+    }
+
+    function loadLocalIdeaAi_() {
+      const map = {};
+      try {
+        const raw = localStorage.getItem(IDEAS_AI_LOCAL_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(parsed).forEach(function (id) {
+              map[id] = parseIdeaBool_(parsed[id]);
+            });
+          }
+        }
+      } catch (e) {}
+      return map;
+    }
+
+    function saveLocalIdeaAi_(ideaId, isAi) {
+      if (!ideaId) return;
+      try {
+        const map = loadLocalIdeaAi_();
+        map[ideaId] = Boolean(isAi);
+        localStorage.setItem(IDEAS_AI_LOCAL_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function clearLocalIdeaAi_(ideaId) {
+      if (!ideaId) return;
+      try {
+        const map = loadLocalIdeaAi_();
+        if (Object.prototype.hasOwnProperty.call(map, ideaId)) {
+          delete map[ideaId];
+          localStorage.setItem(IDEAS_AI_LOCAL_KEY, JSON.stringify(map));
+        }
+      } catch (e) {}
+    }
+
     function hydrateIdeasCompletion_(list) {
       const localMap = loadLocalIdeaStatuses_();
+      const localAiMap = loadLocalIdeaAi_();
       return (Array.isArray(list) ? list : []).map(function (item) {
         if (!item || typeof item !== 'object') return item;
         const hasServerStatus = item.status !== undefined && item.status !== null && String(item.status).trim() !== '';
         const hasServerCompleted = item.completed !== undefined && item.completed !== null && item.completed !== '';
+        const hasServerAi = item.ai !== undefined && item.ai !== null && item.ai !== '';
         let resolvedStatus;
         if (hasServerStatus) {
           resolvedStatus = normalizeIdeaStatus(item.status, item.completed);
@@ -3718,9 +3899,18 @@
         } else {
           resolvedStatus = 'Open';
         }
+        let resolvedAi;
+        if (hasServerAi) {
+          resolvedAi = parseIdeaBool_(item.ai);
+        } else if (item.id && Object.prototype.hasOwnProperty.call(localAiMap, item.id)) {
+          resolvedAi = Boolean(localAiMap[item.id]);
+        } else {
+          resolvedAi = resolvedStatus !== 'Completed';
+        }
         return Object.assign({}, item, {
           status: resolvedStatus,
-          completed: resolvedStatus === 'Completed'
+          completed: resolvedStatus === 'Completed',
+          ai: resolvedAi
         });
       });
     }
@@ -3761,6 +3951,8 @@
       setIdeaFormStatusValue_('Open');
       document.getElementById('idea-title').value = '';
       document.getElementById('idea-notes').value = '';
+      const aiEl = document.getElementById('idea-ai-checkbox');
+      if (aiEl) aiEl.checked = true;
       document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
       document.getElementById('idea-submit-btn').textContent = 'Save Idea';
       const delBtn = document.getElementById('idea-delete-btn');
@@ -3785,6 +3977,8 @@
       document.getElementById('idea-notes').value = idea.notes || '';
       document.getElementById('idea-priority').value = normalizeIdeaPriority(idea.priority);
       setIdeaFormStatusValue_(getIdeaStatus(idea));
+      const aiEl = document.getElementById('idea-ai-checkbox');
+      if (aiEl) aiEl.checked = isIdeaAiSelected(idea);
       document.getElementById('idea-form-heading').textContent = 'Edit Idea';
       document.getElementById('idea-submit-btn').textContent = 'Update Idea';
       const delBtn = document.getElementById('idea-delete-btn');
@@ -3804,6 +3998,8 @@
       setIdeaFormStatusValue_('Open');
       document.getElementById('idea-title').value = '';
       document.getElementById('idea-notes').value = '';
+      const aiEl = document.getElementById('idea-ai-checkbox');
+      if (aiEl) aiEl.checked = true;
       document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
       document.getElementById('idea-submit-btn').textContent = 'Save Idea';
       const delBtn = document.getElementById('idea-delete-btn');
@@ -3816,7 +4012,120 @@
       handleDeleteIdea(editingIdeaId);
     }
 
+    function updateGenerateAiButtonLabel_() {
+      const btn = document.getElementById('idea-generate-ai-btn');
+      if (!btn) return;
+      const count = ideasList.filter(isIdeaAiSelected).length;
+      btn.textContent = count > 0
+        ? 'Generate AI Instructions (' + count + ')'
+        : 'Generate AI Instructions';
+    }
+
+    function buildAiInstructionsText_(selectedIdeas) {
+      const lines = ['Please implement the following ideas:', ''];
+      selectedIdeas.forEach(function (idea, idx) {
+        const project = String(idea.project || 'Future Project').trim();
+        const title = String(idea.title || 'Untitled Idea').trim();
+        const priority = normalizeIdeaPriority(idea.priority);
+        const status = getIdeaStatus(idea);
+        const notes = String(idea.notes || '').trim();
+        lines.push((idx + 1) + '. [' + project + '] ' + title);
+        lines.push('   Priority: ' + priority + ' | Status: ' + status);
+        if (notes) {
+          lines.push('   Details:');
+          notes.split(/\r?\n/).forEach(function (noteLine) {
+            lines.push('   ' + noteLine);
+          });
+        }
+        if (idx < selectedIdeas.length - 1) {
+          lines.push('');
+        }
+      });
+      return lines.join('\n');
+    }
+
+    async function copyAiInstructionsText_() {
+      const textarea = document.getElementById('ai-instructions-output');
+      const statusEl = document.getElementById('ai-instructions-status');
+      if (!textarea) return false;
+      const text = textarea.value || '';
+      if (!text) return false;
+      let copied = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch (e) {}
+      if (!copied) {
+        try {
+          textarea.focus();
+          textarea.select();
+          textarea.setSelectionRange(0, text.length);
+          copied = Boolean(document.execCommand('copy'));
+        } catch (e) {}
+      }
+      if (statusEl) {
+        if (copied) {
+          statusEl.textContent = 'Copied to clipboard! Paste into AI Studio Chat.';
+          statusEl.className = 'ideas-status';
+        } else {
+          statusEl.textContent = 'Select the text above and press Ctrl/Cmd+C to copy.';
+          statusEl.className = 'ideas-status';
+        }
+      }
+      return copied;
+    }
+
+    function openAiInstructionsModal() {
+      const selectedIdeas = ideasList.filter(isIdeaAiSelected);
+      const pageStatusEl = document.getElementById('idea-status');
+      if (selectedIdeas.length === 0) {
+        if (pageStatusEl) {
+          pageStatusEl.textContent = 'Check the AI box on one or more ideas first.';
+          pageStatusEl.className = 'ideas-status error';
+        }
+        return;
+      }
+      if (pageStatusEl) {
+        pageStatusEl.textContent = '';
+        pageStatusEl.className = 'ideas-status';
+      }
+      const modal = document.getElementById('ai-instructions-modal');
+      const summaryEl = document.getElementById('ai-instructions-summary');
+      const outputEl = document.getElementById('ai-instructions-output');
+      const modalStatusEl = document.getElementById('ai-instructions-status');
+      if (!modal || !outputEl) return;
+
+      const count = selectedIdeas.length;
+      if (summaryEl) {
+        summaryEl.textContent = count + (count === 1 ? ' idea' : ' ideas') + ' formatted for AI Studio Chat.';
+      }
+      outputEl.value = buildAiInstructionsText_(selectedIdeas);
+      if (modalStatusEl) {
+        modalStatusEl.textContent = '';
+        modalStatusEl.className = 'ideas-status';
+      }
+      modal.classList.add('open');
+      copyAiInstructionsText_();
+    }
+
+    function closeAiInstructionsModal() {
+      const modal = document.getElementById('ai-instructions-modal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        const aiModal = document.getElementById('ai-instructions-modal');
+        if (aiModal && aiModal.classList.contains('open')) {
+          closeAiInstructionsModal();
+        }
+      }
+    });
+
     function renderIdeas() {
+      updateGenerateAiButtonLabel_();
       const grid = document.getElementById('ideas-grid');
       const filterValue = document.getElementById('ideas-filter').value || 'ALL';
       const priorityFilterValue = document.getElementById('ideas-priority-filter').value || 'ALL';
@@ -3959,6 +4268,41 @@
           statusGroup.appendChild(label);
         });
 
+        const aiSelected = isIdeaAiSelected(idea);
+        const aiLabel = document.createElement('label');
+        aiLabel.className = 'idea-ai-checkbox' +
+          (aiSelected ? ' is-selected' : '') +
+          (canAct ? '' : ' action-btn-guest-disabled');
+        if (!canAct) {
+          aiLabel.setAttribute('aria-disabled', 'true');
+          aiLabel.title = 'Sign in to change AI selection';
+        } else {
+          aiLabel.title = 'Include this idea when generating AI instructions';
+        }
+
+        const aiInput = document.createElement('input');
+        aiInput.type = 'checkbox';
+        aiInput.checked = aiSelected;
+        aiInput.setAttribute('aria-label', 'Include ' + (idea.title || 'idea') + ' in AI instructions');
+        if (!canAct) {
+          aiInput.disabled = true;
+          aiInput.setAttribute('aria-disabled', 'true');
+        } else {
+          aiInput.onchange = function () {
+            handleToggleIdeaAi(idea, aiInput.checked);
+          };
+        }
+
+        const aiText = document.createElement('span');
+        aiText.textContent = 'AI';
+        aiLabel.appendChild(aiInput);
+        aiLabel.appendChild(aiText);
+
+        const cardControls = document.createElement('div');
+        cardControls.className = 'idea-card-controls';
+        cardControls.appendChild(statusGroup);
+        cardControls.appendChild(aiLabel);
+
         const actions = document.createElement('div');
         actions.className = 'tool-card-actions';
 
@@ -3970,7 +4314,7 @@
 
         actions.appendChild(editBtn);
         attachReorder_(card, actions, 'ideas', idea, filtered, index);
-        footer.appendChild(statusGroup);
+        footer.appendChild(cardControls);
         footer.appendChild(actions);
 
         card.appendChild(top);
@@ -3997,6 +4341,7 @@
       const statusEl = document.getElementById('idea-status');
       const nextStatus = normalizeIdeaStatus(nextStatusRaw);
       const nextCompleted = nextStatus === 'Completed';
+      const currentAi = isIdeaAiSelected(idea);
       const auth = await getAuthPayload_(false);
       if (!auth || auth.forbidden) {
         statusEl.textContent = 'Sign in to update ideas.';
@@ -4017,7 +4362,8 @@
           title: idea.title || '',
           notes: idea.notes || '',
           status: nextStatus,
-          completed: nextCompleted ? 'true' : 'false'
+          completed: nextCompleted ? 'true' : 'false',
+          ai: currentAi ? 'true' : 'false'
         }, auth));
         const returned = Array.isArray(data.ideas) ? data.ideas : ideasList;
         const matched = returned.find(function (item) { return item.id === idea.id; });
@@ -4044,11 +4390,60 @@
       }
     }
 
+    async function handleToggleIdeaAi(idea, nextAiRaw) {
+      const statusEl = document.getElementById('idea-status');
+      const nextAi = Boolean(nextAiRaw);
+      const currentStatus = getIdeaStatus(idea);
+      const currentCompleted = currentStatus === 'Completed';
+      const auth = await getAuthPayload_(false);
+      if (!auth || auth.forbidden) {
+        statusEl.textContent = 'Sign in to update ideas.';
+        statusEl.className = 'ideas-status error';
+        renderIdeas();
+        return;
+      }
+
+      statusEl.textContent = nextAi ? 'Added idea to AI instructions...' : 'Removed idea from AI instructions...';
+      statusEl.className = 'ideas-status';
+
+      try {
+        const data = await callLandingApi_(Object.assign({
+          action: 'update',
+          id: idea.id,
+          project: idea.project || 'Future Project',
+          priority: normalizeIdeaPriority(idea.priority),
+          title: idea.title || '',
+          notes: idea.notes || '',
+          status: currentStatus,
+          completed: currentCompleted ? 'true' : 'false',
+          ai: nextAi ? 'true' : 'false'
+        }, auth));
+        const returned = Array.isArray(data.ideas) ? data.ideas : ideasList;
+        const matched = returned.find(function (item) { return item.id === idea.id; });
+        const serverSavedAi = matched && matched.ai !== undefined && parseIdeaBool_(matched.ai) === nextAi;
+        if (serverSavedAi) {
+          clearLocalIdeaAi_(idea.id);
+          ideasList = hydrateIdeasCompletion_(returned);
+          statusEl.textContent = nextAi ? 'Included in AI instructions.' : 'Removed from AI instructions.';
+        } else {
+          saveLocalIdeaAi_(idea.id, nextAi);
+          ideasList = hydrateIdeasCompletion_(returned);
+          statusEl.textContent = (nextAi ? 'Included in AI instructions' : 'Removed from AI instructions') + ' locally (update Code.gs to sync to cloud).';
+        }
+        statusEl.className = 'ideas-status';
+        renderIdeas();
+      } catch (err) {
+        renderIdeas();
+        handleApiMutationError_(err, statusEl, 'Unable to update idea.');
+      }
+    }
+
     async function handleIdeaSubmit(event) {
       event.preventDefault();
       const projectEl = document.getElementById('idea-project');
       const titleEl = document.getElementById('idea-title');
       const notesEl = document.getElementById('idea-notes');
+      const aiEl = document.getElementById('idea-ai-checkbox');
       const submitBtn = document.getElementById('idea-submit-btn');
       const statusEl = document.getElementById('idea-status');
 
@@ -4071,6 +4466,7 @@
       const chosenProject = projectEl.value || 'Future Project';
       const desiredStatus = getIdeaFormStatusValue_();
       const desiredCompleted = desiredStatus === 'Completed';
+      const desiredAi = Boolean(aiEl && aiEl.checked);
 
       rememberIdeaProjectSelection_(chosenProject);
 
@@ -4086,7 +4482,8 @@
           title: title,
           notes: notesEl.value,
           status: desiredStatus,
-          completed: desiredCompleted ? 'true' : 'false'
+          completed: desiredCompleted ? 'true' : 'false',
+          ai: desiredAi ? 'true' : 'false'
         }, auth);
         if (isEditing) params.id = targetId;
 
@@ -4096,7 +4493,7 @@
         const savedItem = isEditing
           ? returned.find(function (item) { return item.id === targetId; })
           : returned[0];
-        let usedLocalStatus = false;
+        let usedLocalFallback = false;
         if (savedItem && savedItem.id) {
           const serverHasStatus = (savedItem.status !== undefined && normalizeIdeaStatus(savedItem.status, savedItem.completed) === desiredStatus) ||
             (desiredStatus !== 'In Progress' && savedItem.completed !== undefined && isIdeaCompleted(savedItem) === desiredCompleted);
@@ -4104,13 +4501,21 @@
             clearLocalIdeaStatus_(savedItem.id);
           } else if (desiredStatus !== 'Open' || isEditing) {
             saveLocalIdeaStatus_(savedItem.id, desiredStatus);
-            usedLocalStatus = desiredStatus !== 'Open';
+            if (desiredStatus !== 'Open') usedLocalFallback = true;
+          }
+
+          const serverHasAi = savedItem.ai !== undefined && parseIdeaBool_(savedItem.ai) === desiredAi;
+          if (serverHasAi) {
+            clearLocalIdeaAi_(savedItem.id);
+          } else {
+            saveLocalIdeaAi_(savedItem.id, desiredAi);
+            if (!desiredAi || isEditing) usedLocalFallback = true;
           }
         }
         ideasList = hydrateIdeasCompletion_(returned);
         cancelIdeaEdit();
         statusEl.textContent = (isEditing ? 'Idea updated.' : 'Idea saved.') +
-          (usedLocalStatus ? ' (Update Code.gs to sync status to cloud.)' : '');
+          (usedLocalFallback ? ' (Update Code.gs to sync status/AI to cloud.)' : '');
         statusEl.className = 'ideas-status';
         populateTaskIdeaOptions();
         renderIdeas();
@@ -4142,6 +4547,7 @@
           id: ideaId
         }, auth));
         clearLocalIdeaStatus_(ideaId);
+        clearLocalIdeaAi_(ideaId);
         ideasList = hydrateIdeasCompletion_(Array.isArray(data.ideas) ? data.ideas : ideasList);
         if (editingIdeaId === ideaId) cancelIdeaEdit();
         statusEl.textContent = 'Idea deleted.';

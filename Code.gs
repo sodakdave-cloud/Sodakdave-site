@@ -595,7 +595,8 @@ function doGet(e) {
         title: params.title || '',
         notes: params.notes || '',
         status: params.status,
-        completed: params.completed || 'false'
+        completed: params.completed || 'false',
+        ai: params.ai !== undefined ? params.ai : 'true'
       }, params);
       return jsonOut_({ ok: true, ideas: updated });
     } catch (err) {
@@ -611,7 +612,8 @@ function doGet(e) {
         title: params.title,
         notes: params.notes,
         status: params.status,
-        completed: params.completed
+        completed: params.completed,
+        ai: params.ai
       }, params);
       return jsonOut_({ ok: true, ideas: updated });
     } catch (err) {
@@ -744,6 +746,9 @@ function addIdea(payload, authOrPasscode) {
   const notes = payload && payload.notes ? String(payload.notes).trim() : '';
   const status = normalizeIdeaStatus_(payload && payload.status, payload && payload.completed);
   const completed = status === 'Completed';
+  const ai = (payload && payload.ai !== undefined && payload.ai !== '')
+    ? parseIdeaCompleted_(payload.ai)
+    : !completed;
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -758,6 +763,7 @@ function addIdea(payload, authOrPasscode) {
       status: status,
       completed: completed,
       completedAt: completed ? new Date().toISOString() : '',
+      ai: ai,
       createdBy: caller.editor,
       updatedBy: caller.editor,
       createdAt: new Date().toISOString()
@@ -796,6 +802,9 @@ function updateIdea(payload, authOrPasscode) {
         nextStatus = parseIdeaCompleted_(payload.completed) ? 'Completed' : (existingStatus === 'Completed' ? 'Open' : existingStatus);
       }
       const nextCompleted = nextStatus === 'Completed';
+      const nextAi = payload.ai !== undefined
+        ? parseIdeaCompleted_(payload.ai)
+        : (item.ai !== undefined ? Boolean(item.ai) : !nextCompleted);
       const nextTitle = payload.title !== undefined ? String(payload.title).trim() : item.title;
       if (!nextTitle) throw createHttpError_(400, 'Please enter an idea title.');
       return {
@@ -807,6 +816,7 @@ function updateIdea(payload, authOrPasscode) {
         status: nextStatus,
         completed: nextCompleted,
         completedAt: nextCompleted ? (item.completedAt || new Date().toISOString()) : '',
+        ai: nextAi,
         createdBy: item.createdBy || '',
         updatedBy: caller.editor,
         createdAt: item.createdAt || new Date().toISOString()
