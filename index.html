@@ -4392,14 +4392,13 @@
         const priority = normalizeIdeaPriority(idea.priority);
         const status = getIdeaStatus(idea);
         const notes = String(idea.notes || '').trim();
-        lines.push((idx + 1) + '. [' + project + '] ' + title);
-        lines.push('   Priority: ' + priority + ' | Status: ' + status);
-        if (notes) {
-          lines.push('   Details:');
-          notes.split(/\r?\n/).forEach(function (noteLine) {
-            lines.push('   ' + noteLine);
-          });
+        const instructionText = notes || title;
+        const instructionLines = instructionText.split(/\r?\n/);
+        lines.push((idx + 1) + '. [' + project + '] ' + instructionLines[0]);
+        for (let i = 1; i < instructionLines.length; i++) {
+          lines.push('   ' + instructionLines[i]);
         }
+        lines.push('   Priority: ' + priority + ' | Status: ' + status);
         if (idx < selectedIdeas.length - 1) {
           lines.push('');
         }
