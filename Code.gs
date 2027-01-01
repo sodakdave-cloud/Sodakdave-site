@@ -57,20 +57,467 @@ const IDEAS_PROPERTY_KEY = 'PROJECT_IDEAS';
 const TASKS_PROPERTY_KEY = 'PROJECT_TASKS';
 const IDEA_PASSCODE_KEY = 'IDEA_PASSCODE';
 
+// Isolated authentication storage keys for sodakdave (separate from any other project)
+const AUTH_USERS_PROPERTY_KEY = 'SODAKDAVE_AUTH_USERS_V1';
+const AUTH_SESSIONS_PROPERTY_KEY = 'SODAKDAVE_AUTH_SESSIONS_V1';
+const FIRST_SIGNIN_CODE_PROPERTY_KEY = 'FIRST_SIGNIN_CODE';
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const PASSWORD_HASH_ITERATIONS = 5000;
+
+// Named accounts with zero pre-configured passwords (first-sign-in setup).
+// Add additional named accounts here (role: 'admin' or 'member') as needed.
+const AUTH_DEFAULT_USERS = [
+  { name: 'Dave', role: 'admin' }
+];
+
 /**
- * Verifies the owner passcode stored in Script Properties.
+ * Computes lowercase hex SHA-256 digest of a UTF-8 string.
+ *
+ * @param {string} input Input string.
+ * @returns {string} 64-character hex digest.
+ */
+function sha256Hex_(input) {
+  const bytes = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    String(input || ''),
+    Utilities.Charset.UTF_8
+  );
+  return bytes.map(function (b) {
+    const v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? '0' + v : v;
+  }).join('');
+}
+
+/**
+ * Constant-time string comparison to avoid timing leaks.
+ *
+ * @param {string} a First string.
+ * @param {string} b Second string.
+ * @returns {boolean} True when identical.
+ */
+function constantTimeEquals_(a, b) {
+  const strA = String(a || '');
+  const strB = String(b || '');
+  const lenA = strA.length;
+  const lenB = strB.length;
+  const maxLen = Math.max(lenA, lenB);
+  let diff = lenA ^ lenB;
+  for (let i = 0; i < maxLen; i++) {
+    const codeA = i < lenA ? strA.charCodeAt(i) : 0;
+    const codeB = i < lenB ? strB.charCodeAt(i) : 0;
+    diff |= (codeA ^ codeB);
+  }
+  return diff === 0;
+}
+
+/**
+ * Generates a high-entropy random hex string of the requested length (32 or 64).
+ *
+ * @param {number} length Hex length (default 64).
+ * @returns {string} Random lowercase hex string.
+ */
+function generateRandomHex_(length) {
+  const targetLen = length || 64;
+  let out = '';
+  while (out.length < targetLen) {
+    out += sha256Hex_(
+      Utilities.getUuid() + ':' +
+      Utilities.getUuid() + ':' +
+      Date.now() + ':' +
+      Math.random()
+    );
+  }
+  return out.slice(0, targetLen);
+}
+
+/**
+ * Derives an iterated salted SHA-256 password hash scoped to sodakdave.
+ *
+ * @param {string} password Plaintext password (never logged or stored).
+ * @param {string} salt Per-user random salt.
+ * @returns {string} Hex digest.
+ */
+function hashPassword_(password, salt) {
+  let digest = sha256Hex_('sodakdave:v1:' + salt + ':' + password);
+  for (let i = 0; i < PASSWORD_HASH_ITERATIONS; i++) {
+    digest = sha256Hex_(digest + ':' + salt);
+  }
+  return digest;
+}
+
+/**
+ * Loads named user records from Script Properties and ensures all default
+ * accounts exist with empty credentials if not yet claimed.
+ *
+ * @returns {Object} Map keyed by lowercase username.
+ */
+function loadAuthUsersMap_() {
+  const props = PropertiesService.getScriptProperties();
+  let map = {};
+  const raw = props.getProperty(AUTH_USERS_PROPERTY_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') map = parsed;
+    } catch (err) {
+      map = {};
+    }
+  }
+  AUTH_DEFAULT_USERS.forEach(function (def) {
+    const key = def.name.toLowerCase();
+    if (!map[key]) {
+      map[key] = {
+        name: def.name,
+        role: def.role === 'admin' ? 'admin' : 'member',
+        salt: '',
+        passwordHash: '',
+        passwordSetAt: ''
+      };
+    } else {
+      map[key].name = map[key].name || def.name;
+      map[key].role = def.role === 'admin' ? 'admin' : (map[key].role || 'member');
+    }
+  });
+  return map;
+}
+
+function saveAuthUsersMap_(map) {
+  PropertiesService.getScriptProperties().setProperty(AUTH_USERS_PROPERTY_KEY, JSON.stringify(map));
+}
+
+function loadAuthSessionsMap_() {
+  const raw = PropertiesService.getScriptProperties().getProperty(AUTH_SESSIONS_PROPERTY_KEY);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch (err) {
+    return {};
+  }
+}
+
+function pruneAndSaveSessionsMap_(sessions) {
+  const now = Date.now();
+  const pruned = {};
+  Object.keys(sessions || {}).forEach(function (hashKey) {
+    const entry = sessions[hashKey];
+    if (entry && entry.expiresAtMs && entry.expiresAtMs > now) {
+      pruned[hashKey] = entry;
+    }
+  });
+  PropertiesService.getScriptProperties().setProperty(AUTH_SESSIONS_PROPERTY_KEY, JSON.stringify(pruned));
+  return pruned;
+}
+
+function isSetupCodeRequired_() {
+  const code = PropertiesService.getScriptProperties().getProperty(FIRST_SIGNIN_CODE_PROPERTY_KEY);
+  return Boolean(code && String(code).trim());
+}
+
+/**
+ * Returns only safe public user metadata (never salts, hashes, or passwords).
+ *
+ * @returns {Object} Safe auth users payload.
+ */
+function getAuthUsersPayload_() {
+  const map = loadAuthUsersMap_();
+  const users = Object.keys(map).map(function (key) {
+    const u = map[key];
+    return {
+      name: u.name,
+      role: u.role === 'admin' ? 'admin' : 'member',
+      hasPassword: Boolean(u.salt && u.passwordHash)
+    };
+  });
+  return {
+    ok: true,
+    users: users,
+    setupCodeRequired: isSetupCodeRequired_()
+  };
+}
+
+/**
+ * Issues a 64-character opaque 30-day session token and stores only its SHA-256 hash.
+ * Caller must hold ScriptLock before invoking.
+ *
+ * @param {string} editor User display name.
+ * @param {string} role User role ('admin' | 'member').
+ * @returns {Object} Issued session payload for client.
+ */
+function issueSessionLocked_(editor, role) {
+  const token = generateRandomHex_(64);
+  const tokenHash = sha256Hex_(token);
+  const now = Date.now();
+  const expiresAtMs = now + SESSION_TTL_MS;
+  const sessions = loadAuthSessionsMap_();
+  sessions[tokenHash] = {
+    editor: editor,
+    role: role === 'admin' ? 'admin' : 'member',
+    createdAtMs: now,
+    expiresAtMs: expiresAtMs
+  };
+  pruneAndSaveSessionsMap_(sessions);
+  return {
+    ok: true,
+    editor: editor,
+    role: role === 'admin' ? 'admin' : 'member',
+    token: token,
+    expiresAt: new Date(expiresAtMs).toISOString()
+  };
+}
+
+/**
+ * Handles first-sign-in password setup for an unclaimed named account.
+ *
+ * @param {Object} params Query parameters (user, password, remember, setupCode).
+ * @returns {Object} Issued session payload.
+ */
+function handleSetInitialPassword_(params) {
+  const userName = String((params && params.user) || '').trim();
+  const password = String((params && (params.password || params.passcode)) || '');
+  const setupCode = String((params && params.setupCode) || '').trim();
+
+  if (!userName) {
+    throw createHttpError_(400, 'Please select a user account.');
+  }
+  if (password.length < 6) {
+    throw createHttpError_(400, 'Password must be at least 6 characters.');
+  }
+
+  const expectedCode = PropertiesService.getScriptProperties().getProperty(FIRST_SIGNIN_CODE_PROPERTY_KEY);
+  if (expectedCode && String(expectedCode).trim()) {
+    if (!setupCode || !constantTimeEquals_(setupCode, String(expectedCode).trim())) {
+      throw createHttpError_(401, 'Unauthorized: Invalid one-time setup code.');
+    }
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const users = loadAuthUsersMap_();
+    const key = userName.toLowerCase();
+    const record = users[key];
+    if (!record) {
+      throw createHttpError_(404, 'User account not found.');
+    }
+    if (record.salt && record.passwordHash) {
+      throw createHttpError_(409, 'This account already has a password set. Please sign in normally.');
+    }
+
+    const salt = generateRandomHex_(32);
+    record.salt = salt;
+    record.passwordHash = hashPassword_(password, salt);
+    record.passwordSetAt = new Date().toISOString();
+    users[key] = record;
+    saveAuthUsersMap_(users);
+
+    return issueSessionLocked_(record.name, record.role);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Authenticates via active session token OR named user + password.
+ *
+ * @param {Object} params Query parameters (token OR user + passcode/password).
+ * @returns {Object} Session payload.
+ */
+function handleAuthCheck_(params) {
+  const token = String((params && params.token) || '').trim();
+  if (token) {
+    const caller = resolveTokenSession_(token);
+    if (!caller) {
+      throw createHttpError_(401, 'Unauthorized: Session expired or invalid.');
+    }
+    return {
+      ok: true,
+      editor: caller.editor,
+      role: caller.role,
+      expiresAt: caller.expiresAt
+    };
+  }
+
+  const userName = String((params && params.user) || '').trim();
+  const password = String((params && (params.passcode || params.password)) || '');
+  if (!userName || !password) {
+    throw createHttpError_(401, 'Unauthorized: User and password are required.');
+  }
+
+  const users = loadAuthUsersMap_();
+  const record = users[userName.toLowerCase()];
+  if (!record || !record.salt || !record.passwordHash) {
+    throw createHttpError_(401, 'Unauthorized: Account is not set up yet or credentials are invalid.');
+  }
+
+  const computedHash = hashPassword_(password, record.salt);
+  if (!constantTimeEquals_(computedHash, record.passwordHash)) {
+    throw createHttpError_(401, 'Unauthorized: Incorrect password.');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    return issueSessionLocked_(record.name, record.role);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Immediately revokes an active session token on the server.
+ *
+ * @param {string} token Raw session token.
+ * @returns {Object} Confirmation envelope.
+ */
+function handleRevokeSession_(token) {
+  const rawToken = String(token || '').trim();
+  if (!rawToken) return { ok: true };
+  const tokenHash = sha256Hex_(rawToken);
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sessions = loadAuthSessionsMap_();
+    if (Object.prototype.hasOwnProperty.call(sessions, tokenHash)) {
+      delete sessions[tokenHash];
+    }
+    pruneAndSaveSessionsMap_(sessions);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Server-side admin maintenance helper: clears a user's saved salt & password hash
+ * and revokes all active session tokens for that user so they can set a fresh
+ * password on their next sign-in. Run directly from the Apps Script editor.
+ *
+ * @param {string} userName Named user account (e.g., 'Dave').
+ * @returns {Object} Summary of reset action.
+ */
+function resetUserPassword(userName) {
+  const target = String(userName || 'Dave').trim();
+  if (!target) throw new Error('userName is required.');
+  const key = target.toLowerCase();
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const users = loadAuthUsersMap_();
+    if (!users[key]) {
+      throw new Error('User "' + target + '" not found.');
+    }
+    users[key].salt = '';
+    users[key].passwordHash = '';
+    users[key].passwordSetAt = '';
+    saveAuthUsersMap_(users);
+
+    const sessions = loadAuthSessionsMap_();
+    let revokedCount = 0;
+    Object.keys(sessions).forEach(function (hashKey) {
+      const entry = sessions[hashKey];
+      if (entry && String(entry.editor || '').toLowerCase() === key) {
+        delete sessions[hashKey];
+        revokedCount++;
+      }
+    });
+    pruneAndSaveSessionsMap_(sessions);
+    return { ok: true, user: users[key].name, revokedSessions: revokedCount };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function createHttpError_(code, message) {
+  const err = new Error(message);
+  err.code = code;
+  return err;
+}
+
+function resolveTokenSession_(token) {
+  const rawToken = String(token || '').trim();
+  if (!rawToken) return null;
+  const tokenHash = sha256Hex_(rawToken);
+  const sessions = loadAuthSessionsMap_();
+  const entry = sessions[tokenHash];
+  if (!entry || !entry.expiresAtMs || entry.expiresAtMs <= Date.now()) {
+    return null;
+  }
+  return {
+    editor: entry.editor || 'Dave',
+    role: entry.role === 'admin' ? 'admin' : 'member',
+    expiresAt: new Date(entry.expiresAtMs).toISOString()
+  };
+}
+
+/**
+ * Resolves the authenticated caller from session token (preferred) or passcode.
+ *
+ * @param {Object|string} authOrParams Request parameters object or legacy passcode string.
+ * @returns {{ editor: string, role: string }} Authenticated caller identity.
+ */
+function resolveAuthCaller_(authOrParams) {
+  const params = (typeof authOrParams === 'string')
+    ? { passcode: authOrParams }
+    : (authOrParams || {});
+
+  const token = String(params.token || '').trim();
+  if (token) {
+    const sessionCaller = resolveTokenSession_(token);
+    if (!sessionCaller) {
+      throw createHttpError_(401, 'Unauthorized: Session expired or invalid.');
+    }
+    return sessionCaller;
+  }
+
+  const userName = String(params.user || '').trim();
+  const passcode = String(params.passcode || params.password || '');
+  if (userName && passcode) {
+    const users = loadAuthUsersMap_();
+    const record = users[userName.toLowerCase()];
+    if (record && record.salt && record.passwordHash) {
+      const computed = hashPassword_(passcode, record.salt);
+      if (constantTimeEquals_(computed, record.passwordHash)) {
+        return { editor: record.name, role: record.role === 'admin' ? 'admin' : 'member' };
+      }
+      throw createHttpError_(401, 'Unauthorized: Incorrect password.');
+    }
+  }
+
+  if (passcode) {
+    const expectedLegacy = PropertiesService.getScriptProperties().getProperty(IDEA_PASSCODE_KEY);
+    if (expectedLegacy && constantTimeEquals_(passcode.trim(), String(expectedLegacy).trim())) {
+      return { editor: 'Dave', role: 'admin' };
+    }
+    throw createHttpError_(401, 'Unauthorized: Invalid credentials.');
+  }
+
+  throw createHttpError_(401, 'Unauthorized: Please sign in to continue.');
+}
+
+/**
+ * Enforces admin-only access on protected backend endpoints.
+ *
+ * @param {Object|string} authOrParams Request parameters or legacy passcode.
+ * @returns {{ editor: string, role: string }} Authenticated admin caller.
+ */
+function requireAdminCaller_(authOrParams) {
+  const caller = resolveAuthCaller_(authOrParams);
+  if (caller.role !== 'admin') {
+    throw createHttpError_(403, 'Forbidden: Admin access required.');
+  }
+  return caller;
+}
+
+/**
+ * Legacy helper preserved for backwards compatibility with older callers.
  *
  * @param {string} passcode The passcode supplied by the client.
- * @throws {Error} If IDEA_PASSCODE is not configured or does not match.
  */
 function verifyIdeaPasscode_(passcode) {
-  const expected = PropertiesService.getScriptProperties().getProperty(IDEA_PASSCODE_KEY);
-  if (!expected) {
-    throw new Error('IDEA_PASSCODE is not configured in Script Properties.');
-  }
-  if (!passcode || String(passcode).trim() !== expected) {
-    throw new Error('Unauthorized: Invalid owner passcode.');
-  }
+  resolveAuthCaller_({ passcode: passcode });
 }
 
 /**
@@ -85,21 +532,56 @@ function jsonOut_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function jsonError_(err) {
+  const message = err && err.message ? err.message : String(err);
+  const code = (err && err.code) ? err.code : (/Forbidden/i.test(message) ? 403 : (/Unauthorized/i.test(message) ? 401 : 400));
+  return jsonOut_({ ok: false, code: code, error: message });
+}
+
 /**
- * Serves the JSON ideas API (?action=list|add|delete) or falls back to the
- * landing page, projects, tools, and ideas HTML web app.
+ * Serves the JSON API (auth, ideas, tasks) or falls back to the HTML web app.
  *
  * @param {GoogleAppsScript.Events.DoGet} e The HTTP GET event object.
- * @returns {GoogleAppsScript.HTML.HtmlOutput|GoogleAppsScript.Content.TextOutput} The rendered HTML page or JSON response.
+ * @returns {GoogleAppsScript.HTML.HtmlOutput|GoogleAppsScript.Content.TextOutput}
  */
 function doGet(e) {
-  const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : '';
+  const params = (e && e.parameter) ? e.parameter : {};
+  const action = params.action ? String(params.action) : '';
+
+  if (action === 'getAuthUsers') {
+    try {
+      return jsonOut_(getAuthUsersPayload_());
+    } catch (err) {
+      return jsonError_(err);
+    }
+  }
+  if (action === 'setInitialPassword') {
+    try {
+      return jsonOut_(handleSetInitialPassword_(params));
+    } catch (err) {
+      return jsonError_(err);
+    }
+  }
+  if (action === 'authCheck') {
+    try {
+      return jsonOut_(handleAuthCheck_(params));
+    } catch (err) {
+      return jsonError_(err);
+    }
+  }
+  if (action === 'revokeSession') {
+    try {
+      return jsonOut_(handleRevokeSession_(params.token || ''));
+    } catch (err) {
+      return jsonError_(err);
+    }
+  }
   if (action === 'verify_passcode') {
     try {
-      verifyIdeaPasscode_(e.parameter.passcode || '');
-      return jsonOut_({ ok: true });
+      const caller = resolveAuthCaller_(params);
+      return jsonOut_({ ok: true, editor: caller.editor, role: caller.role });
     } catch (err) {
-      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+      return jsonError_(err);
     }
   }
   if (action === 'list') {
@@ -108,38 +590,40 @@ function doGet(e) {
   if (action === 'add') {
     try {
       const updated = addIdea({
-        project: e.parameter.project || 'Future Project',
-        priority: e.parameter.priority || 'Medium',
-        title: e.parameter.title || '',
-        notes: e.parameter.notes || '',
-        completed: e.parameter.completed || 'false'
-      }, e.parameter.passcode || '');
+        project: params.project || 'Future Project',
+        priority: params.priority || 'Medium',
+        title: params.title || '',
+        notes: params.notes || '',
+        status: params.status,
+        completed: params.completed || 'false'
+      }, params);
       return jsonOut_({ ok: true, ideas: updated });
     } catch (err) {
-      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+      return jsonError_(err);
     }
   }
   if (action === 'update') {
     try {
       const updated = updateIdea({
-        id: e.parameter.id || '',
-        project: e.parameter.project,
-        priority: e.parameter.priority,
-        title: e.parameter.title,
-        notes: e.parameter.notes,
-        completed: e.parameter.completed
-      }, e.parameter.passcode || '');
+        id: params.id || '',
+        project: params.project,
+        priority: params.priority,
+        title: params.title,
+        notes: params.notes,
+        status: params.status,
+        completed: params.completed
+      }, params);
       return jsonOut_({ ok: true, ideas: updated });
     } catch (err) {
-      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+      return jsonError_(err);
     }
   }
   if (action === 'delete') {
     try {
-      const updated = deleteIdea(e.parameter.id || '', e.parameter.passcode || '');
+      const updated = deleteIdea(params.id || '', params);
       return jsonOut_({ ok: true, ideas: updated });
     } catch (err) {
-      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+      return jsonError_(err);
     }
   }
   if (action === 'tasks_list') {
@@ -147,34 +631,34 @@ function doGet(e) {
   }
   if (action === 'tasks_add') {
     try {
-      const updated = addTask(e.parameter || {}, e.parameter.passcode || '');
+      const updated = addTask(params, params);
       return jsonOut_({ ok: true, tasks: updated });
     } catch (err) {
-      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+      return jsonError_(err);
     }
   }
   if (action === 'tasks_update') {
     try {
-      const updated = updateTask(e.parameter || {}, e.parameter.passcode || '');
+      const updated = updateTask(params, params);
       return jsonOut_({ ok: true, tasks: updated });
     } catch (err) {
-      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+      return jsonError_(err);
     }
   }
   if (action === 'tasks_delete') {
     try {
-      const updated = deleteTask(e.parameter.id || '', e.parameter.passcode || '');
+      const updated = deleteTask(params.id || '', params);
       return jsonOut_({ ok: true, tasks: updated });
     } catch (err) {
-      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+      return jsonError_(err);
     }
   }
   if (action === 'tasks_reorder') {
     try {
-      const updated = reorderTasks(e.parameter.ids || '', e.parameter.passcode || '');
+      const updated = reorderTasks(params.ids || '', params);
       return jsonOut_({ ok: true, tasks: updated });
     } catch (err) {
-      return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+      return jsonError_(err);
     }
   }
 
@@ -238,18 +722,28 @@ function normalizeIdeaPriority_(raw) {
   return 'Medium';
 }
 
-function addIdea(payload, passcode) {
-  verifyIdeaPasscode_(passcode);
+function normalizeIdeaStatus_(rawStatus, rawCompleted) {
+  const val = String(rawStatus || '').trim().toLowerCase();
+  if (val === 'completed' || val === 'done') return 'Completed';
+  if (val === 'in progress') return 'In Progress';
+  if (val === 'open') return 'Open';
+  if (rawCompleted !== undefined && parseIdeaCompleted_(rawCompleted)) return 'Completed';
+  return 'Open';
+}
+
+function addIdea(payload, authOrPasscode) {
+  const caller = resolveAuthCaller_(authOrPasscode);
 
   const title = payload && payload.title ? String(payload.title).trim() : '';
   if (!title) {
-    throw new Error('Please enter an idea title.');
+    throw createHttpError_(400, 'Please enter an idea title.');
   }
 
   const project = payload && payload.project ? String(payload.project).trim() : 'Future Project';
   const priority = normalizeIdeaPriority_(payload && payload.priority);
   const notes = payload && payload.notes ? String(payload.notes).trim() : '';
-  const completed = parseIdeaCompleted_(payload && payload.completed);
+  const status = normalizeIdeaStatus_(payload && payload.status, payload && payload.completed);
+  const completed = status === 'Completed';
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -261,12 +755,15 @@ function addIdea(payload, passcode) {
       priority: priority,
       title: title,
       notes: notes,
+      status: status,
       completed: completed,
       completedAt: completed ? new Date().toISOString() : '',
+      createdBy: caller.editor,
+      updatedBy: caller.editor,
       createdAt: new Date().toISOString()
     });
     PropertiesService.getScriptProperties().setProperty(IDEAS_PROPERTY_KEY, JSON.stringify(ideas));
-    console.log('Added idea "' + title + '" for "' + (project || 'Future Project') + '".');
+    console.log('Added idea "' + title + '" by ' + caller.editor + '.');
     return ideas;
   } finally {
     lock.releaseLock();
@@ -274,34 +771,44 @@ function addIdea(payload, passcode) {
 }
 
 /**
- * Updates an existing saved project idea by ID, including completion state.
+ * Updates an existing saved project idea by ID, including status and completion state.
  *
  * @param {Object} payload Updated idea fields including id.
- * @param {string} passcode The owner passcode for write access.
+ * @param {Object|string} authOrPasscode Request auth params or legacy passcode.
  * @returns {Array<Object>} Updated array of saved idea objects.
  */
-function updateIdea(payload, passcode) {
-  verifyIdeaPasscode_(passcode);
+function updateIdea(payload, authOrPasscode) {
+  const caller = resolveAuthCaller_(authOrPasscode);
 
   const targetId = payload && payload.id ? String(payload.id).trim() : '';
-  if (!targetId) throw new Error('Idea ID is required.');
+  if (!targetId) throw createHttpError_(400, 'Idea ID is required.');
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const ideas = getIdeas().map(function (item) {
       if (item.id !== targetId) return item;
-      const nextCompleted = payload.completed !== undefined ? parseIdeaCompleted_(payload.completed) : Boolean(item.completed);
+      const existingStatus = normalizeIdeaStatus_(item.status, item.completed);
+      let nextStatus = existingStatus;
+      if (payload.status !== undefined && String(payload.status).trim() !== '') {
+        nextStatus = normalizeIdeaStatus_(payload.status, payload.completed);
+      } else if (payload.completed !== undefined) {
+        nextStatus = parseIdeaCompleted_(payload.completed) ? 'Completed' : (existingStatus === 'Completed' ? 'Open' : existingStatus);
+      }
+      const nextCompleted = nextStatus === 'Completed';
       const nextTitle = payload.title !== undefined ? String(payload.title).trim() : item.title;
-      if (!nextTitle) throw new Error('Please enter an idea title.');
+      if (!nextTitle) throw createHttpError_(400, 'Please enter an idea title.');
       return {
         id: item.id,
         project: payload.project !== undefined ? (String(payload.project).trim() || 'Future Project') : (item.project || 'Future Project'),
         priority: payload.priority !== undefined ? normalizeIdeaPriority_(payload.priority) : normalizeIdeaPriority_(item.priority),
         title: nextTitle,
         notes: payload.notes !== undefined ? String(payload.notes).trim() : (item.notes || ''),
+        status: nextStatus,
         completed: nextCompleted,
         completedAt: nextCompleted ? (item.completedAt || new Date().toISOString()) : '',
+        createdBy: item.createdBy || '',
+        updatedBy: caller.editor,
         createdAt: item.createdAt || new Date().toISOString()
       };
     });
@@ -313,15 +820,14 @@ function updateIdea(payload, passcode) {
 }
 
 /**
- * Deletes a saved project idea by its ID.
+ * Deletes a saved project idea by its ID (admin-only).
  *
  * @param {string} ideaId The unique ID of the idea to remove.
- * @param {string} passcode The owner passcode for write access.
+ * @param {Object|string} authOrPasscode Request auth params or legacy passcode.
  * @returns {Array<Object>} Updated array of saved idea objects.
- * @throws {Error} If unauthorized.
  */
-function deleteIdea(ideaId, passcode) {
-  verifyIdeaPasscode_(passcode);
+function deleteIdea(ideaId, authOrPasscode) {
+  const caller = requireAdminCaller_(authOrPasscode);
 
   const targetId = ideaId ? String(ideaId) : '';
   if (!targetId) return getIdeas();
@@ -333,7 +839,7 @@ function deleteIdea(ideaId, passcode) {
       return item.id !== targetId;
     });
     PropertiesService.getScriptProperties().setProperty(IDEAS_PROPERTY_KEY, JSON.stringify(ideas));
-    console.log('Deleted idea ' + targetId + '.');
+    console.log('Deleted idea ' + targetId + ' by ' + caller.editor + '.');
     return ideas;
   } finally {
     lock.releaseLock();
@@ -404,12 +910,12 @@ function getTasks() {
  * @param {string} passcode Owner passcode for write access.
  * @returns {Array<Object>} Updated array of saved tasks.
  */
-function addTask(payload, passcode) {
-  verifyIdeaPasscode_(passcode);
+function addTask(payload, authOrPasscode) {
+  const caller = resolveAuthCaller_(authOrPasscode);
 
   const title = payload && payload.title ? String(payload.title).trim() : '';
   if (!title) {
-    throw new Error('Please enter a task name.');
+    throw createHttpError_(400, 'Please enter a task name.');
   }
 
   const lock = LockService.getScriptLock();
@@ -426,6 +932,8 @@ function addTask(payload, passcode) {
       ideaTitle: payload && payload.ideaTitle ? String(payload.ideaTitle).trim() : '',
       url: payload && payload.url ? String(payload.url).trim() : '',
       tags: parseTaskTags_(payload && payload.tags),
+      createdBy: caller.editor,
+      updatedBy: caller.editor,
       createdAt: new Date().toISOString()
     });
     PropertiesService.getScriptProperties().setProperty(TASKS_PROPERTY_KEY, JSON.stringify(tasks));
@@ -439,16 +947,16 @@ function addTask(payload, passcode) {
  * Updates an existing task by ID.
  *
  * @param {Object} payload Updated task fields including id.
- * @param {string} passcode Owner passcode for write access.
+ * @param {Object|string} authOrPasscode Request auth params or legacy passcode.
  * @returns {Array<Object>} Updated array of saved tasks.
  */
-function updateTask(payload, passcode) {
-  verifyIdeaPasscode_(passcode);
+function updateTask(payload, authOrPasscode) {
+  const caller = resolveAuthCaller_(authOrPasscode);
 
   const targetId = payload && payload.id ? String(payload.id).trim() : '';
   const title = payload && payload.title ? String(payload.title).trim() : '';
-  if (!targetId) throw new Error('Task ID is required.');
-  if (!title) throw new Error('Please enter a task name.');
+  if (!targetId) throw createHttpError_(400, 'Task ID is required.');
+  if (!title) throw createHttpError_(400, 'Please enter a task name.');
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -465,6 +973,8 @@ function updateTask(payload, passcode) {
         ideaTitle: payload.ideaTitle !== undefined ? String(payload.ideaTitle).trim() : (item.ideaTitle || ''),
         url: payload.url !== undefined ? String(payload.url).trim() : (item.url || ''),
         tags: parseTaskTags_(payload.tags),
+        createdBy: item.createdBy || '',
+        updatedBy: caller.editor,
         createdAt: item.createdAt || new Date().toISOString()
       };
     });
@@ -476,14 +986,14 @@ function updateTask(payload, passcode) {
 }
 
 /**
- * Deletes a saved task by ID.
+ * Deletes a saved task by ID (admin-only).
  *
  * @param {string} taskId The unique ID of the task to remove.
- * @param {string} passcode Owner passcode for write access.
+ * @param {Object|string} authOrPasscode Request auth params or legacy passcode.
  * @returns {Array<Object>} Updated array of saved tasks.
  */
-function deleteTask(taskId, passcode) {
-  verifyIdeaPasscode_(passcode);
+function deleteTask(taskId, authOrPasscode) {
+  requireAdminCaller_(authOrPasscode);
 
   const targetId = taskId ? String(taskId) : '';
   if (!targetId) return getTasks();
@@ -502,14 +1012,14 @@ function deleteTask(taskId, passcode) {
 }
 
 /**
- * Reorders saved tasks according to a comma-separated list of IDs.
+ * Reorders saved tasks according to a comma-separated list of IDs (admin-only).
  *
  * @param {string} idsCsv Comma-separated task IDs in desired order.
- * @param {string} passcode Owner passcode for write access.
+ * @param {Object|string} authOrPasscode Request auth params or legacy passcode.
  * @returns {Array<Object>} Reordered array of saved tasks.
  */
-function reorderTasks(idsCsv, passcode) {
-  verifyIdeaPasscode_(passcode);
+function reorderTasks(idsCsv, authOrPasscode) {
+  requireAdminCaller_(authOrPasscode);
 
   const order = String(idsCsv || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
   const lock = LockService.getScriptLock();

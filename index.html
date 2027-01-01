@@ -80,6 +80,201 @@
     .nav-btn:hover { background-color: #334155; color: #ffffff; }
     .nav-btn.active { background-color: #0284c7; border-color: #0284c7; color: #ffffff; }
 
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .user-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .user-menu-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 36px;
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .user-menu-trigger:hover {
+      background-color: #334155;
+      border-color: #475569;
+    }
+
+    .user-menu-trigger.signin-btn {
+      background-color: #0369a1;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .user-menu-trigger.signin-btn:hover {
+      background-color: #0284c7;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .role-badge.role-admin {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .role-badge.role-member {
+      background-color: #334155;
+      color: #e2e8f0;
+    }
+
+    .role-badge.role-preview {
+      background-color: #d97706;
+      color: #ffffff;
+    }
+
+    .user-menu-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 0.45rem);
+      right: 0;
+      min-width: 230px;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      padding: 0.4rem;
+      z-index: 30;
+    }
+
+    .user-menu-dropdown.open {
+      display: block;
+    }
+
+    .user-menu-header {
+      padding: 0.55rem 0.7rem;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 0.3rem;
+    }
+
+    .user-menu-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .user-menu-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .user-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: 40px;
+      padding: 0.5rem 0.7rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .user-menu-item:hover {
+      background-color: #f1f5f9;
+    }
+
+    .user-menu-item.active-preview {
+      background-color: #fef3c7;
+      color: #92400e;
+      font-weight: 600;
+    }
+
+    .user-menu-item.danger {
+      color: #b91c1c;
+    }
+
+    .user-menu-item.danger:hover {
+      background-color: #fee2e2;
+    }
+
+    .user-menu-divider {
+      height: 1px;
+      background-color: #e2e8f0;
+      margin: 0.3rem 0;
+    }
+
+    .preview-banner {
+      display: none;
+      background-color: #fef3c7;
+      color: #78350f;
+      border-bottom: 1px solid #f59e0b;
+      font-size: 0.86rem;
+    }
+
+    .preview-banner.active {
+      display: block;
+    }
+
+    .preview-banner-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .preview-banner-btn {
+      background-color: #ffffff;
+      color: #78350f;
+      border: 1px solid #d97706;
+      border-radius: 6px;
+      padding: 0.25rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preview-banner-btn:hover {
+      background-color: #fffbeb;
+    }
+
     main {
       max-width: 960px;
       width: 100%;
@@ -292,6 +487,44 @@
       display: none !important;
     }
 
+    /* Role-based UI visibility & read-only guest enforcement */
+    body.role-guest #projects-edit-toggle-btn,
+    body.role-guest #tools-edit-toggle-btn,
+    body.role-guest #ideas-edit-toggle-btn,
+    body.role-guest #tasks-edit-toggle-btn,
+    body.role-guest .admin-only-control,
+    body.role-guest .member-edit-control {
+      display: none !important;
+    }
+
+    body.role-member .admin-only-control,
+    body.role-member .admin-edit-only {
+      display: none !important;
+    }
+
+    .action-btn-guest-disabled,
+    .action-btn-guest-disabled:hover {
+      pointer-events: none !important;
+      filter: grayscale(1);
+      opacity: 0.5;
+      cursor: not-allowed !important;
+      background-color: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
+      color: #64748b !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     .tool-card-footer {
       display: flex;
       align-items: center;
@@ -375,8 +608,92 @@
 
     .btn-delete:hover { background-color: #fef2f2; color: #dc2626; border-color: #fecaca; }
 
-    .ideas-filter-wrap { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .ideas-filter-wrap { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
     .ideas-filter-wrap select { width: auto; min-width: 145px; }
+
+    .ideas-filter-checkbox {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      padding: 0.35rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--surface);
+    }
+
+    .ideas-filter-checkbox input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .idea-status-radios {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .idea-status-radio-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.62rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: #f8fafc;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .idea-status-radio-label:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .idea-status-radio-label input[type="radio"] {
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .idea-status-radio-label.is-selected {
+      background-color: var(--tag-bg);
+      border-color: #7dd3fc;
+      color: var(--accent);
+    }
+
+    .idea-status-radio-label.is-selected.status-opt-completed {
+      background-color: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #047857;
+    }
+
+    .idea-status-radio-label.is-selected.status-opt-inprogress {
+      background-color: #e0f2fe;
+      border-color: #38bdf8;
+      color: #0369a1;
+    }
+
+    .idea-form-radios {
+      min-height: 42px;
+      align-items: center;
+    }
+
+    .idea-form-radios .idea-status-radio-label {
+      padding: 0.45rem 0.8rem;
+      font-size: 0.88rem;
+    }
 
     .ideas-empty {
       background-color: var(--surface);
@@ -878,28 +1195,172 @@
       color: var(--muted);
     }
 
+    /* Mobile-first Sign-In Modal */
+    .auth-modal-card {
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .auth-user-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .auth-user-chip {
+      flex: 1 1 130px;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.15rem;
+      padding: 0.6rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background-color: #f8fafc;
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .auth-user-chip:hover {
+      border-color: var(--accent);
+      background-color: #f0f9ff;
+    }
+
+    .auth-user-chip.selected {
+      border-color: var(--accent);
+      background-color: #e0f2fe;
+      box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.18);
+    }
+
+    .auth-chip-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .auth-chip-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .auth-chip-role {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: capitalize;
+    }
+
+    .auth-setup-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .auth-mode-note {
+      background-color: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.86rem;
+      margin-bottom: 1rem;
+      line-height: 1.45;
+    }
+
+    .auth-modal-card .form-control {
+      min-height: 46px;
+      font-size: 1rem;
+    }
+
+    .auth-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 44px;
+      margin: 0.25rem 0 0.75rem;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .auth-checkbox-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .auth-modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1.15rem;
+    }
+
+    .auth-modal-actions button {
+      min-height: 44px;
+      padding-left: 1.1rem;
+      padding-right: 1.1rem;
+    }
+
     @media (max-width: 600px) {
       .hero { padding: 2rem 1.5rem; }
       .hero h1 { font-size: 1.75rem; }
       .form-grid { grid-template-columns: 1fr; }
       .doc-card { padding: 1.25rem; }
+      .user-menu-trigger { min-height: 42px; }
+      .auth-modal-card { padding: 1.35rem; }
+      .auth-modal-actions { flex-direction: column-reverse; align-items: stretch; }
+      .auth-modal-actions button { width: 100%; }
     }
   </style>
 </head>
-<body>
+<body class="role-guest">
   <header>
     <div class="nav-container">
       <button type="button" class="brand" onclick="showView('home')">Sodakdave</button>
-      <nav aria-label="Primary navigation">
-        <button type="button" id="nav-home" class="nav-btn" onclick="showView('home')">Home</button>
-        <button type="button" id="nav-projects" class="nav-btn" onclick="showView('projects')">Projects</button>
-        <button type="button" id="nav-tools" class="nav-btn" onclick="showView('tools')">Tools</button>
-        <button type="button" id="nav-ideas" class="nav-btn" onclick="showView('ideas')">Ideas</button>
-        <button type="button" id="nav-tasks" class="nav-btn" onclick="showView('tasks')">Tasks</button>
-        <button type="button" id="nav-help" class="nav-btn" onclick="showView('help')">Help</button>
-      </nav>
+      <div class="header-right">
+        <nav aria-label="Primary navigation">
+          <button type="button" id="nav-home" class="nav-btn" onclick="showView('home')">Home</button>
+          <button type="button" id="nav-projects" class="nav-btn" onclick="showView('projects')">Projects</button>
+          <button type="button" id="nav-tools" class="nav-btn" onclick="showView('tools')">Tools</button>
+          <button type="button" id="nav-ideas" class="nav-btn" onclick="showView('ideas')">Ideas</button>
+          <button type="button" id="nav-tasks" class="nav-btn" onclick="showView('tasks')">Tasks</button>
+          <button type="button" id="nav-help" class="nav-btn" onclick="showView('help')">Help</button>
+        </nav>
+        <div id="auth-header-slot" class="user-menu-wrap">
+          <button type="button" id="header-signin-btn" class="user-menu-trigger signin-btn" onclick="openAuthModal()">Sign In</button>
+        </div>
+      </div>
     </div>
   </header>
+
+  <div id="role-preview-banner" class="preview-banner" role="status" aria-live="polite">
+    <div class="preview-banner-inner">
+      <span id="role-preview-banner-text">Previewing as Guest (read-only).</span>
+      <button type="button" class="preview-banner-btn" onclick="setAdminPreviewRole(null)">Exit Preview</button>
+    </div>
+  </div>
 
   <main>
     <section id="view-home" class="view" aria-labelledby="home-heading">
@@ -936,8 +1397,8 @@
       </div>
       <div class="tools-toolbar">
         <div class="tools-toolbar-actions">
-          <button type="button" id="projects-edit-toggle-btn" class="btn-secondary" onclick="toggleProjectsEditMode()">Edit Projects</button>
-          <button type="button" id="project-add-new-btn" class="btn-primary projects-edit-only" onclick="openAddProjectForm()">+ Add New</button>
+          <button type="button" id="projects-edit-toggle-btn" class="btn-secondary admin-only-control" onclick="toggleProjectsEditMode()">Edit Projects</button>
+          <button type="button" id="project-add-new-btn" class="btn-primary projects-edit-only admin-only-control" onclick="openAddProjectForm()">+ Add New</button>
         </div>
         <span id="project-status" class="ideas-status" aria-live="polite"></span>
       </div>
@@ -978,8 +1439,8 @@
       </div>
       <div class="tools-toolbar">
         <div class="tools-toolbar-actions">
-          <button type="button" id="tools-edit-toggle-btn" class="btn-secondary" onclick="toggleToolsEditMode()">Edit Tools</button>
-          <button type="button" id="tool-add-new-btn" class="btn-primary tools-edit-only" onclick="openAddToolForm()">+ Add New</button>
+          <button type="button" id="tools-edit-toggle-btn" class="btn-secondary admin-only-control" onclick="toggleToolsEditMode()">Edit Tools</button>
+          <button type="button" id="tool-add-new-btn" class="btn-primary tools-edit-only admin-only-control" onclick="openAddToolForm()">+ Add New</button>
         </div>
         <span id="tool-status" class="ideas-status" aria-live="polite"></span>
       </div>
@@ -1020,8 +1481,8 @@
       </div>
       <div class="tools-toolbar">
         <div class="tools-toolbar-actions">
-          <button type="button" id="ideas-edit-toggle-btn" class="btn-secondary" onclick="toggleIdeasEditMode()">Edit Ideas</button>
-          <button type="button" id="idea-add-new-btn" class="btn-primary ideas-edit-only" onclick="openAddIdeaForm()">+ Add New</button>
+          <button type="button" id="ideas-edit-toggle-btn" class="btn-secondary member-edit-control" onclick="toggleIdeasEditMode()">Edit Ideas</button>
+          <button type="button" id="idea-add-new-btn" class="btn-primary ideas-edit-only member-edit-control" onclick="openAddIdeaForm()">+ Add New</button>
         </div>
         <span id="idea-status" class="ideas-status" aria-live="polite"></span>
       </div>
@@ -1031,7 +1492,7 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="idea-project">Related Project</label>
-              <select id="idea-project" class="form-control"></select>
+              <select id="idea-project" class="form-control" onchange="rememberIdeaProjectSelection_(this.value)"></select>
             </div>
             <div class="form-group">
               <label for="idea-priority">Priority</label>
@@ -1048,11 +1509,21 @@
               <input type="text" id="idea-title" class="form-control" required placeholder="Short summary of the idea">
             </div>
             <div class="form-group">
-              <label for="idea-status-select">Status</label>
-              <select id="idea-status-select" class="form-control">
-                <option value="open" selected>Open</option>
-                <option value="completed">Completed</option>
-              </select>
+              <label id="idea-form-status-label">Status</label>
+              <div id="idea-form-status-radios" class="idea-status-radios idea-form-radios" role="radiogroup" aria-labelledby="idea-form-status-label">
+                <label class="idea-status-radio-label is-selected">
+                  <input type="radio" name="idea-form-status" value="Open" checked onchange="syncIdeaFormStatusRadios_()">
+                  <span>Open</span>
+                </label>
+                <label class="idea-status-radio-label status-opt-inprogress">
+                  <input type="radio" name="idea-form-status" value="In Progress" onchange="syncIdeaFormStatusRadios_()">
+                  <span>In Progress</span>
+                </label>
+                <label class="idea-status-radio-label status-opt-completed">
+                  <input type="radio" name="idea-form-status" value="Completed" onchange="syncIdeaFormStatusRadios_()">
+                  <span>Completed</span>
+                </label>
+              </div>
             </div>
           </div>
           <div class="form-group">
@@ -1062,6 +1533,7 @@
           <div class="ideas-form-actions">
             <button type="submit" id="idea-submit-btn" class="btn-primary">Save Idea</button>
             <button type="button" class="btn-secondary" onclick="cancelIdeaEdit()">Cancel</button>
+            <button type="button" id="idea-delete-btn" class="btn-danger admin-only-control" style="display:none; margin-left:auto;" onclick="handleDeleteEditingIdea()">Delete Idea</button>
           </div>
         </form>
       </div>
@@ -1080,9 +1552,13 @@
           <label for="ideas-status-filter">Status:</label>
           <select id="ideas-status-filter" class="form-control" onchange="renderIdeas()">
             <option value="ALL">All Statuses</option>
-            <option value="OPEN">Open</option>
-            <option value="COMPLETED">Completed</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
           </select>
+          <label class="ideas-filter-checkbox" for="ideas-show-completed">
+            <input type="checkbox" id="ideas-show-completed" onchange="renderIdeas()">
+            <span>Show Completed</span>
+          </label>
         </div>
       </div>
       <div id="ideas-grid" class="projects-grid"></div>
@@ -1095,8 +1571,8 @@
       </div>
       <div class="tools-toolbar">
         <div class="tools-toolbar-actions">
-          <button type="button" id="tasks-edit-toggle-btn" class="btn-secondary" onclick="toggleTasksEditMode()">Edit Tasks</button>
-          <button type="button" id="task-add-new-btn" class="btn-primary tasks-edit-only" onclick="openAddTaskForm()">+ Add New</button>
+          <button type="button" id="tasks-edit-toggle-btn" class="btn-secondary member-edit-control" onclick="toggleTasksEditMode()">Edit Tasks</button>
+          <button type="button" id="task-add-new-btn" class="btn-primary tasks-edit-only member-edit-control" onclick="openAddTaskForm()">+ Add New</button>
         </div>
         <span id="task-status" class="ideas-status" aria-live="polite"></span>
       </div>
@@ -1214,12 +1690,12 @@
           </article>
 
           <article class="help-card">
-            <h2>Editing &amp; Reordering</h2>
-            <p>Projects, Tools, Ideas, and Tasks are read-only by default and share the same edit flow:</p>
+            <h2>Sign-In &amp; Roles</h2>
+            <p>Signed-out visitors browse in read-only Guest mode. Signed-in accounts unlock editing according to role:</p>
             <ul>
-              <li>Click <strong>Edit Projects / Tools / Ideas / Tasks</strong> and enter the owner passcode.</li>
-              <li>Your passcode stays cached for the current browser session and auto-locks when switching tabs or clicking <strong>Done Editing</strong>.</li>
-              <li>Drag cards directly or use the <strong>&uarr;</strong> / <strong>&darr;</strong> buttons to reorder and save automatically.</li>
+              <li>Click <strong>Sign In</strong> in the header, tap your account chip, and set your password on first sign-in or enter your saved password.</li>
+              <li>Enable <strong>Stay signed in on this device (30 days)</strong> to store a secure device session token automatically verified on return.</li>
+              <li>Admins can use the user menu to preview Guest or Non-Admin views without signing out, and drag cards or use <strong>&uarr;</strong> / <strong>&darr;</strong> to reorder.</li>
             </ul>
           </article>
 
@@ -1264,10 +1740,10 @@
           <div class="doc-toolbar-actions">
             <button type="button" class="btn-secondary" onclick="loadDesignDocs(true)">Refresh Doc</button>
             <button type="button" class="btn-secondary" onclick="copyDesignDocs()">Copy Markdown</button>
-            <a id="help-doc-raw-link" href="./DESIGN.md" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration:none;">Open Raw Doc</a>
+            <a id="help-doc-raw-link" href="./DESIGN.md" target="_blank" rel="noopener noreferrer" class="btn-secondary admin-only-control" style="text-decoration:none;">Open Raw Doc</a>
           </div>
         </div>
-        <div id="help-doc-source-meta" class="doc-source-meta"></div>
+        <div id="help-doc-source-meta" class="doc-source-meta admin-only-control"></div>
         <div class="doc-card">
           <div id="design-doc-content" class="doc-content">
             <p>Loading design documentation...</p>
@@ -1279,19 +1755,46 @@
 
   <footer>&copy; <span id="year"></span> Dave Butterfield</footer>
 
-  <div id="passcode-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="passcode-modal-title">
-    <div class="modal-card">
-      <h2 id="passcode-modal-title">Owner Passcode</h2>
-      <p id="passcode-modal-message">Enter owner passcode to continue:</p>
-      <form id="passcode-modal-form">
-        <div class="form-group">
-          <label for="passcode-modal-input">Passcode</label>
-          <input type="password" id="passcode-modal-input" class="form-control" autocomplete="current-password" placeholder="Enter passcode" required>
+  <div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card auth-modal-card">
+      <h2 id="auth-modal-title">Sign In</h2>
+      <p id="auth-modal-message">Choose your account to sign in to Sodakdave.</p>
+      <div id="auth-user-chips" class="auth-user-chips" role="radiogroup" aria-label="Select user account"></div>
+      <form id="auth-modal-form" autocomplete="on" novalidate>
+        <input type="text" id="auth-username-hidden" name="username" autocomplete="username" readonly tabindex="-1" class="sr-only" value="sodakdave-dave">
+
+        <div id="auth-first-signin-fields" style="display:none;">
+          <div id="auth-first-signin-note" class="auth-mode-note"></div>
+          <div class="form-group">
+            <label for="auth-new-password">Create a new password (min 6 characters)</label>
+            <input type="password" id="auth-new-password" name="new-password" class="form-control" autocomplete="new-password" minlength="6" placeholder="At least 6 characters">
+          </div>
+          <div class="form-group">
+            <label for="auth-confirm-password">Confirm password</label>
+            <input type="password" id="auth-confirm-password" name="confirm-password" class="form-control" autocomplete="new-password" minlength="6" placeholder="Re-enter your new password">
+          </div>
+          <div id="auth-setup-code-group" class="form-group" style="display:none;">
+            <label for="auth-setup-code">One-time setup code</label>
+            <input type="text" id="auth-setup-code" name="setup-code" class="form-control" autocomplete="one-time-code" placeholder="Enter setup code">
+          </div>
         </div>
-        <div id="passcode-modal-error" class="ideas-status error" aria-live="polite"></div>
-        <div class="modal-actions">
-          <button type="button" id="passcode-modal-cancel" class="btn-secondary">Cancel</button>
-          <button type="submit" id="passcode-modal-submit" class="btn-primary">Unlock</button>
+
+        <div id="auth-normal-signin-fields">
+          <div class="form-group">
+            <label id="auth-current-password-label" for="auth-current-password">Password</label>
+            <input type="password" id="auth-current-password" name="password" class="form-control" autocomplete="current-password" placeholder="Enter Dave's password">
+          </div>
+        </div>
+
+        <label class="auth-checkbox-row" for="auth-remember-device">
+          <input type="checkbox" id="auth-remember-device" checked>
+          <span>Stay signed in on this device (30 days)</span>
+        </label>
+
+        <div id="auth-modal-error" class="ideas-status error" aria-live="polite"></div>
+        <div class="auth-modal-actions">
+          <button type="button" id="auth-modal-cancel" class="btn-secondary">Cancel</button>
+          <button type="submit" id="auth-modal-submit" class="btn-primary">Sign In</button>
         </div>
       </form>
     </div>
@@ -1313,7 +1816,11 @@
     const DEPLOYMENT_ID = 'AKfycbwTQN2XN4GzrHA-j9fJMpUsLgOFoSvSarRpkx5nwfBdbklegKOpNQ6xoTeJfHhdhTLD';
     const API_URL = 'https://' + GAS_HOST + '/macros/s/' + DEPLOYMENT_ID + '/exec';
     const CURRENT_ENV = 'production';
-    const IDEA_PASSCODE_STORAGE_KEY = 'sodakdave_idea_passcode';
+    const PROJECT_SLUG = 'sodakdave';
+    const AUTH_SESSION_STORAGE_KEY = PROJECT_SLUG + '_editor_session_v1';
+    const AUTH_DEVICE_COOKIE_NAME = PROJECT_SLUG + '_editor_device_v1';
+    const LEGACY_PASSCODE_STORAGE_KEY = 'sodakdave_idea_passcode';
+    const DEFAULT_AUTH_USERS = [{ name: 'Dave', role: 'admin', hasPassword: true }];
 
     let projectsList = [
       {
@@ -1391,38 +1898,563 @@
     let editingTaskId = null;
     let isTasksEditMode = false;
 
+    let authSession = null;
+    let authUsersList = DEFAULT_AUTH_USERS.slice();
+    let authSetupCodeRequired = false;
+    let authLegacyFallbackMode = false;
+    let adminPreviewRole = null; // null | 'member' | 'guest'
+
     async function callLandingApi_(paramsObj) {
       const params = new URLSearchParams(Object.assign({ env: CURRENT_ENV }, paramsObj));
       const res = await fetch(API_URL + '?' + params.toString());
       const data = await res.json();
       if (!data || !data.ok) {
-        throw new Error((data && data.error) ? data.error : 'Request failed.');
+        const err = new Error((data && data.error) ? data.error : 'Request failed.');
+        err.code = (data && data.code) ? Number(data.code) : 0;
+        throw err;
       }
       return data;
     }
 
-    function openPasscodeModal(options) {
-      const opts = options || {};
-      const modal = document.getElementById('passcode-modal');
-      const titleEl = document.getElementById('passcode-modal-title');
-      const msgEl = document.getElementById('passcode-modal-message');
-      const form = document.getElementById('passcode-modal-form');
-      const input = document.getElementById('passcode-modal-input');
-      const errorEl = document.getElementById('passcode-modal-error');
-      const cancelBtn = document.getElementById('passcode-modal-cancel');
-      const submitBtn = document.getElementById('passcode-modal-submit');
+    function isAuthEndpointMissingError_(err) {
+      if (err && (err.code === 401 || err.code === 403 || err.code === 409 || err.code === 400 || err.code === 404)) {
+        return false;
+      }
+      const msg = String(err && err.message ? err.message : err || '');
+      if (/Unauthorized|Forbidden|Incorrect password|at least 6|already has a password|setup code/i.test(msg)) {
+        return false;
+      }
+      return /Failed to fetch|Load failed|NetworkError|Unexpected token|JSON|Unknown action|not supported/i.test(msg) ||
+        (err && (err.name === 'SyntaxError' || err.name === 'TypeError'));
+    }
 
-      titleEl.textContent = opts.title || 'Owner Passcode';
-      msgEl.textContent = opts.message || 'Enter owner passcode:';
-      submitBtn.textContent = opts.submitLabel || 'Unlock';
+    function readCookie_(name) {
+      try {
+        const prefix = name + '=';
+        const parts = String(document.cookie || '').split(';');
+        for (let i = 0; i < parts.length; i++) {
+          const item = parts[i].trim();
+          if (item.indexOf(prefix) === 0) {
+            return decodeURIComponent(item.slice(prefix.length));
+          }
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function writeDeviceCookie_(session) {
+      if (!session || !session.rememberDevice || !session.token) return;
+      try {
+        const payload = JSON.stringify({
+          editor: session.editor,
+          role: session.role,
+          token: session.token,
+          expiresAt: session.expiresAt || '',
+          rememberDevice: true
+        });
+        let maxAge = 30 * 24 * 60 * 60;
+        if (session.expiresAt) {
+          const diffSec = Math.floor((new Date(session.expiresAt).getTime() - Date.now()) / 1000);
+          if (!isNaN(diffSec) && diffSec > 60) {
+            maxAge = diffSec;
+          }
+        }
+        const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = AUTH_DEVICE_COOKIE_NAME + '=' + encodeURIComponent(payload) +
+          '; Path=/; SameSite=Strict; Max-Age=' + maxAge + secureAttr;
+      } catch (e) {}
+    }
+
+    function deleteDeviceCookie_() {
+      try {
+        const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = AUTH_DEVICE_COOKIE_NAME + '=; Path=/; SameSite=Strict; Max-Age=0' + secureAttr;
+      } catch (e) {}
+    }
+
+    function normalizeStoredSession_(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const editor = String(raw.editor || '').trim();
+      const role = raw.role === 'admin' ? 'admin' : 'member';
+      const token = String(raw.token || '').trim();
+      const expiresAt = String(raw.expiresAt || '').trim();
+      if (!editor || !token) return null;
+      if (expiresAt) {
+        const expMs = new Date(expiresAt).getTime();
+        if (!isNaN(expMs) && expMs <= Date.now()) return null;
+      }
+      return {
+        editor: editor,
+        role: role,
+        token: token,
+        expiresAt: expiresAt,
+        rememberDevice: Boolean(raw.rememberDevice)
+      };
+    }
+
+    function saveClientSession_(session) {
+      authSession = session || null;
+      try { sessionStorage.removeItem(LEGACY_PASSCODE_STORAGE_KEY); } catch (e) {}
+      if (session && session.token) {
+        const safeSession = {
+          editor: session.editor,
+          role: session.role === 'admin' ? 'admin' : 'member',
+          token: session.token,
+          expiresAt: session.expiresAt || '',
+          rememberDevice: Boolean(session.rememberDevice)
+        };
+        try {
+          sessionStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(safeSession));
+        } catch (e) {}
+        if (safeSession.rememberDevice) {
+          writeDeviceCookie_(safeSession);
+        } else {
+          deleteDeviceCookie_();
+        }
+      } else {
+        // Legacy fallback mode (before GAS deploys token auth): keep session in memory only; never write raw passwords to cookies or storage.
+        try { sessionStorage.removeItem(AUTH_SESSION_STORAGE_KEY); } catch (e) {}
+        deleteDeviceCookie_();
+      }
+    }
+
+    function loadClientSession_() {
+      try {
+        const tabRaw = sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY);
+        if (tabRaw) {
+          const parsed = normalizeStoredSession_(JSON.parse(tabRaw));
+          if (parsed) {
+            authSession = parsed;
+            return parsed;
+          }
+          sessionStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+        }
+      } catch (e) {}
+
+      try {
+        const cookieRaw = readCookie_(AUTH_DEVICE_COOKIE_NAME);
+        if (cookieRaw) {
+          const parsedCookie = normalizeStoredSession_(JSON.parse(cookieRaw));
+          if (parsedCookie) {
+            parsedCookie.rememberDevice = true;
+            authSession = parsedCookie;
+            try {
+              sessionStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(parsedCookie));
+            } catch (e) {}
+            return parsedCookie;
+          }
+          deleteDeviceCookie_();
+        }
+      } catch (e) {}
+
+      authSession = null;
+      return null;
+    }
+
+    function clearClientSession_() {
+      authSession = null;
+      adminPreviewRole = null;
+      try { sessionStorage.removeItem(AUTH_SESSION_STORAGE_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(LEGACY_PASSCODE_STORAGE_KEY); } catch (e) {}
+      deleteDeviceCookie_();
+    }
+
+    function getRealRole_() {
+      return (authSession && authSession.role) ? (authSession.role === 'admin' ? 'admin' : 'member') : 'guest';
+    }
+
+    function isRealAdmin_() {
+      return getRealRole_() === 'admin';
+    }
+
+    function getEffectiveRole_() {
+      if (!authSession) return 'guest';
+      if (isRealAdmin_() && (adminPreviewRole === 'guest' || adminPreviewRole === 'member')) {
+        return adminPreviewRole;
+      }
+      return getRealRole_();
+    }
+
+    function canEditContent_() {
+      const role = getEffectiveRole_();
+      return role === 'admin' || role === 'member';
+    }
+
+    function canAdminAction_() {
+      return getEffectiveRole_() === 'admin';
+    }
+
+    function exitAllEditModes_() {
+      if (isProjectsEditMode) exitProjectsEditMode();
+      if (isToolsEditMode) exitToolsEditMode();
+      if (isIdeasEditMode) exitIdeasEditMode();
+      if (isTasksEditMode) exitTasksEditMode();
+    }
+
+    function closeUserMenuDropdown_() {
+      const dd = document.getElementById('user-menu-dropdown');
+      const trigger = document.getElementById('user-menu-trigger-btn');
+      if (dd) dd.classList.remove('open');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleUserMenuDropdown_(event) {
+      if (event) event.stopPropagation();
+      const dd = document.getElementById('user-menu-dropdown');
+      const trigger = document.getElementById('user-menu-trigger-btn');
+      if (!dd) return;
+      const willOpen = !dd.classList.contains('open');
+      dd.classList.toggle('open', willOpen);
+      if (trigger) trigger.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    function setAdminPreviewRole(role) {
+      closeUserMenuDropdown_();
+      if (!isRealAdmin_()) {
+        adminPreviewRole = null;
+        return;
+      }
+      if (role === 'guest' || role === 'member') {
+        adminPreviewRole = (adminPreviewRole === role) ? null : role;
+      } else {
+        adminPreviewRole = null;
+      }
+      applyAuthUiState_();
+    }
+
+    function renderAuthHeader_() {
+      const slot = document.getElementById('auth-header-slot');
+      if (!slot) return;
+      slot.innerHTML = '';
+
+      if (!authSession) {
+        const signInBtn = document.createElement('button');
+        signInBtn.type = 'button';
+        signInBtn.id = 'header-signin-btn';
+        signInBtn.className = 'user-menu-trigger signin-btn';
+        signInBtn.textContent = 'Sign In';
+        signInBtn.onclick = function () { openAuthModal(); };
+        slot.appendChild(signInBtn);
+        return;
+      }
+
+      const realRole = getRealRole_();
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.id = 'user-menu-trigger-btn';
+      trigger.className = 'user-menu-trigger';
+      trigger.setAttribute('aria-haspopup', 'menu');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.onclick = toggleUserMenuDropdown_;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = authSession.editor;
+      trigger.appendChild(nameSpan);
+
+      const badge = document.createElement('span');
+      if (adminPreviewRole) {
+        badge.className = 'role-badge role-preview';
+        badge.textContent = adminPreviewRole === 'guest' ? 'Preview: Guest' : 'Preview: Member';
+      } else {
+        badge.className = 'role-badge ' + (realRole === 'admin' ? 'role-admin' : 'role-member');
+        badge.textContent = realRole === 'admin' ? 'Admin' : 'Member';
+      }
+      trigger.appendChild(badge);
+
+      const caret = document.createElement('span');
+      caret.setAttribute('aria-hidden', 'true');
+      caret.textContent = '\u25BE';
+      trigger.appendChild(caret);
+
+      const dropdown = document.createElement('div');
+      dropdown.id = 'user-menu-dropdown';
+      dropdown.className = 'user-menu-dropdown';
+      dropdown.setAttribute('role', 'menu');
+
+      const header = document.createElement('div');
+      header.className = 'user-menu-header';
+      const headerName = document.createElement('div');
+      headerName.className = 'user-menu-name';
+      headerName.textContent = authSession.editor;
+      const headerSub = document.createElement('div');
+      headerSub.className = 'user-menu-sub';
+      headerSub.textContent = 'Role: ' + (realRole === 'admin' ? 'Admin' : 'Member') +
+        (authSession.rememberDevice ? ' \u00B7 Remembered' : '');
+      header.appendChild(headerName);
+      header.appendChild(headerSub);
+      dropdown.appendChild(header);
+
+      if (isRealAdmin_()) {
+        const previewMemberBtn = document.createElement('button');
+        previewMemberBtn.type = 'button';
+        previewMemberBtn.className = 'user-menu-item' + (adminPreviewRole === 'member' ? ' active-preview' : '');
+        previewMemberBtn.setAttribute('role', 'menuitem');
+        previewMemberBtn.textContent = adminPreviewRole === 'member' ? '\u2713 Previewing as Non-Admin' : 'Preview as Non-Admin';
+        previewMemberBtn.onclick = function () { setAdminPreviewRole('member'); };
+        dropdown.appendChild(previewMemberBtn);
+
+        const previewGuestBtn = document.createElement('button');
+        previewGuestBtn.type = 'button';
+        previewGuestBtn.className = 'user-menu-item' + (adminPreviewRole === 'guest' ? ' active-preview' : '');
+        previewGuestBtn.setAttribute('role', 'menuitem');
+        previewGuestBtn.textContent = adminPreviewRole === 'guest' ? '\u2713 Previewing as Guest' : 'Preview as Guest';
+        previewGuestBtn.onclick = function () { setAdminPreviewRole('guest'); };
+        dropdown.appendChild(previewGuestBtn);
+
+        if (adminPreviewRole) {
+          const exitPreviewBtn = document.createElement('button');
+          exitPreviewBtn.type = 'button';
+          exitPreviewBtn.className = 'user-menu-item';
+          exitPreviewBtn.setAttribute('role', 'menuitem');
+          exitPreviewBtn.textContent = 'Exit Preview Mode';
+          exitPreviewBtn.onclick = function () { setAdminPreviewRole(null); };
+          dropdown.appendChild(exitPreviewBtn);
+        }
+
+        const divider = document.createElement('div');
+        divider.className = 'user-menu-divider';
+        dropdown.appendChild(divider);
+      }
+
+      const signOutBtn = document.createElement('button');
+      signOutBtn.type = 'button';
+      signOutBtn.className = 'user-menu-item danger';
+      signOutBtn.setAttribute('role', 'menuitem');
+      signOutBtn.textContent = 'Sign Out';
+      signOutBtn.onclick = function () { signOut(); };
+      dropdown.appendChild(signOutBtn);
+
+      slot.appendChild(trigger);
+      slot.appendChild(dropdown);
+    }
+
+    function applyAuthUiState_() {
+      const effectiveRole = getEffectiveRole_();
+      document.body.classList.remove('role-guest', 'role-member', 'role-admin');
+      document.body.classList.add('role-' + effectiveRole);
+
+      if (!canAdminAction_()) {
+        if (isProjectsEditMode) exitProjectsEditMode();
+        if (isToolsEditMode) exitToolsEditMode();
+      }
+      if (!canEditContent_()) {
+        if (isIdeasEditMode) exitIdeasEditMode();
+        if (isTasksEditMode) exitTasksEditMode();
+      }
+
+      const banner = document.getElementById('role-preview-banner');
+      const bannerText = document.getElementById('role-preview-banner-text');
+      if (banner && bannerText) {
+        if (isRealAdmin_() && adminPreviewRole) {
+          bannerText.textContent = adminPreviewRole === 'guest'
+            ? 'Previewing as Guest (read-only). Edit controls are hidden and actions are disabled.'
+            : 'Previewing as Non-Admin (Member). Admin-only controls and raw links are hidden.';
+          banner.classList.add('active');
+        } else {
+          banner.classList.remove('active');
+        }
+      }
+
+      renderAuthHeader_();
+      renderProjects();
+      renderTools();
+      renderIdeas();
+      renderTasks();
+    }
+
+    async function fetchAuthUsers_() {
+      try {
+        const data = await callLandingApi_({ action: 'getAuthUsers' });
+        if (Array.isArray(data.users) && data.users.length > 0) {
+          authUsersList = data.users.map(function (u) {
+            return {
+              name: String(u.name || '').trim(),
+              role: u.role === 'admin' ? 'admin' : 'member',
+              hasPassword: Boolean(u.hasPassword)
+            };
+          }).filter(function (u) { return Boolean(u.name); });
+          authSetupCodeRequired = Boolean(data.setupCodeRequired);
+          authLegacyFallbackMode = false;
+          return true;
+        }
+      } catch (err) {
+        if (isAuthEndpointMissingError_(err)) {
+          authLegacyFallbackMode = true;
+          authUsersList = DEFAULT_AUTH_USERS.slice();
+          authSetupCodeRequired = false;
+        }
+      }
+      return false;
+    }
+
+    async function revalidateSessionOnLoad_() {
+      if (!authSession || !authSession.token) return;
+      try {
+        const data = await callLandingApi_({
+          action: 'authCheck',
+          token: authSession.token
+        });
+        if (data && data.ok) {
+          saveClientSession_({
+            editor: data.editor || authSession.editor,
+            role: data.role === 'admin' ? 'admin' : 'member',
+            token: authSession.token,
+            expiresAt: data.expiresAt || authSession.expiresAt || '',
+            rememberDevice: Boolean(authSession.rememberDevice)
+          });
+          applyAuthUiState_();
+        }
+      } catch (err) {
+        if (isAuthEndpointMissingError_(err)) return;
+        const msg = String(err && err.message ? err.message : '');
+        if ((err && err.code === 401) || /Unauthorized|Session expired|invalid/i.test(msg)) {
+          clearClientSession_();
+          exitAllEditModes_();
+          applyAuthUiState_();
+        }
+      }
+    }
+
+    async function signOut() {
+      closeUserMenuDropdown_();
+      const tokenToRevoke = authSession && authSession.token ? authSession.token : '';
+      clearClientSession_();
+      exitAllEditModes_();
+      applyAuthUiState_();
+      if (tokenToRevoke) {
+        try {
+          await callLandingApi_({ action: 'revokeSession', token: tokenToRevoke });
+        } catch (err) {}
+      }
+    }
+
+    function openAuthModal(options) {
+      const opts = options || {};
+      closeUserMenuDropdown_();
+
+      const modal = document.getElementById('auth-modal');
+      const titleEl = document.getElementById('auth-modal-title');
+      const msgEl = document.getElementById('auth-modal-message');
+      const chipsWrap = document.getElementById('auth-user-chips');
+      const form = document.getElementById('auth-modal-form');
+      const hiddenUserInput = document.getElementById('auth-username-hidden');
+      const firstFields = document.getElementById('auth-first-signin-fields');
+      const firstNote = document.getElementById('auth-first-signin-note');
+      const newPassInput = document.getElementById('auth-new-password');
+      const confirmPassInput = document.getElementById('auth-confirm-password');
+      const setupCodeGroup = document.getElementById('auth-setup-code-group');
+      const setupCodeInput = document.getElementById('auth-setup-code');
+      const normalFields = document.getElementById('auth-normal-signin-fields');
+      const currentPassLabel = document.getElementById('auth-current-password-label');
+      const currentPassInput = document.getElementById('auth-current-password');
+      const rememberCheckbox = document.getElementById('auth-remember-device');
+      const errorEl = document.getElementById('auth-modal-error');
+      const cancelBtn = document.getElementById('auth-modal-cancel');
+      const submitBtn = document.getElementById('auth-modal-submit');
+
+      titleEl.textContent = opts.title || 'Sign In';
+      msgEl.textContent = opts.message || 'Select your account to continue.';
+      errorEl.textContent = '';
+      newPassInput.value = '';
+      confirmPassInput.value = '';
+      setupCodeInput.value = '';
+      currentPassInput.value = '';
+      rememberCheckbox.checked = true;
       submitBtn.disabled = false;
       cancelBtn.disabled = false;
-      input.value = '';
-      errorEl.textContent = '';
+
+      let selectedUserName = (authUsersList[0] && authUsersList[0].name) ? authUsersList[0].name : 'Dave';
+      let busy = false;
+
+      function getSelectedUser_() {
+        const found = authUsersList.find(function (u) { return u.name === selectedUserName; });
+        return found || authUsersList[0] || DEFAULT_AUTH_USERS[0];
+      }
+
+      function focusActivePasswordInput_() {
+        const user = getSelectedUser_();
+        const targetInput = (user && !user.hasPassword) ? newPassInput : currentPassInput;
+        setTimeout(function () {
+          if (targetInput && modal.classList.contains('open')) {
+            targetInput.focus();
+          }
+        }, 20);
+      }
+
+      function syncModeForSelectedUser_(shouldFocus) {
+        const user = getSelectedUser_();
+        selectedUserName = user.name;
+        const safeUserKey = user.name.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        hiddenUserInput.value = PROJECT_SLUG + '-' + safeUserKey;
+
+        const isFirstSignIn = !user.hasPassword;
+        firstFields.style.display = isFirstSignIn ? 'block' : 'none';
+        normalFields.style.display = isFirstSignIn ? 'none' : 'block';
+
+        if (isFirstSignIn) {
+          firstNote.textContent = 'First sign-in for ' + user.name + ': create a password to claim this account.';
+          setupCodeGroup.style.display = authSetupCodeRequired ? 'block' : 'none';
+          submitBtn.textContent = 'Create Password & Sign In';
+        } else {
+          currentPassLabel.textContent = user.name + '\'s Password';
+          currentPassInput.placeholder = 'Enter ' + user.name + '\'s password';
+          submitBtn.textContent = 'Sign In';
+        }
+
+        errorEl.textContent = '';
+        if (shouldFocus) focusActivePasswordInput_();
+      }
+
+      function renderUserChips_() {
+        chipsWrap.innerHTML = '';
+        authUsersList.forEach(function (user) {
+          const isSelected = user.name === selectedUserName;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'auth-user-chip' + (isSelected ? ' selected' : '');
+          chip.setAttribute('role', 'radio');
+          chip.setAttribute('aria-checked', String(isSelected));
+
+          const topRow = document.createElement('div');
+          topRow.className = 'auth-chip-top';
+          const nameEl = document.createElement('span');
+          nameEl.className = 'auth-chip-name';
+          nameEl.textContent = user.name;
+          topRow.appendChild(nameEl);
+
+          if (!user.hasPassword) {
+            const setupTag = document.createElement('span');
+            setupTag.className = 'auth-setup-tag';
+            setupTag.textContent = 'Set up';
+            topRow.appendChild(setupTag);
+          }
+
+          const roleEl = document.createElement('span');
+          roleEl.className = 'auth-chip-role';
+          roleEl.textContent = user.role === 'admin' ? 'Admin' : 'Member';
+
+          chip.appendChild(topRow);
+          chip.appendChild(roleEl);
+
+          chip.onclick = function () {
+            if (busy) return;
+            selectedUserName = user.name;
+            newPassInput.value = '';
+            confirmPassInput.value = '';
+            setupCodeInput.value = '';
+            currentPassInput.value = '';
+            renderUserChips_();
+            syncModeForSelectedUser_(true);
+          };
+
+          chipsWrap.appendChild(chip);
+        });
+      }
+
+      renderUserChips_();
+      syncModeForSelectedUser_(false);
 
       return new Promise(function (resolve) {
-        let busy = false;
-
         function cleanup(result) {
           modal.classList.remove('open');
           form.removeEventListener('submit', onSubmit);
@@ -1448,34 +2480,139 @@
         async function onSubmit(e) {
           e.preventDefault();
           if (busy) return;
-          const trimmed = String(input.value || '').trim();
-          if (!trimmed) {
-            errorEl.textContent = 'Please enter the owner passcode.';
-            input.focus();
-            return;
-          }
+          const user = getSelectedUser_();
+          const isFirstSignIn = !user.hasPassword;
+          const remember = Boolean(rememberCheckbox.checked);
+          errorEl.textContent = '';
 
-          if (typeof opts.onVerify === 'function') {
+          if (isFirstSignIn) {
+            const newPw = String(newPassInput.value || '');
+            const confirmPw = String(confirmPassInput.value || '');
+            const setupCode = String(setupCodeInput.value || '').trim();
+            if (newPw.length < 6) {
+              errorEl.textContent = 'Password must be at least 6 characters.';
+              newPassInput.focus();
+              return;
+            }
+            if (newPw !== confirmPw) {
+              errorEl.textContent = 'Passwords do not match. Please re-enter.';
+              confirmPassInput.focus();
+              confirmPassInput.select();
+              return;
+            }
+            if (authSetupCodeRequired && !setupCode) {
+              errorEl.textContent = 'Please enter the one-time setup code.';
+              setupCodeInput.focus();
+              return;
+            }
+
             busy = true;
             submitBtn.disabled = true;
             cancelBtn.disabled = true;
-            submitBtn.textContent = 'Checking...';
-            errorEl.textContent = '';
+            submitBtn.textContent = 'Setting up...';
             try {
-              await opts.onVerify(trimmed);
+              const payload = {
+                action: 'setInitialPassword',
+                user: user.name,
+                password: newPw,
+                remember: remember ? 'true' : 'false'
+              };
+              if (authSetupCodeRequired) payload.setupCode = setupCode;
+              const data = await callLandingApi_(payload);
+              user.hasPassword = true;
+              const session = {
+                editor: data.editor || user.name,
+                role: data.role === 'admin' ? 'admin' : 'member',
+                token: data.token || '',
+                expiresAt: data.expiresAt || '',
+                rememberDevice: remember
+              };
+              saveClientSession_(session);
+              applyAuthUiState_();
               busy = false;
-              cleanup(trimmed);
+              cleanup(session);
             } catch (err) {
               busy = false;
               submitBtn.disabled = false;
               cancelBtn.disabled = false;
-              submitBtn.textContent = opts.submitLabel || 'Unlock';
-              errorEl.textContent = err && err.message ? err.message : 'Incorrect passcode.';
-              input.focus();
-              input.select();
+              submitBtn.textContent = 'Create Password & Sign In';
+              errorEl.textContent = (err && err.message) ? err.message : 'Unable to complete first-time setup.';
+              if (err && err.code === 409) {
+                fetchAuthUsers_().then(function () {
+                  renderUserChips_();
+                  syncModeForSelectedUser_(true);
+                });
+              } else {
+                newPassInput.focus();
+              }
             }
-          } else {
-            cleanup(trimmed);
+            return;
+          }
+
+          const password = String(currentPassInput.value || '');
+          if (!password) {
+            errorEl.textContent = 'Please enter ' + user.name + '\'s password.';
+            currentPassInput.focus();
+            return;
+          }
+
+          busy = true;
+          submitBtn.disabled = true;
+          cancelBtn.disabled = true;
+          submitBtn.textContent = 'Signing in...';
+
+          try {
+            let session;
+            if (!authLegacyFallbackMode) {
+              try {
+                const data = await callLandingApi_({
+                  action: 'authCheck',
+                  user: user.name,
+                  passcode: password,
+                  remember: remember ? 'true' : 'false'
+                });
+                session = {
+                  editor: data.editor || user.name,
+                  role: data.role === 'admin' ? 'admin' : 'member',
+                  token: data.token || '',
+                  expiresAt: data.expiresAt || '',
+                  rememberDevice: remember
+                };
+              } catch (authErr) {
+                if (!isAuthEndpointMissingError_(authErr)) {
+                  throw authErr;
+                }
+                authLegacyFallbackMode = true;
+              }
+            }
+
+            if (authLegacyFallbackMode) {
+              await callLandingApi_({
+                action: 'verify_passcode',
+                passcode: password
+              });
+              session = {
+                editor: user.name,
+                role: user.role === 'admin' ? 'admin' : 'member',
+                token: '',
+                expiresAt: '',
+                rememberDevice: false,
+                legacyPasscode: password
+              };
+            }
+
+            saveClientSession_(session);
+            applyAuthUiState_();
+            busy = false;
+            cleanup(session);
+          } catch (err) {
+            busy = false;
+            submitBtn.disabled = false;
+            cancelBtn.disabled = false;
+            submitBtn.textContent = 'Sign In';
+            errorEl.textContent = (err && err.message) ? err.message : 'Incorrect password.';
+            currentPassInput.focus();
+            currentPassInput.select();
           }
         }
 
@@ -1485,7 +2622,16 @@
         document.addEventListener('keydown', onKeyDown);
 
         modal.classList.add('open');
-        setTimeout(function () { input.focus(); }, 0);
+        focusActivePasswordInput_();
+
+        fetchAuthUsers_().then(function (loaded) {
+          if (!loaded || !modal.classList.contains('open')) return;
+          if (!authUsersList.some(function (u) { return u.name === selectedUserName; }) && authUsersList[0]) {
+            selectedUserName = authUsersList[0].name;
+          }
+          renderUserChips_();
+          syncModeForSelectedUser_(true);
+        });
       });
     }
 
@@ -1522,19 +2668,59 @@
       });
     }
 
-    async function getIdeaPasscode() {
-      let cached = '';
-      try { cached = sessionStorage.getItem(IDEA_PASSCODE_STORAGE_KEY) || ''; } catch (e) {}
-      if (cached) return cached;
-
-      const entered = await openPasscodeModal({
-        title: 'Owner Passcode',
-        message: 'Enter owner passcode:',
-        submitLabel: 'Continue'
+    async function getAuthPayload_(requireAdmin) {
+      if (!authSession) {
+        const signedIn = await openAuthModal({
+          title: 'Sign In Required',
+          message: 'Please sign in to make changes.'
+        });
+        if (!signedIn) return null;
+      }
+      if (requireAdmin && !canAdminAction_()) {
+        return { forbidden: true };
+      }
+      if (!requireAdmin && !canEditContent_()) {
+        return { forbidden: true };
+      }
+      if (authSession.token) {
+        return { token: authSession.token };
+      }
+      if (authSession.legacyPasscode) {
+        return { passcode: authSession.legacyPasscode };
+      }
+      clearClientSession_();
+      applyAuthUiState_();
+      const resigned = await openAuthModal({
+        title: 'Sign In Required',
+        message: 'Please sign in again to continue.'
       });
-      if (!entered) return null;
-      try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, entered); } catch (e) {}
-      return entered;
+      if (!resigned) return null;
+      if (requireAdmin && !canAdminAction_()) return { forbidden: true };
+      return resigned.token ? { token: resigned.token } : { passcode: resigned.legacyPasscode };
+    }
+
+    function handleApiMutationError_(err, statusEl, fallbackMsg) {
+      const msg = (err && err.message) ? err.message : fallbackMsg;
+      const isForbidden = (err && err.code === 403) || /^Forbidden\b|Admin access required/i.test(msg);
+      const isAuthFailure = !isForbidden && (
+        (err && err.code === 401) ||
+        /Unauthorized|Session expired|passcode|Please sign in/i.test(msg)
+      );
+
+      if (statusEl) {
+        statusEl.textContent = msg;
+        statusEl.className = 'ideas-status error';
+      }
+
+      if (isAuthFailure) {
+        clearClientSession_();
+        exitAllEditModes_();
+        applyAuthUiState_();
+        openAuthModal({
+          title: 'Session Expired',
+          message: 'Your session expired or is no longer valid. Please sign in to continue.'
+        });
+      }
     }
 
     function exitProjectsEditMode() {
@@ -1551,22 +2737,20 @@
 
     async function toggleProjectsEditMode() {
       const toggleBtn = document.getElementById('projects-edit-toggle-btn');
+      const statusEl = document.getElementById('project-status');
       if (isProjectsEditMode) {
         exitProjectsEditMode();
         return;
       }
 
-      const verifiedPasscode = await openPasscodeModal({
-        title: 'Edit Projects',
-        message: 'Enter owner passcode to edit projects:',
-        submitLabel: 'Unlock',
-        onVerify: function (passcode) {
-          return callLandingApi_({ action: 'verify_passcode', passcode: passcode });
-        }
-      });
-      if (!verifiedPasscode) return;
+      const auth = await getAuthPayload_(true);
+      if (!auth) return;
+      if (auth.forbidden) {
+        statusEl.textContent = 'Forbidden: Admin access required to edit projects.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
 
-      try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, verifiedPasscode); } catch (e) {}
       isProjectsEditMode = true;
       document.body.classList.add('projects-editing');
       renderProjects();
@@ -1587,22 +2771,20 @@
 
     async function toggleToolsEditMode() {
       const toggleBtn = document.getElementById('tools-edit-toggle-btn');
+      const statusEl = document.getElementById('tool-status');
       if (isToolsEditMode) {
         exitToolsEditMode();
         return;
       }
 
-      const verifiedPasscode = await openPasscodeModal({
-        title: 'Edit Tools',
-        message: 'Enter owner passcode to edit tools:',
-        submitLabel: 'Unlock',
-        onVerify: function (passcode) {
-          return callLandingApi_({ action: 'verify_passcode', passcode: passcode });
-        }
-      });
-      if (!verifiedPasscode) return;
+      const auth = await getAuthPayload_(true);
+      if (!auth) return;
+      if (auth.forbidden) {
+        statusEl.textContent = 'Forbidden: Admin access required to edit tools.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
 
-      try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, verifiedPasscode); } catch (e) {}
       isToolsEditMode = true;
       document.body.classList.add('tools-editing');
       renderTools();
@@ -1623,22 +2805,20 @@
 
     async function toggleIdeasEditMode() {
       const toggleBtn = document.getElementById('ideas-edit-toggle-btn');
+      const statusEl = document.getElementById('idea-status');
       if (isIdeasEditMode) {
         exitIdeasEditMode();
         return;
       }
 
-      const verifiedPasscode = await openPasscodeModal({
-        title: 'Edit Ideas',
-        message: 'Enter owner passcode to edit ideas:',
-        submitLabel: 'Unlock',
-        onVerify: function (passcode) {
-          return callLandingApi_({ action: 'verify_passcode', passcode: passcode });
-        }
-      });
-      if (!verifiedPasscode) return;
+      const auth = await getAuthPayload_(false);
+      if (!auth) return;
+      if (auth.forbidden) {
+        statusEl.textContent = 'Sign in to edit ideas.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
 
-      try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, verifiedPasscode); } catch (e) {}
       isIdeasEditMode = true;
       document.body.classList.add('ideas-editing');
       renderIdeas();
@@ -1659,22 +2839,20 @@
 
     async function toggleTasksEditMode() {
       const toggleBtn = document.getElementById('tasks-edit-toggle-btn');
+      const statusEl = document.getElementById('task-status');
       if (isTasksEditMode) {
         exitTasksEditMode();
         return;
       }
 
-      const verifiedPasscode = await openPasscodeModal({
-        title: 'Edit Tasks',
-        message: 'Enter owner passcode to edit tasks:',
-        submitLabel: 'Unlock',
-        onVerify: function (passcode) {
-          return callLandingApi_({ action: 'verify_passcode', passcode: passcode });
-        }
-      });
-      if (!verifiedPasscode) return;
+      const auth = await getAuthPayload_(false);
+      if (!auth) return;
+      if (auth.forbidden) {
+        statusEl.textContent = 'Sign in to edit tasks.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
 
-      try { sessionStorage.setItem(IDEA_PASSCODE_STORAGE_KEY, verifiedPasscode); } catch (e) {}
       isTasksEditMode = true;
       document.body.classList.add('tasks-editing');
       renderTasks();
@@ -1727,11 +2905,18 @@
 
       window.scrollTo(0, 0);
     }
+    function sanitizeHref_(rawUrl) {
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed) return '';
+      if (/^(https?:\/\/|\.\/|\/)/i.test(trimmed)) return trimmed;
+      return '';
+    }
+
     function resolveItemUrl_(item) {
       if (item.view === 'rv-solar' || /Thor XG32 RV Solar|RV Solar/i.test(item.title || '')) {
         return './RvSolar.html';
-    }
-      return item.url || '';
+      }
+      return sanitizeHref_(item.url || '');
     }
 
     function renderCardGrid(gridId, items) {
@@ -1864,9 +3049,14 @@
       if (after) to += 1;
       list.splice(to, 0, moved);
 
-      const passcode = await getIdeaPasscode();
-      if (!passcode) {
-        statusEl.textContent = 'Owner passcode is required to reorder.';
+      const auth = await getAuthPayload_(true);
+      if (!auth) {
+        statusEl.textContent = 'Sign in as Admin to reorder items.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+      if (auth.forbidden) {
+        statusEl.textContent = 'Forbidden: Admin access required to reorder items.';
         statusEl.className = 'ideas-status error';
         return;
       }
@@ -1876,11 +3066,10 @@
       statusEl.textContent = 'Saving order...';
       statusEl.className = 'ideas-status';
       try {
-        const data = await callLandingApi_({
+        const data = await callLandingApi_(Object.assign({
           action: cfg.action,
-          ids: list.map(function (x) { return x.id; }).join(','),
-          passcode: passcode
-        });
+          ids: list.map(function (x) { return x.id; }).join(',')
+        }, auth));
         if (data && Array.isArray(data[cfg.key])) {
           cfg.set(data[cfg.key]);
           if (kind === 'tasks') {
@@ -1901,22 +3090,18 @@
         }
         cfg.set(previous);
         cfg.render();
-        const msg = err && err.message ? err.message : 'Unable to save order.';
-        if (/Unauthorized|passcode/i.test(msg)) {
-          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
-        }
-        statusEl.textContent = msg;
-        statusEl.className = 'ideas-status error';
+        handleApiMutationError_(err, statusEl, 'Unable to save order.');
       }
     }
 
     function attachReorder_(card, actions, kind, item, visibleItems, index) {
       const cfg = reorderKinds_[kind];
-      const editClass = kind + '-edit-only';
-      card.draggable = cfg.editing();
+      const editClass = kind + '-edit-only admin-edit-only';
+      const allowDrag = cfg.editing() && canAdminAction_();
+      card.draggable = allowDrag;
 
       card.addEventListener('dragstart', function (e) {
-        if (!cfg.editing()) { e.preventDefault(); return; }
+        if (!cfg.editing() || !canAdminAction_()) { e.preventDefault(); return; }
         dragState_ = { kind: kind, id: item.id };
         card.classList.add('dragging');
         try {
@@ -2085,9 +3270,14 @@
         return;
       }
 
-      const passcode = await getIdeaPasscode();
-      if (!passcode) {
-        statusEl.textContent = 'Owner passcode is required to save projects.';
+      const auth = await getAuthPayload_(true);
+      if (!auth) {
+        statusEl.textContent = 'Sign in as Admin to save projects.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+      if (auth.forbidden) {
+        statusEl.textContent = 'Forbidden: Admin access required to save projects.';
         statusEl.className = 'ideas-status error';
         return;
       }
@@ -2100,14 +3290,13 @@
       statusEl.className = 'ideas-status';
 
       try {
-        const params = {
+        const params = Object.assign({
           action: isEditing ? 'projects_update' : 'projects_add',
           title: title,
           url: String(urlEl.value || '').trim(),
           tags: tagsEl.value,
-          description: descEl.value,
-          passcode: passcode
-        };
+          description: descEl.value
+        }, auth);
         if (isEditing) params.id = targetId;
 
         const data = await callLandingApi_(params);
@@ -2120,31 +3309,30 @@
         populateIdeaProjectOptions();
       } catch (err) {
         submitBtn.disabled = false;
-        const msg = err && err.message ? err.message : 'Unable to save project.';
-        if (/Unauthorized|passcode/i.test(msg)) {
-          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
-        }
-        statusEl.textContent = msg;
-        statusEl.className = 'ideas-status error';
+        handleApiMutationError_(err, statusEl, 'Unable to save project.');
       }
     }
 
     async function handleDeleteProject(project) {
       if (!(await showConfirmModal('Delete "' + project.title + '"?'))) return;
       const statusEl = document.getElementById('project-status');
-      const passcode = await getIdeaPasscode();
-      if (!passcode) {
-        statusEl.textContent = 'Owner passcode is required to delete projects.';
+      const auth = await getAuthPayload_(true);
+      if (!auth) {
+        statusEl.textContent = 'Sign in as Admin to delete projects.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+      if (auth.forbidden) {
+        statusEl.textContent = 'Forbidden: Admin access required to delete projects.';
         statusEl.className = 'ideas-status error';
         return;
       }
 
       try {
-        const data = await callLandingApi_({
+        const data = await callLandingApi_(Object.assign({
           action: 'projects_delete',
-          id: project.id,
-          passcode: passcode
-        });
+          id: project.id
+        }, auth));
         projectsList = Array.isArray(data.projects) ? data.projects : projectsList;
         if (editingProjectId === project.id) cancelProjectEdit();
         statusEl.textContent = 'Project deleted.';
@@ -2152,12 +3340,7 @@
         renderProjects();
         populateIdeaProjectOptions();
       } catch (err) {
-        const msg = err && err.message ? err.message : 'Unable to delete project.';
-        if (/Unauthorized|passcode/i.test(msg)) {
-          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
-        }
-        statusEl.textContent = msg;
-        statusEl.className = 'ideas-status error';
+        handleApiMutationError_(err, statusEl, 'Unable to delete project.');
       }
     }
 
@@ -2273,9 +3456,14 @@
         return;
       }
 
-      const passcode = await getIdeaPasscode();
-      if (!passcode) {
-        statusEl.textContent = 'Owner passcode is required to save tools.';
+      const auth = await getAuthPayload_(true);
+      if (!auth) {
+        statusEl.textContent = 'Sign in as Admin to save tools.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+      if (auth.forbidden) {
+        statusEl.textContent = 'Forbidden: Admin access required to save tools.';
         statusEl.className = 'ideas-status error';
         return;
       }
@@ -2288,14 +3476,13 @@
       statusEl.className = 'ideas-status';
 
       try {
-        const params = {
+        const params = Object.assign({
           action: isEditing ? 'tools_update' : 'tools_add',
           title: title,
           url: url,
           tags: tagsEl.value,
-          description: descEl.value,
-          passcode: passcode
-        };
+          description: descEl.value
+        }, auth);
         if (isEditing) params.id = targetId;
 
         const data = await callLandingApi_(params);
@@ -2307,43 +3494,37 @@
         renderTools();
       } catch (err) {
         submitBtn.disabled = false;
-        const msg = err && err.message ? err.message : 'Unable to save tool.';
-        if (/Unauthorized|passcode/i.test(msg)) {
-          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
-        }
-        statusEl.textContent = msg;
-        statusEl.className = 'ideas-status error';
+        handleApiMutationError_(err, statusEl, 'Unable to save tool.');
       }
     }
 
     async function handleDeleteTool(tool) {
       if (!(await showConfirmModal('Delete "' + tool.title + '"?'))) return;
       const statusEl = document.getElementById('tool-status');
-      const passcode = await getIdeaPasscode();
-      if (!passcode) {
-        statusEl.textContent = 'Owner passcode is required to delete tools.';
+      const auth = await getAuthPayload_(true);
+      if (!auth) {
+        statusEl.textContent = 'Sign in as Admin to delete tools.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+      if (auth.forbidden) {
+        statusEl.textContent = 'Forbidden: Admin access required to delete tools.';
         statusEl.className = 'ideas-status error';
         return;
       }
 
       try {
-        const data = await callLandingApi_({
+        const data = await callLandingApi_(Object.assign({
           action: 'tools_delete',
-          id: tool.id,
-          passcode: passcode
-        });
+          id: tool.id
+        }, auth));
         toolsList = Array.isArray(data.tools) ? data.tools : toolsList;
         if (editingToolId === tool.id) cancelToolEdit();
         statusEl.textContent = 'Tool deleted.';
         statusEl.className = 'ideas-status';
         renderTools();
       } catch (err) {
-        const msg = err && err.message ? err.message : 'Unable to delete tool.';
-        if (/Unauthorized|passcode/i.test(msg)) {
-          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
-        }
-        statusEl.textContent = msg;
-        statusEl.className = 'ideas-status error';
+        handleApiMutationError_(err, statusEl, 'Unable to delete tool.');
       }
     }
 
@@ -2408,58 +3589,139 @@
       return 'Medium';
     }
 
-    function isIdeaCompleted(idea) {
-      if (!idea) return false;
-      if (idea.completed === true) return true;
-      const str = String(idea.completed || '').trim().toLowerCase();
-      if (str === 'true' || str === '1' || str === 'yes') return true;
-      const statusStr = String(idea.status || '').trim().toLowerCase();
-      return statusStr === 'completed' || statusStr === 'done';
+    const IDEAS_STATUS_LOCAL_KEY = 'sodakdave_ideas_status_local_v1';
+    const IDEAS_LAST_PROJECT_KEY = 'sodakdave_last_idea_project_v1';
+    const IDEA_STATUS_OPTIONS = ['Open', 'In Progress', 'Completed'];
+    let lastSelectedIdeaProject = '';
+
+    function loadLastSelectedIdeaProject_() {
+      if (lastSelectedIdeaProject) return lastSelectedIdeaProject;
+      try {
+        lastSelectedIdeaProject = String(localStorage.getItem(IDEAS_LAST_PROJECT_KEY) || '').trim();
+      } catch (e) {}
+      return lastSelectedIdeaProject;
     }
 
-    function loadLocalIdeaCompletions_() {
+    function rememberIdeaProjectSelection_(projectName) {
+      const cleaned = String(projectName || '').trim();
+      if (!cleaned) return;
+      lastSelectedIdeaProject = cleaned;
       try {
-        const raw = localStorage.getItem(IDEAS_COMPLETED_LOCAL_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        return (parsed && typeof parsed === 'object') ? parsed : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveLocalIdeaCompletion_(ideaId, completed) {
-      if (!ideaId) return;
-      try {
-        const map = loadLocalIdeaCompletions_();
-        map[ideaId] = Boolean(completed);
-        localStorage.setItem(IDEAS_COMPLETED_LOCAL_KEY, JSON.stringify(map));
+        localStorage.setItem(IDEAS_LAST_PROJECT_KEY, cleaned);
       } catch (e) {}
     }
 
-    function clearLocalIdeaCompletion_(ideaId) {
+    function getDefaultIdeaProject_() {
+      const projectSelect = document.getElementById('idea-project');
+      const hasOption = function (val) {
+        return Boolean(val && projectSelect && Array.from(projectSelect.options).some(function (o) { return o.value === val; }));
+      };
+      const saved = loadLastSelectedIdeaProject_();
+      if (hasOption(saved)) return saved;
+      const filterEl = document.getElementById('ideas-filter');
+      const activeFilter = filterEl ? String(filterEl.value || '') : '';
+      if (activeFilter && activeFilter !== 'ALL' && hasOption(activeFilter)) return activeFilter;
+      return 'Future Project';
+    }
+
+    function normalizeIdeaStatus(rawStatus, rawCompleted) {
+      const val = String(rawStatus || '').trim().toLowerCase();
+      if (val === 'completed' || val === 'done') return 'Completed';
+      if (val === 'in progress') return 'In Progress';
+      if (val === 'open') return 'Open';
+      if (rawCompleted === true) return 'Completed';
+      const compStr = String(rawCompleted || '').trim().toLowerCase();
+      if (compStr === 'true' || compStr === '1' || compStr === 'yes') return 'Completed';
+      return 'Open';
+    }
+
+    function getIdeaStatus(idea) {
+      if (!idea) return 'Open';
+      return normalizeIdeaStatus(idea.status, idea.completed);
+    }
+
+    function isIdeaCompleted(idea) {
+      return getIdeaStatus(idea) === 'Completed';
+    }
+
+    function loadLocalIdeaStatuses_() {
+      const merged = {};
+      try {
+        const legacyRaw = localStorage.getItem(IDEAS_COMPLETED_LOCAL_KEY);
+        if (legacyRaw) {
+          const legacyParsed = JSON.parse(legacyRaw);
+          if (legacyParsed && typeof legacyParsed === 'object') {
+            Object.keys(legacyParsed).forEach(function (id) {
+              merged[id] = legacyParsed[id] ? 'Completed' : 'Open';
+            });
+          }
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(IDEAS_STATUS_LOCAL_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(parsed).forEach(function (id) {
+              merged[id] = normalizeIdeaStatus(parsed[id]);
+            });
+          }
+        }
+      } catch (e) {}
+      return merged;
+    }
+
+    function saveLocalIdeaStatus_(ideaId, status) {
+      if (!ideaId) return;
+      const normalized = normalizeIdeaStatus(status);
+      try {
+        const map = loadLocalIdeaStatuses_();
+        map[ideaId] = normalized;
+        localStorage.setItem(IDEAS_STATUS_LOCAL_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function clearLocalIdeaStatus_(ideaId) {
       if (!ideaId) return;
       try {
-        const map = loadLocalIdeaCompletions_();
+        const map = loadLocalIdeaStatuses_();
         if (Object.prototype.hasOwnProperty.call(map, ideaId)) {
           delete map[ideaId];
-          localStorage.setItem(IDEAS_COMPLETED_LOCAL_KEY, JSON.stringify(map));
+          localStorage.setItem(IDEAS_STATUS_LOCAL_KEY, JSON.stringify(map));
+        }
+      } catch (e) {}
+      try {
+        const legacyRaw = localStorage.getItem(IDEAS_COMPLETED_LOCAL_KEY);
+        if (legacyRaw) {
+          const legacyMap = JSON.parse(legacyRaw);
+          if (legacyMap && typeof legacyMap === 'object' && Object.prototype.hasOwnProperty.call(legacyMap, ideaId)) {
+            delete legacyMap[ideaId];
+            localStorage.setItem(IDEAS_COMPLETED_LOCAL_KEY, JSON.stringify(legacyMap));
+          }
         }
       } catch (e) {}
     }
 
     function hydrateIdeasCompletion_(list) {
-      const localMap = loadLocalIdeaCompletions_();
+      const localMap = loadLocalIdeaStatuses_();
       return (Array.isArray(list) ? list : []).map(function (item) {
         if (!item || typeof item !== 'object') return item;
+        const hasServerStatus = item.status !== undefined && item.status !== null && String(item.status).trim() !== '';
         const hasServerCompleted = item.completed !== undefined && item.completed !== null && item.completed !== '';
-        if (hasServerCompleted) {
-          return Object.assign({}, item, { completed: isIdeaCompleted(item) });
+        let resolvedStatus;
+        if (hasServerStatus) {
+          resolvedStatus = normalizeIdeaStatus(item.status, item.completed);
+        } else if (item.id && Object.prototype.hasOwnProperty.call(localMap, item.id)) {
+          resolvedStatus = normalizeIdeaStatus(localMap[item.id]);
+        } else if (hasServerCompleted) {
+          resolvedStatus = normalizeIdeaStatus('', item.completed);
+        } else {
+          resolvedStatus = 'Open';
         }
-        if (item.id && Object.prototype.hasOwnProperty.call(localMap, item.id)) {
-          return Object.assign({}, item, { completed: Boolean(localMap[item.id]) });
-        }
-        return Object.assign({}, item, { completed: isIdeaCompleted(item) });
+        return Object.assign({}, item, {
+          status: resolvedStatus,
+          completed: resolvedStatus === 'Completed'
+        });
       });
     }
 
@@ -2470,15 +3732,39 @@
       return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
+    function getIdeaFormStatusValue_() {
+      const checked = document.querySelector('input[name="idea-form-status"]:checked');
+      return normalizeIdeaStatus(checked ? checked.value : 'Open');
+    }
+
+    function setIdeaFormStatusValue_(status) {
+      const target = normalizeIdeaStatus(status);
+      const radios = document.querySelectorAll('input[name="idea-form-status"]');
+      radios.forEach(function (radio) {
+        radio.checked = radio.value === target;
+      });
+      syncIdeaFormStatusRadios_();
+    }
+
+    function syncIdeaFormStatusRadios_() {
+      const radios = document.querySelectorAll('input[name="idea-form-status"]');
+      radios.forEach(function (radio) {
+        const label = radio.closest('.idea-status-radio-label');
+        if (label) label.classList.toggle('is-selected', radio.checked);
+      });
+    }
+
     function openAddIdeaForm() {
       editingIdeaId = null;
-      document.getElementById('idea-project').value = 'Future Project';
+      document.getElementById('idea-project').value = getDefaultIdeaProject_();
       document.getElementById('idea-priority').value = 'Medium';
-      document.getElementById('idea-status-select').value = 'open';
+      setIdeaFormStatusValue_('Open');
       document.getElementById('idea-title').value = '';
       document.getElementById('idea-notes').value = '';
       document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
       document.getElementById('idea-submit-btn').textContent = 'Save Idea';
+      const delBtn = document.getElementById('idea-delete-btn');
+      if (delBtn) delBtn.style.display = 'none';
       document.getElementById('idea-form-card').style.display = 'block';
       const statusEl = document.getElementById('idea-status');
       statusEl.textContent = '';
@@ -2498,9 +3784,11 @@
       document.getElementById('idea-title').value = idea.title || '';
       document.getElementById('idea-notes').value = idea.notes || '';
       document.getElementById('idea-priority').value = normalizeIdeaPriority(idea.priority);
-      document.getElementById('idea-status-select').value = isIdeaCompleted(idea) ? 'completed' : 'open';
+      setIdeaFormStatusValue_(getIdeaStatus(idea));
       document.getElementById('idea-form-heading').textContent = 'Edit Idea';
       document.getElementById('idea-submit-btn').textContent = 'Update Idea';
+      const delBtn = document.getElementById('idea-delete-btn');
+      if (delBtn) delBtn.style.display = '';
       document.getElementById('idea-form-card').style.display = 'block';
       const statusEl = document.getElementById('idea-status');
       statusEl.textContent = '';
@@ -2511,14 +3799,21 @@
 
     function cancelIdeaEdit() {
       editingIdeaId = null;
-      document.getElementById('idea-project').value = 'Future Project';
+      document.getElementById('idea-project').value = getDefaultIdeaProject_();
       document.getElementById('idea-priority').value = 'Medium';
-      document.getElementById('idea-status-select').value = 'open';
+      setIdeaFormStatusValue_('Open');
       document.getElementById('idea-title').value = '';
       document.getElementById('idea-notes').value = '';
       document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
       document.getElementById('idea-submit-btn').textContent = 'Save Idea';
+      const delBtn = document.getElementById('idea-delete-btn');
+      if (delBtn) delBtn.style.display = 'none';
       document.getElementById('idea-form-card').style.display = 'none';
+    }
+
+    function handleDeleteEditingIdea() {
+      if (!editingIdeaId) return;
+      handleDeleteIdea(editingIdeaId);
     }
 
     function renderIdeas() {
@@ -2527,14 +3822,18 @@
       const priorityFilterValue = document.getElementById('ideas-priority-filter').value || 'ALL';
       const statusFilterEl = document.getElementById('ideas-status-filter');
       const statusFilterValue = statusFilterEl ? (statusFilterEl.value || 'ALL') : 'ALL';
+      const showCompletedEl = document.getElementById('ideas-show-completed');
+      const showCompleted = showCompletedEl ? Boolean(showCompletedEl.checked) : false;
       grid.innerHTML = '';
 
       const filtered = ideasList.filter(function (idea) {
         const matchesProject = filterValue === 'ALL' || idea.project === filterValue;
         const matchesPriority = priorityFilterValue === 'ALL' || normalizeIdeaPriority(idea.priority) === priorityFilterValue;
-        const completed = isIdeaCompleted(idea);
-        const matchesStatus = statusFilterValue === 'ALL' ||
-          (statusFilterValue === 'COMPLETED' ? completed : !completed);
+        const status = getIdeaStatus(idea);
+        const completed = status === 'Completed';
+        const matchesStatus = completed
+          ? showCompleted
+          : (statusFilterValue === 'ALL' || status === statusFilterValue);
         return matchesProject && matchesPriority && matchesStatus;
       });
 
@@ -2549,7 +3848,8 @@
       }
 
       filtered.forEach(function (idea, index) {
-        const completed = isIdeaCompleted(idea);
+        const ideaStatus = getIdeaStatus(idea);
+        const completed = ideaStatus === 'Completed';
         const card = document.createElement('article');
         card.className = 'project-card' + (completed ? ' idea-card-completed' : '');
 
@@ -2575,7 +3875,12 @@
         badges.appendChild(tag);
         badges.appendChild(priorityBadge);
 
-        if (completed) {
+        if (ideaStatus === 'In Progress') {
+          const progressBadge = document.createElement('span');
+          progressBadge.className = 'status-badge status-in-progress';
+          progressBadge.textContent = 'In Progress';
+          badges.appendChild(progressBadge);
+        } else if (completed) {
           const doneBadge = document.createElement('span');
           doneBadge.className = 'status-badge status-done';
           doneBadge.textContent = '\u2713 Completed';
@@ -2613,14 +3918,49 @@
         const footer = document.createElement('div');
         footer.className = 'tool-card-footer';
 
+        const canAct = canEditContent_();
+        const statusGroup = document.createElement('div');
+        statusGroup.className = 'idea-status-radios';
+        statusGroup.setAttribute('role', 'radiogroup');
+        statusGroup.setAttribute('aria-label', 'Status for ' + idea.title);
+
+        IDEA_STATUS_OPTIONS.forEach(function (optionStatus) {
+          const isChecked = ideaStatus === optionStatus;
+          const optSlug = optionStatus.toLowerCase().replace(/\s+/g, '');
+          const label = document.createElement('label');
+          label.className = 'idea-status-radio-label status-opt-' + optSlug +
+            (isChecked ? ' is-selected' : '') +
+            (canAct ? '' : ' action-btn-guest-disabled');
+          if (!canAct) {
+            label.setAttribute('aria-disabled', 'true');
+            label.title = 'Sign in to change idea status';
+          }
+
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'idea-card-status-' + idea.id;
+          radio.value = optionStatus;
+          radio.checked = isChecked;
+          if (!canAct) {
+            radio.disabled = true;
+            radio.setAttribute('aria-disabled', 'true');
+          } else {
+            radio.onchange = function () {
+              if (radio.checked) {
+                handleSetIdeaStatus(idea, optionStatus);
+              }
+            };
+          }
+
+          const textSpan = document.createElement('span');
+          textSpan.textContent = optionStatus;
+          label.appendChild(radio);
+          label.appendChild(textSpan);
+          statusGroup.appendChild(label);
+        });
+
         const actions = document.createElement('div');
         actions.className = 'tool-card-actions';
-
-        const completeBtn = document.createElement('button');
-        completeBtn.type = 'button';
-        completeBtn.className = (completed ? 'btn-reopen' : 'btn-complete') + ' ideas-edit-only';
-        completeBtn.textContent = completed ? 'Reopen' : 'Mark Complete';
-        completeBtn.onclick = function () { handleToggleIdeaComplete(idea); };
 
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
@@ -2628,16 +3968,9 @@
         editBtn.textContent = 'Edit';
         editBtn.onclick = function () { startIdeaEdit(idea); };
 
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'btn-delete ideas-edit-only';
-        delBtn.textContent = 'Delete';
-        delBtn.onclick = function () { handleDeleteIdea(idea.id); };
-
-        actions.appendChild(completeBtn);
         actions.appendChild(editBtn);
-        actions.appendChild(delBtn);
         attachReorder_(card, actions, 'ideas', idea, filtered, index);
+        footer.appendChild(statusGroup);
         footer.appendChild(actions);
 
         card.appendChild(top);
@@ -2660,53 +3993,54 @@
       }
     }
 
-    async function handleToggleIdeaComplete(idea) {
+    async function handleSetIdeaStatus(idea, nextStatusRaw) {
       const statusEl = document.getElementById('idea-status');
-      const passcode = await getIdeaPasscode();
-      if (!passcode) {
-        statusEl.textContent = 'Owner passcode is required to update ideas.';
+      const nextStatus = normalizeIdeaStatus(nextStatusRaw);
+      const nextCompleted = nextStatus === 'Completed';
+      const auth = await getAuthPayload_(false);
+      if (!auth || auth.forbidden) {
+        statusEl.textContent = 'Sign in to update ideas.';
         statusEl.className = 'ideas-status error';
+        renderIdeas();
         return;
       }
 
-      const nextCompleted = !isIdeaCompleted(idea);
-      statusEl.textContent = nextCompleted ? 'Marking complete...' : 'Reopening idea...';
+      statusEl.textContent = 'Updating status to ' + nextStatus + '...';
       statusEl.className = 'ideas-status';
 
       try {
-        const data = await callLandingApi_({
+        const data = await callLandingApi_(Object.assign({
           action: 'update',
           id: idea.id,
           project: idea.project || 'Future Project',
           priority: normalizeIdeaPriority(idea.priority),
           title: idea.title || '',
           notes: idea.notes || '',
-          completed: nextCompleted ? 'true' : 'false',
-          passcode: passcode
-        });
+          status: nextStatus,
+          completed: nextCompleted ? 'true' : 'false'
+        }, auth));
         const returned = Array.isArray(data.ideas) ? data.ideas : ideasList;
         const matched = returned.find(function (item) { return item.id === idea.id; });
-        const serverSavedCompletion = matched && matched.completed !== undefined && isIdeaCompleted(matched) === nextCompleted;
-        if (serverSavedCompletion) {
-          clearLocalIdeaCompletion_(idea.id);
+        const serverSavedStatus = matched && (
+          (matched.status !== undefined && normalizeIdeaStatus(matched.status, matched.completed) === nextStatus) ||
+          (nextStatus !== 'In Progress' && matched.completed !== undefined && isIdeaCompleted(matched) === nextCompleted)
+        );
+        if (serverSavedStatus) {
+          clearLocalIdeaStatus_(idea.id);
           ideasList = hydrateIdeasCompletion_(returned);
-          statusEl.textContent = nextCompleted ? 'Idea marked complete.' : 'Idea reopened.';
+          statusEl.textContent = 'Idea status set to ' + nextStatus + '.';
         } else {
-          saveLocalIdeaCompletion_(idea.id, nextCompleted);
+          saveLocalIdeaStatus_(idea.id, nextStatus);
           ideasList = hydrateIdeasCompletion_(returned);
-          statusEl.textContent = (nextCompleted ? 'Idea marked complete locally' : 'Idea reopened locally') + ' (update Code.gs to sync completion to cloud).';
+          statusEl.textContent = 'Idea status set to ' + nextStatus + ' locally (update Code.gs to sync status to cloud).';
         }
         statusEl.className = 'ideas-status';
         populateTaskIdeaOptions();
         renderIdeas();
         renderTasks();
       } catch (err) {
-        const msg = err && err.message ? err.message : 'Unable to update idea.';
-        if (/Unauthorized|passcode/i.test(msg)) {
-          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
-        }
-        statusEl.textContent = msg;
-        statusEl.className = 'ideas-status error';
+        renderIdeas();
+        handleApiMutationError_(err, statusEl, 'Unable to update idea.');
       }
     }
 
@@ -2715,7 +4049,6 @@
       const projectEl = document.getElementById('idea-project');
       const titleEl = document.getElementById('idea-title');
       const notesEl = document.getElementById('idea-notes');
-      const statusSelectEl = document.getElementById('idea-status-select');
       const submitBtn = document.getElementById('idea-submit-btn');
       const statusEl = document.getElementById('idea-status');
 
@@ -2726,31 +4059,35 @@
         return;
       }
 
-      const passcode = await getIdeaPasscode();
-      if (!passcode) {
-        statusEl.textContent = 'Owner passcode is required to save ideas.';
+      const auth = await getAuthPayload_(false);
+      if (!auth || auth.forbidden) {
+        statusEl.textContent = 'Sign in to save ideas.';
         statusEl.className = 'ideas-status error';
         return;
       }
 
       const isEditing = Boolean(editingIdeaId);
       const targetId = editingIdeaId;
-      const desiredCompleted = statusSelectEl && statusSelectEl.value === 'completed';
+      const chosenProject = projectEl.value || 'Future Project';
+      const desiredStatus = getIdeaFormStatusValue_();
+      const desiredCompleted = desiredStatus === 'Completed';
+
+      rememberIdeaProjectSelection_(chosenProject);
 
       submitBtn.disabled = true;
       statusEl.textContent = isEditing ? 'Updating...' : 'Saving...';
       statusEl.className = 'ideas-status';
 
       try {
-        const params = {
+        const params = Object.assign({
           action: isEditing ? 'update' : 'add',
-          project: projectEl.value,
+          project: chosenProject,
           priority: document.getElementById('idea-priority').value,
           title: title,
           notes: notesEl.value,
-          completed: desiredCompleted ? 'true' : 'false',
-          passcode: passcode
-        };
+          status: desiredStatus,
+          completed: desiredCompleted ? 'true' : 'false'
+        }, auth);
         if (isEditing) params.id = targetId;
 
         const data = await callLandingApi_(params);
@@ -2759,52 +4096,52 @@
         const savedItem = isEditing
           ? returned.find(function (item) { return item.id === targetId; })
           : returned[0];
-        let usedLocalCompletion = false;
+        let usedLocalStatus = false;
         if (savedItem && savedItem.id) {
-          const serverHasCompleted = savedItem.completed !== undefined && isIdeaCompleted(savedItem) === desiredCompleted;
-          if (serverHasCompleted) {
-            clearLocalIdeaCompletion_(savedItem.id);
-          } else if (desiredCompleted || isEditing) {
-            saveLocalIdeaCompletion_(savedItem.id, desiredCompleted);
-            usedLocalCompletion = desiredCompleted;
+          const serverHasStatus = (savedItem.status !== undefined && normalizeIdeaStatus(savedItem.status, savedItem.completed) === desiredStatus) ||
+            (desiredStatus !== 'In Progress' && savedItem.completed !== undefined && isIdeaCompleted(savedItem) === desiredCompleted);
+          if (serverHasStatus) {
+            clearLocalIdeaStatus_(savedItem.id);
+          } else if (desiredStatus !== 'Open' || isEditing) {
+            saveLocalIdeaStatus_(savedItem.id, desiredStatus);
+            usedLocalStatus = desiredStatus !== 'Open';
           }
         }
         ideasList = hydrateIdeasCompletion_(returned);
         cancelIdeaEdit();
         statusEl.textContent = (isEditing ? 'Idea updated.' : 'Idea saved.') +
-          (usedLocalCompletion ? ' (Update Code.gs to sync completion to cloud.)' : '');
+          (usedLocalStatus ? ' (Update Code.gs to sync status to cloud.)' : '');
         statusEl.className = 'ideas-status';
         populateTaskIdeaOptions();
         renderIdeas();
         renderTasks();
       } catch (err) {
         submitBtn.disabled = false;
-        const msg = err && err.message ? err.message : 'Unable to save idea.';
-        if (/Unauthorized|passcode/i.test(msg)) {
-          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
-        }
-        statusEl.textContent = msg;
-        statusEl.className = 'ideas-status error';
+        handleApiMutationError_(err, statusEl, 'Unable to save idea.');
       }
     }
 
     async function handleDeleteIdea(ideaId) {
       if (!(await showConfirmModal('Delete this saved idea?'))) return;
       const statusEl = document.getElementById('idea-status');
-      const passcode = await getIdeaPasscode();
-      if (!passcode) {
-        statusEl.textContent = 'Owner passcode is required to delete ideas.';
+      const auth = await getAuthPayload_(true);
+      if (!auth) {
+        statusEl.textContent = 'Sign in as Admin to delete ideas.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+      if (auth.forbidden) {
+        statusEl.textContent = 'Forbidden: Admin access required to delete ideas.';
         statusEl.className = 'ideas-status error';
         return;
       }
 
       try {
-        const data = await callLandingApi_({
+        const data = await callLandingApi_(Object.assign({
           action: 'delete',
-          id: ideaId,
-          passcode: passcode
-        });
-        clearLocalIdeaCompletion_(ideaId);
+          id: ideaId
+        }, auth));
+        clearLocalIdeaStatus_(ideaId);
         ideasList = hydrateIdeasCompletion_(Array.isArray(data.ideas) ? data.ideas : ideasList);
         if (editingIdeaId === ideaId) cancelIdeaEdit();
         statusEl.textContent = 'Idea deleted.';
@@ -2813,12 +4150,7 @@
         renderIdeas();
         renderTasks();
       } catch (err) {
-        const msg = err && err.message ? err.message : 'Unable to delete idea.';
-        if (/Unauthorized|passcode/i.test(msg)) {
-          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
-        }
-        statusEl.textContent = msg;
-        statusEl.className = 'ideas-status error';
+        handleApiMutationError_(err, statusEl, 'Unable to delete idea.');
       }
     }
 
@@ -2892,8 +4224,9 @@
     }
 
     function isTasksEndpointMissingError_(err) {
+      if (err && (err.code === 401 || err.code === 403 || err.code === 400)) return false;
       const msg = String(err && err.message ? err.message : err || '');
-      if (/Unauthorized|passcode/i.test(msg)) return false;
+      if (/Unauthorized|Forbidden|Admin access required|Session expired|passcode/i.test(msg)) return false;
       return /Failed to fetch|Load failed|NetworkError|Unexpected token|JSON|Unknown action|not supported/i.test(msg) ||
         (err && (err.name === 'SyntaxError' || err.name === 'TypeError'));
     }
@@ -3139,13 +4472,14 @@
         meta.appendChild(dateEl);
         top.appendChild(meta);
 
-        if (task.url) {
+        const safeTaskUrl = sanitizeHref_(task.url || '');
+        if (safeTaskUrl) {
           const titleHeading = document.createElement('h2');
           titleHeading.className = 'card-title-btn';
           const link = document.createElement('a');
           link.className = 'project-link';
-          link.href = task.url;
-          const isInternal = task.url.indexOf('./') === 0 || task.url.indexOf('https://sodakdave.com') === 0;
+          link.href = safeTaskUrl;
+          const isInternal = safeTaskUrl.indexOf('./') === 0 || safeTaskUrl.indexOf('https://sodakdave.com') === 0;
           link.target = isInternal ? '_self' : '_blank';
           if (!isInternal) link.rel = 'noopener noreferrer';
           link.textContent = task.title + ' ';
@@ -3196,6 +4530,20 @@
         const actions = document.createElement('div');
         actions.className = 'tool-card-actions';
 
+        const isDone = normalizedStatus === 'Done';
+        const canAct = canEditContent_();
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = (isDone ? 'btn-reopen' : 'btn-complete') + (canAct ? '' : ' action-btn-guest-disabled');
+        doneBtn.textContent = isDone ? 'Reopen' : 'Mark Done';
+        if (!canAct) {
+          doneBtn.disabled = true;
+          doneBtn.setAttribute('aria-disabled', 'true');
+          doneBtn.title = 'Sign in to update tasks';
+        } else {
+          doneBtn.onclick = function () { handleToggleTaskDone(task); };
+        }
+
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
         editBtn.className = 'btn-edit tasks-edit-only';
@@ -3204,10 +4552,11 @@
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'btn-delete tasks-edit-only';
+        delBtn.className = 'btn-delete tasks-edit-only admin-edit-only';
         delBtn.textContent = 'Delete';
         delBtn.onclick = function () { handleDeleteTask(task); };
 
+        actions.appendChild(doneBtn);
         actions.appendChild(editBtn);
         actions.appendChild(delBtn);
 
@@ -3244,6 +4593,57 @@
       renderIdeas();
     }
 
+    async function handleToggleTaskDone(task) {
+      const statusEl = document.getElementById('task-status');
+      const auth = await getAuthPayload_(false);
+      if (!auth || auth.forbidden) {
+        statusEl.textContent = 'Sign in to update tasks.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+
+      const nextStatus = normalizeTaskStatus(task.status) === 'Done' ? 'To Do' : 'Done';
+      statusEl.textContent = nextStatus === 'Done' ? 'Marking done...' : 'Reopening task...';
+      statusEl.className = 'ideas-status';
+
+      try {
+        const data = await callLandingApi_(Object.assign({
+          action: 'tasks_update',
+          id: task.id,
+          title: task.title || '',
+          priority: String(normalizeTaskPriority(task.priority)),
+          status: nextStatus,
+          ideaId: task.ideaId || '',
+          ideaTitle: task.ideaTitle || '',
+          url: task.url || '',
+          tags: Array.isArray(task.tags) ? task.tags.join(', ') : '',
+          description: task.description || ''
+        }, auth));
+        tasksUseLocalFallback = false;
+        tasksList = Array.isArray(data.tasks) ? data.tasks.map(normalizeTaskItem_) : tasksList;
+        saveLocalTasks_(tasksList);
+        statusEl.textContent = nextStatus === 'Done' ? 'Task marked done.' : 'Task reopened.';
+        statusEl.className = 'ideas-status';
+        renderTasks();
+        renderIdeas();
+      } catch (err) {
+        if (isTasksEndpointMissingError_(err)) {
+          tasksUseLocalFallback = true;
+          tasksList = tasksList.map(function (item) {
+            if (item.id !== task.id) return item;
+            return Object.assign({}, item, { status: nextStatus });
+          });
+          saveLocalTasks_(tasksList);
+          statusEl.textContent = (nextStatus === 'Done' ? 'Task marked done locally' : 'Task reopened locally') + ' (deploy updated Code.gs to sync to cloud).';
+          statusEl.className = 'ideas-status';
+          renderTasks();
+          renderIdeas();
+          return;
+        }
+        handleApiMutationError_(err, statusEl, 'Unable to update task.');
+      }
+    }
+
     async function handleTaskSubmit(event) {
       event.preventDefault();
       const titleEl = document.getElementById('task-title');
@@ -3263,9 +4663,14 @@
         return;
       }
 
-      const passcode = await getIdeaPasscode();
-      if (!passcode) {
-        statusEl.textContent = 'Owner passcode is required to save tasks.';
+      const auth = await getAuthPayload_(false);
+      if (!auth) {
+        statusEl.textContent = 'Sign in to save tasks.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+      if (auth.forbidden) {
+        statusEl.textContent = 'Sign in to save tasks.';
         statusEl.className = 'ideas-status error';
         return;
       }
@@ -3288,7 +4693,7 @@
       statusEl.className = 'ideas-status';
 
       try {
-        const params = {
+        const params = Object.assign({
           action: isEditing ? 'tasks_update' : 'tasks_add',
           title: title,
           priority: String(priorityNum),
@@ -3297,9 +4702,8 @@
           ideaTitle: selectedIdeaTitle,
           url: url,
           tags: tags,
-          description: description,
-          passcode: passcode
-        };
+          description: description
+        }, auth);
         if (isEditing) params.id = targetId;
 
         const data = await callLandingApi_(params);
@@ -3354,31 +4758,30 @@
           renderIdeas();
           return;
         }
-        const msg = err && err.message ? err.message : 'Unable to save task.';
-        if (/Unauthorized|passcode/i.test(msg)) {
-          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
-        }
-        statusEl.textContent = msg;
-        statusEl.className = 'ideas-status error';
+        handleApiMutationError_(err, statusEl, 'Unable to save task.');
       }
     }
 
     async function handleDeleteTask(task) {
       if (!(await showConfirmModal('Delete "' + task.title + '"?'))) return;
       const statusEl = document.getElementById('task-status');
-      const passcode = await getIdeaPasscode();
-      if (!passcode) {
-        statusEl.textContent = 'Owner passcode is required to delete tasks.';
+      const auth = await getAuthPayload_(true);
+      if (!auth) {
+        statusEl.textContent = 'Sign in as Admin to delete tasks.';
+        statusEl.className = 'ideas-status error';
+        return;
+      }
+      if (auth.forbidden) {
+        statusEl.textContent = 'Forbidden: Admin access required to delete tasks.';
         statusEl.className = 'ideas-status error';
         return;
       }
 
       try {
-        const data = await callLandingApi_({
+        const data = await callLandingApi_(Object.assign({
           action: 'tasks_delete',
-          id: task.id,
-          passcode: passcode
-        });
+          id: task.id
+        }, auth));
         tasksUseLocalFallback = false;
         tasksList = Array.isArray(data.tasks) ? data.tasks.map(normalizeTaskItem_) : tasksList;
         saveLocalTasks_(tasksList);
@@ -3399,12 +4802,7 @@
           renderIdeas();
           return;
         }
-        const msg = err && err.message ? err.message : 'Unable to delete task.';
-        if (/Unauthorized|passcode/i.test(msg)) {
-          try { sessionStorage.removeItem(IDEA_PASSCODE_STORAGE_KEY); } catch (e) {}
-        }
-        statusEl.textContent = msg;
-        statusEl.className = 'ideas-status error';
+        handleApiMutationError_(err, statusEl, 'Unable to delete task.');
       }
     }
 
@@ -3689,16 +5087,29 @@
       }
     }
 
+    document.addEventListener('click', function (e) {
+      const slot = document.getElementById('auth-header-slot');
+      if (slot && !slot.contains(e.target)) {
+        closeUserMenuDropdown_();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeUserMenuDropdown_();
+      }
+    });
+
     document.getElementById('year').textContent = new Date().getFullYear();
+    loadClientSession_();
     populateIdeaProjectOptions();
     populateTaskIdeaOptions();
-    renderProjects();
-    renderTools();
-    renderIdeas();
-    renderTasks();
+    applyAuthUiState_();
     const initialHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
     const initialView = ['home', 'projects', 'tools', 'ideas', 'tasks', 'help'].indexOf(initialHash) !== -1 ? initialHash : 'home';
     showView(initialView);
+    revalidateSessionOnLoad_();
+    fetchAuthUsers_();
     loadProjectsFromApi();
     loadToolsFromApi();
     loadIdeasFromApi();

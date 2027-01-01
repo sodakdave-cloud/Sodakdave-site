@@ -19,8 +19,9 @@
 |  /RvSolar.html                Thor XG32 RV Solar Master Manual (Rev 13) |
 |  /DESIGN.md                   Live design doc rendered in Help tab      |
 |                                                                         |
-|  Client Storage:                                                        |
-|   - sessionStorage['sodakdave_idea_passcode'] (cached owner passcode)   |
+|  Client Storage (isolated under sodakdave prefix):                      |
+|   - sessionStorage['sodakdave_editor_session_v1'] (tab session token)   |
+|   - cookie['sodakdave_editor_device_v1'] (30-day remembered device)     |
 |   - localStorage['sodakdave_tasks_local_v1']  (Tasks offline fallback)  |
 +-------------------+-----------------------------------+-----------------+
                     | Static HTML/CSS/JS/MD             | HTTPS GET JSON
@@ -36,9 +37,9 @@
 
 ### Architectural Principles
 - **Zero frontend build step:** Plain semantic HTML, CSS custom properties, and vanilla ES2017+ JavaScript in single-file entry points for instant deployment on GitHub Pages.
-- **No browser-native blocking dialogs:** All authentication and confirmation flows use custom Promise-based HTML modals (`#passcode-modal`, `#confirm-modal`) so editing works identically in standalone browsers and sandboxed iframes.
+- **No browser-native blocking dialogs:** All authentication and confirmation flows use custom Promise-based HTML modals (`#auth-modal`, `#confirm-modal`) so editing works identically in standalone browsers and sandboxed iframes.
 - **Progressive cloud persistence:** Lists load from Google Apps Script on startup, seed sensible defaults for Projects and Tools if offline, and fall back transparently to `localStorage` for Tasks until updated `Code.gs` handlers are deployed.
-- **Single-owner write security:** Public read-only access with server-verified owner passcode gating on all create, update, delete, and reorder mutations.
+- **Isolated named-user & role-based security:** Public read-only Guest access with per-user salted hashed passwords, 30-day opaque server-hashed session tokens, and server-side role enforcement (`admin` vs `member`), isolated under the `sodakdave` prefix.
 
 ---
 
@@ -188,12 +189,15 @@ Uses client-side view switching (`showView(viewName)`) with URL hash initializat
 
 Projects, Tools, Ideas, and Tasks share a unified client-side edit pattern designed for easy reuse across companion apps (such as ClearWater Dosing).
 
-### 5.1 Passcode-Gated Edit Mode
-1. **Default state (Read-Only):** Each section displays an `Edit <Section>` button. All edit-only controls (`+ Add New`, card `Edit`/`Delete` buttons, `↑`/`↓` reorder controls, drag handles) are hidden via CSS classes (`body.<section>-editing .<section>-edit-only`).
-2. **Unlocking:** Clicking `Edit <Section>` opens `#passcode-modal` (`openPasscodeModal`) with an async `onVerify` callback calling `?action=verify_passcode&passcode=...`.
-3. **Session caching:** On success, the passcode is cached in `sessionStorage['sodakdave_idea_passcode']`, `body.<section>-editing` is added, the toggle changes to `Done Editing`, and the grid re-renders with edit/reorder controls active.
-4. **Auto-exit & Lock:** Clicking `Done Editing` or navigating to another view automatically calls `exit<Section>EditMode()`, hides open forms, removes the body class, and clears edit state.
-5. **Invalidation:** Any API error matching `/Unauthorized|passcode/i` clears `sessionStorage` so the user is re-prompted.
+### 5.1 Named-User Authentication & Role Enforcement
+1. **Named Accounts & First Sign-In Setup:** Named accounts are defined in `AUTH_DEFAULT_USERS` (currently `Dave` as `admin`) with zero pre-configured passwords. Opening `#auth-modal` calls `getAuthUsers` (returning only `{ name, role, hasPassword }` and `setupCodeRequired`). Accounts with `hasPassword === false` display a **Set up** badge and switch the modal into First Sign-In mode (`setInitialPassword`), optionally requiring `FIRST_SIGNIN_CODE`.
+2. **Mobile-First Password Manager Isolation:** The modal uses large touch targets, user-picker chips, auto-focus on open and chip switches, and a visually hidden read-only `name="username" autocomplete="username"` input bound to `sodakdave-<lowercase-username>` so iOS Keychain, Safari, and Chrome save passwords separately per project.
+3. **Session & Remembered Device Persistence:** On sign-in, the server issues a 64-character opaque 30-day token and stores only its SHA-256 hash. Client tab sessions are stored in `sessionStorage['sodakdave_editor_session_v1']`; when **Stay signed in on this device (30 days)** is checked, the token payload is also stored in a `SameSite=Strict` cookie named `sodakdave_editor_device_v1` (with `; Secure` on HTTPS). Raw passwords are never stored in cookies or `localStorage`. On app load, any stored token is silently revalidated via `authCheck({ token })`; Sign Out calls `revokeSession({ token })` and clears client storage.
+4. **Role UI Rules & Admin Preview Mode:**
+   - **Guest (signed out):** Read-only. All Edit toggles and admin/raw doc links are hidden; card completion buttons (`Mark Complete` / `Mark Done`) are rendered disabled and grayed out (`disabled`, `aria-disabled="true"`, `pointer-events: none`, grayscale).
+   - **Member (standard user):** Can add/edit/complete Ideas and Tasks, but cannot see admin-only controls (Edit Projects, Edit Tools, Delete, Reorder, or raw doc links).
+   - **Admin:** Full access across all sections, plus **Preview as Non-Admin** and **Preview as Guest** toggles inside the header user menu (with a top preview banner) to test role restrictions without signing out.
+5. **Error Separation:** `401 Unauthorized` / expired sessions clear client state and prompt Sign In, while `403 Forbidden: Admin access required.` keeps the user signed in and surfaces a permission message.
 
 ### 5.2 Unified Add / Edit / Delete Flow
 - A single collapsible form card (`#<section>-form-card`) handles both creation (`editing<Entity>Id === null`) and editing (`editing<Entity>Id !== null`).
@@ -231,33 +235,35 @@ Because the live Apps Script deployment may lag behind repo edits to `Code.gs`:
 
 ### 6.2 Hub API Actions (`GET` with Query Parameters)
 
-All responses use JSON envelopes: `{ "ok": true, ... }` or `{ "ok": false, "error": "..." }`.  
-Every request includes `env=production`. Mutating actions require `passcode` and acquire `LockService.getScriptLock()` (`10000 ms` timeout) around Script Properties reads/writes.
+All responses use JSON envelopes: `{ "ok": true, ... }` or `{ "ok": false, "code": 401|403|400, "error": "..." }`.  
+Every request includes `env=production`. Mutating actions authenticate via `token` (preferred) or `user`+`passcode` through `resolveAuthCaller_` (standard writes) or `requireAdminCaller_` (`403` admin-only enforcement), acquiring `LockService.getScriptLock()` (`10000 ms` timeout) around Script Properties reads/writes.
 
 | Domain | Action | Auth | Parameters | Response Payload |
 |---|---|---|---|---|
-| **Auth** | `verify_passcode` | Required | `passcode` | `{ ok: true }` |
+| **Auth** | `getAuthUsers` | Public | — | `{ ok: true, users: [{ name, role, hasPassword }], setupCodeRequired }` |
+| | `setInitialPassword` | Unclaimed user | `user, password, remember, [setupCode]` | `{ ok: true, editor, role, token, expiresAt }` |
+| | `authCheck` | Credentials or token | `token` OR `user, passcode, remember` | `{ ok: true, editor, role, [token], expiresAt }` |
+| | `revokeSession` | Token | `token` | `{ ok: true }` |
+| | `verify_passcode` | Legacy / fallback | `passcode` or `token` | `{ ok: true, editor, role }` |
 | **Projects** | `projects_list` | Public | — | `{ ok: true, projects: Project[] }` |
-| | `projects_add` | Required | `title, description, url, tags, passcode` | `{ ok: true, projects: Project[] }` |
-| | `projects_update` | Required | `id, title, description, url, tags, passcode` | `{ ok: true, projects: Project[] }` |
-| | `projects_delete` | Required | `id, passcode` | `{ ok: true, projects: Project[] }` |
-| | `projects_reorder` | Required | `ids` (CSV), `passcode` | `{ ok: true, projects: Project[] }` |
-| **Tools** | `tools_list` / `tools_add` / `tools_update` / `tools_delete` / `tools_reorder` | Public / Required | Same shape as Projects | `{ ok: true, tools: Tool[] }` |
+| | `projects_add` / `projects_update` / `projects_delete` / `projects_reorder` | Admin (`requireAdminCaller_`) | Item fields + `token` | `{ ok: true, projects: Project[] }` |
+| **Tools** | `tools_list` | Public | — | `{ ok: true, tools: Tool[] }` |
+| | `tools_add` / `tools_update` / `tools_delete` / `tools_reorder` | Admin (`requireAdminCaller_`) | Item fields + `token` | `{ ok: true, tools: Tool[] }` |
 | **Ideas** | `list` | Public | — | `{ ok: true, ideas: Idea[] }` |
-| | `add` | Required | `project, priority, title, notes, completed, passcode` | `{ ok: true, ideas: Idea[] }` |
-| | `update` | Required | `id, project, priority, title, notes, completed, passcode` | `{ ok: true, ideas: Idea[] }` |
-| | `delete` | Required | `id, passcode` | `{ ok: true, ideas: Idea[] }` |
-| | `ideas_reorder` | Required | `ids` (CSV), `passcode` | `{ ok: true, ideas: Idea[] }` |
+| | `add` / `update` | Authenticated (`resolveAuthCaller_`) | `project, priority, title, notes, completed, token` | `{ ok: true, ideas: Idea[] }` |
+| | `delete` / `ideas_reorder` | Admin (`requireAdminCaller_`) | `id` or `ids` (CSV) + `token` | `{ ok: true, ideas: Idea[] }` |
 | **Tasks** | `tasks_list` | Public | — | `{ ok: true, tasks: Task[] }` |
-| | `tasks_add` | Required | `title, description, priority, status, ideaId, ideaTitle, url, tags, passcode` | `{ ok: true, tasks: Task[] }` |
-| | `tasks_update` | Required | `id` + fields above + `passcode` | `{ ok: true, tasks: Task[] }` |
-| | `tasks_delete` | Required | `id, passcode` | `{ ok: true, tasks: Task[] }` |
-| | `tasks_reorder` | Required | `ids` (CSV), `passcode` | `{ ok: true, tasks: Task[] }` |
+| | `tasks_add` / `tasks_update` | Authenticated (`resolveAuthCaller_`) | Task fields + `token` | `{ ok: true, tasks: Task[] }` |
+| | `tasks_delete` / `tasks_reorder` | Admin (`requireAdminCaller_`) | `id` or `ids` (CSV) + `token` | `{ ok: true, tasks: Task[] }` |
 
 ### 6.3 Script Properties Keys (`/Code.gs`)
-- `IDEA_PASSCODE` — Secret owner passcode checked by `verifyIdeaPasscode_()`.
+- `SODAKDAVE_AUTH_USERS_V1` — JSON map of named user accounts (`name`, `role`, per-user random `salt`, iterated salted SHA-256 `passwordHash`, `passwordSetAt`).
+- `SODAKDAVE_AUTH_SESSIONS_V1` — JSON map of active session SHA-256 token hashes (`editor`, `role`, `createdAtMs`, `expiresAtMs`), pruned on write.
+- `FIRST_SIGNIN_CODE` *(optional)* — If set in Script Properties, required during first-sign-in password setup (`constantTimeEquals_`).
+- `IDEA_PASSCODE` *(legacy fallback)* — Preserved for backwards compatibility during rollout.
 - `PROJECT_IDEAS` — JSON array of saved Ideas.
 - `PROJECT_TASKS` — JSON array of saved Tasks.
+- **Maintenance helper:** Run `resetUserPassword('Dave')` directly in the Apps Script editor to clear a user's salt & password hash and revoke all active sessions for that user.
 - *(Live deployment also maintains Script Properties for Projects and Tools. Once `CUSTOM_PROJECTS_SEEDED` is `'true'`, `getProjects(env)` reads from Script Properties rather than the hardcoded `PROJECTS` array, so live card URL changes should be made through **Edit Projects** in the web app UI.)*
 
 ---
