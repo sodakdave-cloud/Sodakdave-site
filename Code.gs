@@ -584,6 +584,14 @@ function doGet(e) {
       return jsonError_(err);
     }
   }
+  if (action === 'getAvatar') {
+    try {
+      const requestedUser = String(params.user || '').trim();
+      return jsonOut_({ ok: true, user: requestedUser, avatarUrl: getUserAvatar_(requestedUser) });
+    } catch (err) {
+      return jsonError_(err);
+    }
+  }
   if (action === 'list') {
     return jsonOut_({ ok: true, ideas: getIdeas() });
   }
@@ -683,6 +691,66 @@ function doGet(e) {
       String(err && err.stack ? err.stack : err) +
       '</pre>'
     ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+}
+
+const AVATAR_PROPERTY_PREFIX = 'SODAKDAVE_AVATAR_V1_';
+
+function getAvatarPropertyKey_(userName) {
+  const slug = String(userName || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  if (!slug) return '';
+  return AVATAR_PROPERTY_PREFIX + slug;
+}
+
+function getUserAvatar_(userName) {
+  const key = getAvatarPropertyKey_(userName);
+  if (!key) return '';
+  try {
+    const val = PropertiesService.getScriptProperties().getProperty(key);
+    return val ? String(val) : '';
+  } catch (err) {
+    return '';
+  }
+}
+
+function saveUserAvatar_(avatarDataUrl, authOrPasscode) {
+  const caller = resolveAuthCaller_(authOrPasscode);
+  const key = getAvatarPropertyKey_(caller.editor);
+  if (!key) throw createHttpError_(400, 'Invalid user account.');
+
+  const cleaned = String(avatarDataUrl || '').trim();
+  const props = PropertiesService.getScriptProperties();
+  if (!cleaned) {
+    props.deleteProperty(key);
+    return { ok: true, editor: caller.editor, avatarUrl: '' };
+  }
+  if (!/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(cleaned)) {
+    throw createHttpError_(400, 'Invalid avatar image format.');
+  }
+  if (cleaned.length > 8500) {
+    throw createHttpError_(400, 'Avatar image is too large.');
+  }
+  props.setProperty(key, cleaned);
+  return { ok: true, editor: caller.editor, avatarUrl: cleaned };
+}
+
+/**
+ * Handles JSON POST actions (such as saving a user's avatar photo).
+ *
+ * @param {GoogleAppsScript.Events.DoPost} e The HTTP POST event object.
+ * @returns {GoogleAppsScript.Content.TextOutput}
+ */
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? String(e.postData.contents) : '';
+    const body = raw ? JSON.parse(raw) : {};
+    const action = body && body.action ? String(body.action) : '';
+    if (action === 'saveAvatar') {
+      return jsonOut_(saveUserAvatar_(body.avatarUrl || '', body));
+    }
+    return jsonError_(createHttpError_(400, 'Unsupported POST action.'));
+  } catch (err) {
+    return jsonError_(err);
   }
 }
 

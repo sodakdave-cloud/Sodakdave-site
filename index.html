@@ -100,6 +100,7 @@
       width: 38px;
       height: 38px;
       padding: 0;
+      overflow: hidden;
       border-radius: 9999px;
       border: 2px solid rgba(255, 255, 255, 0.22);
       background-color: #1e293b;
@@ -162,6 +163,43 @@
       width: 19px;
       height: 19px;
       display: block;
+    }
+
+    .user-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 9999px;
+    }
+
+    .user-menu-header-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .user-menu-header-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+    }
+
+    .user-menu-header-avatar.avatar-member {
+      background: #334155;
+    }
+
+    .user-menu-header-avatar.avatar-preview {
+      background: #d97706;
     }
 
     .role-badge {
@@ -1479,6 +1517,7 @@
             </svg>
           </button>
         </div>
+        <input type="file" id="user-avatar-file-input" accept="image/*" style="display:none" onchange="handleUserAvatarFileChange_(event)">
       </div>
     </div>
   </header>
@@ -1689,11 +1728,8 @@
             <option value="ALL">All Statuses</option>
             <option value="Open">Open</option>
             <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
           </select>
-          <label class="ideas-filter-checkbox" for="ideas-show-completed">
-            <input type="checkbox" id="ideas-show-completed" onchange="renderIdeas()">
-            <span>Show Completed</span>
-          </label>
           <label class="ideas-filter-checkbox" for="ideas-filter-ai">
             <input type="checkbox" id="ideas-filter-ai" onchange="renderIdeas()">
             <span>Show AI</span>
@@ -2277,6 +2313,185 @@
       applyAuthUiState_();
     }
 
+    const USER_AVATARS_LOCAL_KEY = PROJECT_SLUG + '_user_avatars_v1';
+    let lastFetchedAvatarUser_ = '';
+
+    function getAvatarUserKey_(name) {
+      return String(name || '').trim().toLowerCase();
+    }
+
+    function isSafeAvatarDataUrl_(value) {
+      return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(value || '').trim());
+    }
+
+    function loadLocalAvatarsMap_() {
+      try {
+        const raw = localStorage.getItem(USER_AVATARS_LOCAL_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function getLocalUserAvatar_(name) {
+      const key = getAvatarUserKey_(name);
+      if (!key) return '';
+      const map = loadLocalAvatarsMap_();
+      const val = map[key];
+      return isSafeAvatarDataUrl_(val) ? val : '';
+    }
+
+    function setLocalUserAvatar_(name, dataUrl) {
+      const key = getAvatarUserKey_(name);
+      if (!key) return;
+      try {
+        const map = loadLocalAvatarsMap_();
+        if (dataUrl && isSafeAvatarDataUrl_(dataUrl)) {
+          map[key] = dataUrl;
+        } else {
+          delete map[key];
+        }
+        localStorage.setItem(USER_AVATARS_LOCAL_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function openUserAvatarPicker_() {
+      closeUserMenuDropdown_();
+      const input = document.getElementById('user-avatar-file-input');
+      if (!input) return;
+      input.value = '';
+      input.click();
+    }
+
+    function processAvatarImageFile_(file) {
+      return new Promise(function (resolve, reject) {
+        if (!file || !String(file.type || '').startsWith('image/')) {
+          reject(new Error('Please choose an image file.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = function () { reject(new Error('Could not read image file.')); };
+        reader.onload = function () {
+          const img = new Image();
+          img.onerror = function () { reject(new Error('Could not decode image file.')); };
+          img.onload = function () {
+            const side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+            const sx = Math.max(0, Math.floor(((img.naturalWidth || img.width) - side) / 2));
+            const sy = Math.max(0, Math.floor(((img.naturalHeight || img.height) - side) / 2));
+            const attempts = [
+              { size: 96, quality: 0.84 },
+              { size: 96, quality: 0.72 },
+              { size: 84, quality: 0.65 },
+              { size: 72, quality: 0.56 },
+              { size: 64, quality: 0.50 }
+            ];
+            let bestUrl = '';
+            for (let i = 0; i < attempts.length; i++) {
+              const canvas = document.createElement('canvas');
+              canvas.width = attempts[i].size;
+              canvas.height = attempts[i].size;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) continue;
+              ctx.drawImage(img, sx, sy, side, side, 0, 0, canvas.width, canvas.height);
+              const candidate = canvas.toDataURL('image/jpeg', attempts[i].quality);
+              bestUrl = candidate;
+              if (candidate.length <= 7200) {
+                resolve(candidate);
+                return;
+              }
+            }
+            resolve(bestUrl);
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveUserAvatarToApi_(dataUrl) {
+      if (!authSession || !authSession.token) return false;
+      try {
+        const payload = {
+          env: CURRENT_ENV,
+          action: 'saveAvatar',
+          token: authSession.token,
+          avatarUrl: dataUrl || ''
+        };
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        return Boolean(data && data.ok);
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function loadUserAvatarFromApi_(editorName) {
+      const targetUser = String(editorName || '').trim();
+      if (!targetUser) return;
+      try {
+        const data = await callLandingApi_({ action: 'getAvatar', user: targetUser });
+        if (data && data.ok && typeof data.avatarUrl === 'string' && isSafeAvatarDataUrl_(data.avatarUrl)) {
+          setLocalUserAvatar_(targetUser, data.avatarUrl);
+          renderAuthHeader_();
+        }
+      } catch (err) {}
+    }
+
+    async function handleUserAvatarFileChange_(event) {
+      const input = event && event.target;
+      const file = input && input.files && input.files[0];
+      if (!file || !authSession || !authSession.editor) return;
+      try {
+        const dataUrl = await processAvatarImageFile_(file);
+        if (!isSafeAvatarDataUrl_(dataUrl)) return;
+        setLocalUserAvatar_(authSession.editor, dataUrl);
+        renderAuthHeader_();
+        saveUserAvatarToApi_(dataUrl);
+      } catch (err) {
+        console.warn('Could not update avatar:', err);
+      } finally {
+        if (input) input.value = '';
+      }
+    }
+
+    async function removeUserAvatar_() {
+      closeUserMenuDropdown_();
+      if (!authSession || !authSession.editor) return;
+      setLocalUserAvatar_(authSession.editor, '');
+      renderAuthHeader_();
+      saveUserAvatarToApi_('');
+    }
+
+    function appendAvatarContent_(container, editorName, avatarUrl) {
+      container.innerHTML = '';
+      if (avatarUrl) {
+        const img = document.createElement('img');
+        img.className = 'user-avatar-img';
+        img.src = avatarUrl;
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
+        img.onerror = function () {
+          container.innerHTML = '';
+          const fallback = document.createElement('span');
+          fallback.setAttribute('aria-hidden', 'true');
+          fallback.textContent = getUserInitials_(editorName);
+          container.appendChild(fallback);
+        };
+        container.appendChild(img);
+      } else {
+        const initialsSpan = document.createElement('span');
+        initialsSpan.setAttribute('aria-hidden', 'true');
+        initialsSpan.textContent = getUserInitials_(editorName);
+        container.appendChild(initialsSpan);
+      }
+    }
+
     function getUserInitials_(name) {
       const cleaned = String(name || '').trim();
       if (!cleaned) return 'U';
@@ -2315,6 +2530,7 @@
       slot.innerHTML = '';
 
       if (!authSession) {
+        lastFetchedAvatarUser_ = '';
         const signInBtn = document.createElement('button');
         signInBtn.type = 'button';
         signInBtn.id = 'header-signin-btn';
@@ -2328,6 +2544,7 @@
       }
 
       const realRole = getRealRole_();
+      const avatarUrl = getLocalUserAvatar_(authSession.editor);
       const trigger = document.createElement('button');
       trigger.type = 'button';
       trigger.id = 'user-menu-trigger-btn';
@@ -2344,10 +2561,7 @@
       trigger.title = authSession.editor + ' (' + roleSummary + ')';
       trigger.onclick = toggleUserMenuDropdown_;
 
-      const initialsSpan = document.createElement('span');
-      initialsSpan.setAttribute('aria-hidden', 'true');
-      initialsSpan.textContent = getUserInitials_(authSession.editor);
-      trigger.appendChild(initialsSpan);
+      appendAvatarContent_(trigger, authSession.editor, avatarUrl);
 
       const dropdown = document.createElement('div');
       dropdown.id = 'user-menu-dropdown';
@@ -2356,6 +2570,13 @@
 
       const header = document.createElement('div');
       header.className = 'user-menu-header';
+      const headerRow = document.createElement('div');
+      headerRow.className = 'user-menu-header-row';
+      const headerAvatar = document.createElement('div');
+      headerAvatar.className = 'user-menu-header-avatar ' + avatarVariant;
+      appendAvatarContent_(headerAvatar, authSession.editor, avatarUrl);
+      const headerInfo = document.createElement('div');
+
       const headerName = document.createElement('div');
       headerName.className = 'user-menu-name';
       const headerNameText = document.createElement('span');
@@ -2376,9 +2597,34 @@
       headerSub.className = 'user-menu-sub';
       headerSub.textContent = 'Role: ' + (realRole === 'admin' ? 'Admin' : 'Member') +
         (authSession.rememberDevice ? ' \u00B7 Remembered' : '');
-      header.appendChild(headerName);
-      header.appendChild(headerSub);
+      headerInfo.appendChild(headerName);
+      headerInfo.appendChild(headerSub);
+      headerRow.appendChild(headerAvatar);
+      headerRow.appendChild(headerInfo);
+      header.appendChild(headerRow);
       dropdown.appendChild(header);
+
+      const changeAvatarBtn = document.createElement('button');
+      changeAvatarBtn.type = 'button';
+      changeAvatarBtn.className = 'user-menu-item';
+      changeAvatarBtn.setAttribute('role', 'menuitem');
+      changeAvatarBtn.textContent = avatarUrl ? 'Change Avatar Photo' : 'Set Avatar Photo';
+      changeAvatarBtn.onclick = function () { openUserAvatarPicker_(); };
+      dropdown.appendChild(changeAvatarBtn);
+
+      if (avatarUrl) {
+        const removeAvatarBtn = document.createElement('button');
+        removeAvatarBtn.type = 'button';
+        removeAvatarBtn.className = 'user-menu-item';
+        removeAvatarBtn.setAttribute('role', 'menuitem');
+        removeAvatarBtn.textContent = 'Remove Avatar Photo';
+        removeAvatarBtn.onclick = function () { removeUserAvatar_(); };
+        dropdown.appendChild(removeAvatarBtn);
+      }
+
+      const avatarDivider = document.createElement('div');
+      avatarDivider.className = 'user-menu-divider';
+      dropdown.appendChild(avatarDivider);
 
       if (isRealAdmin_()) {
         const previewMemberBtn = document.createElement('button');
@@ -2422,6 +2668,11 @@
 
       slot.appendChild(trigger);
       slot.appendChild(dropdown);
+
+      if (authSession.editor && lastFetchedAvatarUser_ !== authSession.editor) {
+        lastFetchedAvatarUser_ = authSession.editor;
+        loadUserAvatarFromApi_(authSession.editor);
+      }
     }
 
     function applyAuthUiState_() {
@@ -4107,19 +4358,13 @@
       const priorityFilterValue = priorityEl ? (priorityEl.value || 'ALL') : 'ALL';
       const statusFilterEl = document.getElementById('ideas-status-filter');
       const statusFilterValue = statusFilterEl ? (statusFilterEl.value || 'ALL') : 'ALL';
-      const showCompletedEl = document.getElementById('ideas-show-completed');
-      const showCompleted = showCompletedEl ? Boolean(showCompletedEl.checked) : false;
       const showAiEl = document.getElementById('ideas-filter-ai');
       const showAiOnly = showAiEl ? Boolean(showAiEl.checked) : false;
 
       return ideasList.filter(function (idea) {
         const matchesProject = filterValue === 'ALL' || idea.project === filterValue;
         const matchesPriority = priorityFilterValue === 'ALL' || normalizeIdeaPriority(idea.priority) === priorityFilterValue;
-        const status = getIdeaStatus(idea);
-        const completed = status === 'Completed';
-        const matchesStatus = completed
-          ? showCompleted
-          : (statusFilterValue === 'ALL' || status === statusFilterValue);
+        const matchesStatus = statusFilterValue === 'ALL' || getIdeaStatus(idea) === statusFilterValue;
         const matchesAi = !showAiOnly || isIdeaAiSelected(idea);
         return matchesProject && matchesPriority && matchesStatus && matchesAi;
       });
