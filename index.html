@@ -822,6 +822,47 @@
       color: var(--accent);
     }
 
+    .idea-card-select {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.22rem 0.45rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .idea-card-select:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.2);
+    }
+
+    .idea-card-project-select {
+      background-color: var(--tag-bg);
+      color: var(--accent);
+      border-color: #bae6fd;
+      max-width: 210px;
+    }
+
+    .idea-card-priority-select.priority-high {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    .idea-card-priority-select.priority-medium {
+      background-color: #fef3c7;
+      color: #b45309;
+      border-color: #fcd34d;
+    }
+
+    .idea-card-priority-select.priority-low {
+      background-color: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
     .idea-ai-checkbox {
       display: inline-flex;
       align-items: center;
@@ -1701,7 +1742,7 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="idea-project">Related Project</label>
-              <select id="idea-project" class="form-control" onchange="rememberIdeaProjectSelection_(this.value)"></select>
+              <select id="idea-project" class="form-control" required onchange="rememberIdeaProjectSelection_(this.value)"></select>
             </div>
             <div class="form-group">
               <label for="idea-priority">Priority</label>
@@ -1766,6 +1807,7 @@
           </select>
           <label for="ideas-status-filter">Status:</label>
           <select id="ideas-status-filter" class="form-control" onchange="renderIdeas()">
+            <option value="NOT_COMPLETED" selected>Not Completed</option>
             <option value="ALL">All Statuses</option>
             <option value="Open">Open</option>
             <option value="In Progress">In Progress</option>
@@ -4047,6 +4089,11 @@
       projectSelect.innerHTML = '';
       filterSelect.innerHTML = '';
 
+      const placeholderOpt = document.createElement('option');
+      placeholderOpt.value = '';
+      placeholderOpt.textContent = 'Select project...';
+      projectSelect.appendChild(placeholderOpt);
+
       const futureOpt = document.createElement('option');
       futureOpt.value = 'Future Project';
       futureOpt.textContent = 'Future Project';
@@ -4087,6 +4134,8 @@
 
       if (previousProject && Array.from(projectSelect.options).some(function (o) { return o.value === previousProject; })) {
         projectSelect.value = previousProject;
+      } else {
+        projectSelect.value = '';
       }
       if (previousFilter && Array.from(filterSelect.options).some(function (o) { return o.value === previousFilter; })) {
         filterSelect.value = previousFilter;
@@ -4326,7 +4375,7 @@
 
     function openAddIdeaForm() {
       editingIdeaId = null;
-      document.getElementById('idea-project').value = getDefaultIdeaProject_();
+      document.getElementById('idea-project').value = '';
       document.getElementById('idea-priority').value = 'Medium';
       setIdeaFormStatusValue_('Open');
       document.getElementById('idea-title').value = '';
@@ -4341,17 +4390,17 @@
       const statusEl = document.getElementById('idea-status');
       statusEl.textContent = '';
       statusEl.className = 'ideas-status';
-      document.getElementById('idea-title').focus();
+      document.getElementById('idea-project').focus();
     }
 
     function startIdeaEdit(idea) {
       editingIdeaId = idea.id;
       const projectSelect = document.getElementById('idea-project');
-      const targetProject = idea.project || 'Future Project';
-      if (Array.from(projectSelect.options).some(function (o) { return o.value === targetProject; })) {
+      const targetProject = String(idea.project || '').trim();
+      if (targetProject && Array.from(projectSelect.options).some(function (o) { return o.value === targetProject; })) {
         projectSelect.value = targetProject;
       } else {
-        projectSelect.value = 'Future Project';
+        projectSelect.value = '';
       }
       document.getElementById('idea-title').value = idea.title || '';
       document.getElementById('idea-notes').value = idea.notes || '';
@@ -4373,7 +4422,7 @@
 
     function cancelIdeaEdit() {
       editingIdeaId = null;
-      document.getElementById('idea-project').value = getDefaultIdeaProject_();
+      document.getElementById('idea-project').value = '';
       document.getElementById('idea-priority').value = 'Medium';
       setIdeaFormStatusValue_('Open');
       document.getElementById('idea-title').value = '';
@@ -4398,14 +4447,19 @@
       const priorityEl = document.getElementById('ideas-priority-filter');
       const priorityFilterValue = priorityEl ? (priorityEl.value || 'ALL') : 'ALL';
       const statusFilterEl = document.getElementById('ideas-status-filter');
-      const statusFilterValue = statusFilterEl ? (statusFilterEl.value || 'ALL') : 'ALL';
+      const statusFilterValue = statusFilterEl ? (statusFilterEl.value || 'NOT_COMPLETED') : 'NOT_COMPLETED';
       const showAiEl = document.getElementById('ideas-filter-ai');
       const showAiOnly = showAiEl ? Boolean(showAiEl.checked) : false;
 
       return ideasList.filter(function (idea) {
         const matchesProject = filterValue === 'ALL' || idea.project === filterValue;
         const matchesPriority = priorityFilterValue === 'ALL' || normalizeIdeaPriority(idea.priority) === priorityFilterValue;
-        const matchesStatus = statusFilterValue === 'ALL' || getIdeaStatus(idea) === statusFilterValue;
+        const ideaStatus = getIdeaStatus(idea);
+        const matchesStatus = statusFilterValue === 'ALL'
+          ? true
+          : (statusFilterValue === 'NOT_COMPLETED'
+              ? ideaStatus !== 'Completed'
+              : ideaStatus === statusFilterValue);
         const matchesAi = !showAiOnly || isIdeaAiSelected(idea);
         return matchesProject && matchesPriority && matchesStatus && matchesAi;
       });
@@ -4612,23 +4666,72 @@
         selectLabel.appendChild(selectInput);
         selectLabel.appendChild(selectText);
 
-        const tag = document.createElement('span');
-        tag.className = 'tag';
-        tag.textContent = idea.project || 'Future Project';
+        const canAct = canEditContent_();
+        const currentProject = String(idea.project || 'Future Project').trim() || 'Future Project';
+        const projectSelect = document.createElement('select');
+        projectSelect.className = 'idea-card-select idea-card-project-select' + (canAct ? '' : ' action-btn-guest-disabled');
+        projectSelect.setAttribute('aria-label', 'Project for ' + (idea.title || 'idea'));
+        const projectNames = ['Future Project'];
+        if (Array.isArray(projectsList)) {
+          projectsList.forEach(function (proj) {
+            if (proj && proj.title && projectNames.indexOf(proj.title) === -1) {
+              projectNames.push(proj.title);
+            }
+          });
+        }
+        if (projectNames.indexOf(currentProject) === -1) {
+          projectNames.push(currentProject);
+        }
+        projectNames.forEach(function (projName) {
+          const opt = document.createElement('option');
+          opt.value = projName;
+          opt.textContent = projName;
+          if (projName === currentProject) opt.selected = true;
+          projectSelect.appendChild(opt);
+        });
+        if (!canAct) {
+          projectSelect.disabled = true;
+          projectSelect.setAttribute('aria-disabled', 'true');
+          projectSelect.title = 'Sign in to change project';
+        } else {
+          projectSelect.title = 'Change related project';
+          projectSelect.onchange = function () {
+            handleQuickUpdateIdeaField_(idea, { project: projectSelect.value });
+          };
+        }
 
         const dateEl = document.createElement('span');
         dateEl.className = 'idea-date';
         dateEl.textContent = formatIdeaDate(idea.createdAt);
 
         const priority = normalizeIdeaPriority(idea.priority);
-        const priorityBadge = document.createElement('span');
-        priorityBadge.className = 'priority-badge priority-' + priority.toLowerCase();
-        priorityBadge.textContent = priority + ' Priority';
+        const prioritySelect = document.createElement('select');
+        prioritySelect.className = 'idea-card-select idea-card-priority-select priority-' + priority.toLowerCase() +
+          (canAct ? '' : ' action-btn-guest-disabled');
+        prioritySelect.setAttribute('aria-label', 'Priority for ' + (idea.title || 'idea'));
+        ['High', 'Medium', 'Low'].forEach(function (prio) {
+          const opt = document.createElement('option');
+          opt.value = prio;
+          opt.textContent = prio + ' Priority';
+          if (prio === priority) opt.selected = true;
+          prioritySelect.appendChild(opt);
+        });
+        if (!canAct) {
+          prioritySelect.disabled = true;
+          prioritySelect.setAttribute('aria-disabled', 'true');
+          prioritySelect.title = 'Sign in to change priority';
+        } else {
+          prioritySelect.title = 'Change priority';
+          prioritySelect.onchange = function () {
+            handleQuickUpdateIdeaField_(idea, { priority: prioritySelect.value });
+          };
+        }
+
         const badges = document.createElement('div');
         badges.className = 'idea-card-badges';
         badges.appendChild(selectLabel);
-        badges.appendChild(tag);
-        badges.appendChild(priorityBadge);
+        badges.appendChild(projectSelect);
+        badges.appendChild(prioritySelect);
 
         if (ideaStatus === 'In Progress') {
           const progressBadge = document.createElement('span');
@@ -4673,7 +4776,6 @@
         const footer = document.createElement('div');
         footer.className = 'tool-card-footer';
 
-        const canAct = canEditContent_();
         const statusGroup = document.createElement('div');
         statusGroup.className = 'idea-status-radios';
         statusGroup.setAttribute('role', 'radiogroup');
@@ -4884,6 +4986,62 @@
       }
     }
 
+    async function handleQuickUpdateIdeaField_(idea, updates) {
+      const statusEl = document.getElementById('idea-status');
+      const auth = await getAuthPayload_(false);
+      if (!auth || auth.forbidden) {
+        statusEl.textContent = 'Sign in to update ideas.';
+        statusEl.className = 'ideas-status error';
+        renderIdeas();
+        return;
+      }
+
+      const nextProject = updates && updates.project !== undefined
+        ? String(updates.project || '').trim()
+        : String(idea.project || 'Future Project').trim();
+      const nextPriority = updates && updates.priority !== undefined
+        ? normalizeIdeaPriority(updates.priority)
+        : normalizeIdeaPriority(idea.priority);
+      const currentStatus = getIdeaStatus(idea);
+      const currentCompleted = currentStatus === 'Completed';
+      const currentAi = isIdeaAiSelected(idea);
+
+      if (!nextProject) {
+        renderIdeas();
+        return;
+      }
+
+      const label = updates && updates.project !== undefined
+        ? ('project to ' + nextProject)
+        : ('priority to ' + nextPriority);
+      statusEl.textContent = 'Updating ' + label + '...';
+      statusEl.className = 'ideas-status';
+
+      try {
+        const data = await callLandingApi_(Object.assign({
+          action: 'update',
+          id: idea.id,
+          project: nextProject,
+          priority: nextPriority,
+          title: idea.title || '',
+          notes: idea.notes || '',
+          status: currentStatus,
+          completed: currentCompleted ? 'true' : 'false',
+          ai: currentAi ? 'true' : 'false'
+        }, auth));
+        const returned = Array.isArray(data.ideas) ? data.ideas : ideasList;
+        ideasList = hydrateIdeasCompletion_(returned);
+        statusEl.textContent = 'Updated ' + label + '.';
+        statusEl.className = 'ideas-status';
+        populateTaskIdeaOptions();
+        renderIdeas();
+        renderTasks();
+      } catch (err) {
+        renderIdeas();
+        handleApiMutationError_(err, statusEl, 'Unable to update idea.');
+      }
+    }
+
     async function handleIdeaSubmit(event) {
       event.preventDefault();
       const projectEl = document.getElementById('idea-project');
@@ -4893,10 +5051,19 @@
       const submitBtn = document.getElementById('idea-submit-btn');
       const statusEl = document.getElementById('idea-status');
 
+      const chosenProject = String(projectEl.value || '').trim();
+      if (!chosenProject) {
+        statusEl.textContent = 'Please select a related project.';
+        statusEl.className = 'ideas-status error';
+        projectEl.focus();
+        return;
+      }
+
       const title = String(titleEl.value || '').trim();
       if (!title) {
         statusEl.textContent = 'Please enter an idea title.';
         statusEl.className = 'ideas-status error';
+        titleEl.focus();
         return;
       }
 
@@ -4909,7 +5076,6 @@
 
       const isEditing = Boolean(editingIdeaId);
       const targetId = editingIdeaId;
-      const chosenProject = projectEl.value || 'Future Project';
       const desiredStatus = getIdeaFormStatusValue_();
       const desiredCompleted = desiredStatus === 'Completed';
       const desiredAi = Boolean(aiEl && aiEl.checked);
