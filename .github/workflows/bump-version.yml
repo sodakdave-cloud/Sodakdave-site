@@ -30,10 +30,14 @@ jobs:
 
       - name: Bump patch version
         id: bump
+        env:
+          BUILD_ENV: production
         run: |
           node scripts/bump-version.mjs patch
           NEW_VERSION=$(node -p "require('./version.json').version")
+          NEW_BUILD=$(node -p "require('./version.json').buildNumber")
           echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_number=$NEW_BUILD" >> "$GITHUB_OUTPUT"
 
       - name: Commit and push updated version
         run: |
@@ -44,5 +48,5 @@ jobs:
             echo "No version changes to commit."
             exit 0
           fi
-          git commit -m "chore(release): bump version to v${{ steps.bump.outputs.version }} [skip ci]"
+          git commit -m "chore(release): bump version to v${{ steps.bump.outputs.version }} (build #${{ steps.bump.outputs.build_number }}) [skip ci]"
           git push origin "HEAD:${{ github.ref_name }}"

@@ -549,21 +549,19 @@
       flex-wrap: wrap;
     }
 
-    .projects-edit-only, .tools-edit-only, .ideas-edit-only, .tasks-edit-only {
+    .projects-edit-only, .tools-edit-only, .ideas-edit-only {
       display: none !important;
     }
 
     body.projects-editing .projects-edit-only,
     body.tools-editing .tools-edit-only,
-    body.ideas-editing .ideas-edit-only,
-    body.tasks-editing .tasks-edit-only {
+    body.ideas-editing .ideas-edit-only {
       display: inline-flex !important;
     }
 
     body:not(.projects-editing) #project-form-card,
     body:not(.tools-editing) #tool-form-card,
-    body:not(.ideas-editing) #idea-form-card,
-    body:not(.tasks-editing) #task-form-card {
+    body:not(.ideas-editing) #idea-form-card {
       display: none !important;
     }
 
@@ -571,7 +569,6 @@
     body.role-guest #projects-edit-toggle-btn,
     body.role-guest #tools-edit-toggle-btn,
     body.role-guest #ideas-edit-toggle-btn,
-    body.role-guest #tasks-edit-toggle-btn,
     body.role-guest .admin-only-control,
     body.role-guest .member-edit-control {
       display: none !important;
@@ -953,8 +950,7 @@
 
     body.projects-editing #projects-grid .project-card,
     body.tools-editing #tools-grid .project-card,
-    body.ideas-editing #ideas-grid .project-card,
-    body.tasks-editing #tasks-grid .project-card[draggable="true"] {
+    body.ideas-editing #ideas-grid .project-card {
       cursor: grab;
     }
 
@@ -1012,6 +1008,58 @@
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--muted);
+    }
+
+    .footer-version-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 0.15rem 0.45rem;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .footer-version-btn:hover {
+      color: var(--accent);
+      border-color: var(--border);
+      background-color: var(--bg);
+    }
+
+    .footer-version-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .build-info-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.45rem 1rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--bg);
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+    }
+
+    .build-info-label {
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .build-info-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .version-build-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: -0.5rem 0 0.9rem;
     }
 
     .version-bump-grid {
@@ -1121,36 +1169,14 @@
     }
 
     #projects-grid .tool-card-footer,
-    #tools-grid .tool-card-footer,
-    #tasks-grid .tool-card-footer {
+    #tools-grid .tool-card-footer {
       display: none;
     }
 
     body.projects-editing #projects-grid .tool-card-footer,
-    body.tools-editing #tools-grid .tool-card-footer,
-    body.tasks-editing #tasks-grid .tool-card-footer {
+    body.tools-editing #tools-grid .tool-card-footer {
       display: flex;
       justify-content: flex-end;
-    }
-
-    .tasks-filter-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .tasks-filter-bar label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .tasks-filter-bar select {
-      width: auto;
-      min-width: 145px;
-      padding: 0.45rem 0.65rem;
-      font-size: 0.875rem;
     }
 
     .status-badge {
@@ -1165,42 +1191,10 @@
     .status-in-progress { background-color: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
     .status-done { background-color: #ecfdf5; color: #047857; border-color: #a7f3d0; }
 
-    .idea-link-chip {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.25rem;
-      background-color: #ede9fe;
-      color: #5b21b6;
-      border: 1px solid #ddd6fe;
-      border-radius: 999px;
-      padding: 0.2rem 0.625rem;
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-align: center;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .idea-link-chip:hover {
-      background-color: #ddd6fe;
-      border-color: #c4b5fd;
-    }
-
-    .idea-link-chip.standalone {
-      background-color: #f8fafc;
-      color: var(--muted);
-      border-color: var(--border);
-      cursor: default;
-    }
-
-    .task-card-done,
     .idea-card-completed {
       opacity: 0.82;
     }
 
-    .task-card-done h2:not(.card-title-btn),
     .idea-card-completed h2:not(.card-title-btn) {
       text-decoration: line-through;
       color: var(--muted);
@@ -1687,7 +1681,6 @@
           <button type="button" id="nav-projects" class="nav-btn" onclick="showView('projects')">Projects</button>
           <button type="button" id="nav-tools" class="nav-btn" onclick="showView('tools')">Tools</button>
           <button type="button" id="nav-ideas" class="nav-btn" onclick="showView('ideas')">Ideas</button>
-          <button type="button" id="nav-tasks" class="nav-btn" onclick="showView('tasks')">Tasks</button>
           <button type="button" id="nav-help" class="nav-btn" onclick="showView('help')">Help</button>
         </nav>
         <div id="auth-header-slot" class="user-menu-wrap">
@@ -1723,7 +1716,6 @@
           <button type="button" class="btn-primary" onclick="showView('projects')">Browse Projects</button>
           <button type="button" class="btn-primary" onclick="showView('tools')">Tools</button>
           <button type="button" class="btn-primary" onclick="showView('ideas')">Ideas</button>
-          <button type="button" class="btn-primary" onclick="showView('tasks')">Tasks</button>
         </div>
       </div>
       <div class="highlights">
@@ -1921,105 +1913,6 @@
       <div id="ideas-grid" class="projects-grid"></div>
     </section>
 
-    <section id="view-tasks" class="view" aria-labelledby="tasks-heading">
-      <div class="page-header">
-        <h1 id="tasks-heading">Tasks</h1>
-        <p>Track actionable tasks prioritized 1 (highest) to 10 (lowest), linked to a parent Idea or standalone.</p>
-      </div>
-      <div class="tools-toolbar">
-        <div class="tools-toolbar-actions">
-          <button type="button" id="tasks-edit-toggle-btn" class="btn-secondary member-edit-control" onclick="toggleTasksEditMode()">Edit Tasks</button>
-          <button type="button" id="task-add-new-btn" class="btn-primary tasks-edit-only member-edit-control" onclick="openAddTaskForm()">+ Add New</button>
-        </div>
-        <span id="task-status" class="ideas-status" aria-live="polite"></span>
-      </div>
-      <div id="task-form-card" class="ideas-form-card" style="display:none;">
-        <h2 id="task-form-heading">Add a New Task</h2>
-        <form id="task-form" onsubmit="handleTaskSubmit(event)">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="task-title">Task Name</label>
-              <input type="text" id="task-title" class="form-control" required placeholder="e.g., Wire DC-DC umbilical">
-            </div>
-            <div class="form-group">
-              <label for="task-idea">Parent Idea (optional)</label>
-              <select id="task-idea" class="form-control"></select>
-            </div>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="task-priority">Priority (1 = Highest, 10 = Lowest)</label>
-              <select id="task-priority" class="form-control">
-                <option value="1">1 — Highest</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5" selected>5 — Medium</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10 — Lowest</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="task-status-select">Status</label>
-              <select id="task-status-select" class="form-control">
-                <option value="To Do" selected>To Do</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Done">Done</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="task-url">URL (optional)</label>
-              <input type="url" id="task-url" class="form-control" placeholder="https://...">
-            </div>
-            <div class="form-group">
-              <label for="task-tags">Tags (comma-separated)</label>
-              <input type="text" id="task-tags" class="form-control" placeholder="Frontend, Hardware, Research">
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="task-desc">Description / Notes</label>
-            <textarea id="task-desc" class="form-control" rows="3" placeholder="Details, checklist notes, or next steps..."></textarea>
-          </div>
-          <div class="ideas-form-actions">
-            <button type="submit" id="task-submit-btn" class="btn-primary">Save Task</button>
-            <button type="button" class="btn-secondary" onclick="cancelTaskEdit()">Cancel</button>
-          </div>
-        </form>
-      </div>
-      <div class="ideas-toolbar">
-        <h2>Task List</h2>
-        <div class="tasks-filter-bar">
-          <label for="tasks-idea-filter">Idea:</label>
-          <select id="tasks-idea-filter" class="form-control" onchange="renderTasks()"></select>
-          <label for="tasks-status-filter">Status:</label>
-          <select id="tasks-status-filter" class="form-control" onchange="renderTasks()">
-            <option value="ALL">All Statuses</option>
-            <option value="To Do">To Do</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Done">Done</option>
-          </select>
-          <label for="tasks-priority-filter">Priority:</label>
-          <select id="tasks-priority-filter" class="form-control" onchange="renderTasks()">
-            <option value="ALL">All (1–10)</option>
-            <option value="high">High (1–3)</option>
-            <option value="medium">Medium (4–7)</option>
-            <option value="low">Low (8–10)</option>
-          </select>
-          <label for="tasks-sort">Sort:</label>
-          <select id="tasks-sort" class="form-control" onchange="renderTasks()">
-            <option value="manual">Manual Order</option>
-            <option value="priority">Priority (1 → 10)</option>
-          </select>
-        </div>
-      </div>
-      <div id="tasks-grid" class="projects-grid"></div>
-    </section>
-
     <section id="view-help" class="view" aria-labelledby="help-heading">
       <div class="page-header">
         <h1 id="help-heading">Help &amp; Design Docs</h1>
@@ -2041,36 +1934,35 @@
             <ul>
               <li><code>#projects</code> — Live project cards (ClearWater Dosing, Heirloom, Thor XG32 RV Solar).</li>
               <li><code>#tools</code> — Quick-launch links for development and AI platforms.</li>
-              <li><code>#ideas</code> — Project backlog filterable by Project and High/Medium/Low priority.</li>
-              <li><code>#tasks</code> — Actionable tasks prioritized 1–10 and optionally linked to a parent Idea.</li>
+              <li><code>#ideas</code> — Single-column project backlog filterable by Project, Priority, Status (defaults to Not Completed), and AI.</li>
+              <li><code>#help</code> — This Quick Guide plus the live Design Docs viewer.</li>
             </ul>
           </article>
 
           <article class="help-card">
-            <h2>Sign-In &amp; Roles</h2>
+            <h2>Sign-In, Avatar &amp; Roles</h2>
             <p>Signed-out visitors browse in read-only Guest mode. Signed-in accounts unlock editing according to role:</p>
             <ul>
-              <li>Click <strong>Sign In</strong> in the header, tap your account chip, and set your password on first sign-in or enter your saved password.</li>
-              <li>Enable <strong>Stay signed in on this device (30 days)</strong> to store a secure device session token automatically verified on return.</li>
-              <li>Admins can use the user menu to preview Guest or Non-Admin views without signing out, and drag cards or use <strong>&uarr;</strong> / <strong>&darr;</strong> to reorder.</li>
+              <li>Click the header sign-in icon, tap your account chip, and set your password on first sign-in or enter your saved password (with optional 30-day remembered device).</li>
+              <li>Open your circular header avatar menu to upload or remove a profile photo, preview Guest or Non-Admin views, or sign out.</li>
+              <li>Admins can open <strong>Manage Version</strong> from the avatar menu (protected by a second admin password check) and drag cards or use <strong>&uarr;</strong> / <strong>&darr;</strong> to reorder.</li>
             </ul>
           </article>
 
           <article class="help-card">
-            <h2>Ideas &harr; Tasks Workflow</h2>
+            <h2>Ideas &amp; AI Instructions</h2>
             <ul>
-              <li><strong>Priority 1–10:</strong> 1–3 High (red), 4–7 Medium (amber), 8–10 Low (slate).</li>
-              <li><strong>Parent Linking:</strong> Assign any task to a parent Idea or leave it as <em>Independent (No Linked Idea)</em>.</li>
-              <li><strong>Quick Filter:</strong> Click the task count badge on any Idea card to jump straight to its child tasks; adding a task while filtered pre-selects that Idea.</li>
-              <li>Switch Sort to <strong>Manual Order</strong> to drag/reorder tasks, or <strong>Priority (1 &rarr; 10)</strong> to focus on top work.</li>
+              <li><strong>Inline Controls:</strong> Change an idea's Project, Priority (High/Medium/Low), Status (Open/In Progress/Completed), or AI checkbox directly from its card when signed in.</li>
+              <li><strong>AI Instructions:</strong> Check <strong>Select</strong> on ideas and click <strong>AI Instructions</strong> (if none are checked, you can choose Select All; if multiple projects are selected, a picker lets you choose one project).</li>
+              <li><strong>Copy/Move/Close:</strong> Copies the priority-sorted prompt, moves those ideas to <strong>In Progress</strong>, unchecks all cards, and closes the modal. <strong>Cancel</strong> unchecks selections without changing status.</li>
             </ul>
           </article>
 
           <article class="help-card">
-            <h2>Hosting &amp; Live Docs</h2>
+            <h2>Build Info, Hosting &amp; Live Docs</h2>
             <ul>
-              <li><strong>Frontend:</strong> Hosted on GitHub Pages at <code>sodakdave.com</code> and companion apps (including ClearWater Dosing on GitHub Pages).</li>
-              <li><strong>Backend:</strong> Google Apps Script Web Apps persisting lists in Script Properties with concurrency locking.</li>
+              <li><strong>Version &amp; Build Info:</strong> The footer shows the live version, build number, commit hash, date, and branch. Click it to view or copy full build metadata; every push to <code>main</code> automatically bumps the patch version and build number.</li>
+              <li><strong>Hosting &amp; Backend:</strong> Static frontend on GitHub Pages (<code>sodakdave.com</code>) backed by a Google Apps Script JSON Web App with concurrency locking.</li>
               <li><strong>Single Source of Truth:</strong> Open the <strong>Design Docs</strong> tab above to view this site's <code>DESIGN.md</code> or switch to ClearWater Dosing's live docs fetched directly from its repository.</li>
             </ul>
           </article>
@@ -2110,7 +2002,7 @@
     </section>
   </main>
 
-  <footer>&copy; <span id="year"></span> Dave Butterfield <span class="footer-sep" aria-hidden="true">&middot;</span> <span id="app-version" class="footer-version">v1.1.3</span></footer>
+  <footer>&copy; <span id="year"></span> Dave Butterfield <span class="footer-sep" aria-hidden="true">&middot;</span> <button type="button" id="app-version" class="footer-version footer-version-btn" onclick="openBuildInfoModal()" title="View full build details">v1.1.2 · Build #3 · 2027-01-02 · main</button></footer>
 
   <div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="modal-card auth-modal-card">
@@ -2197,7 +2089,8 @@
   <div id="version-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="version-modal-title" onclick="if (event.target === this) closeVersionModal()">
     <div class="modal-card">
       <h2 id="version-modal-title">Manage Version</h2>
-      <p id="version-modal-current">Current footer version: <strong>v1.1.0</strong></p>
+      <p id="version-modal-current">Current footer version: <strong>v1.1.2</strong></p>
+      <p id="version-modal-build-meta" class="version-build-meta"></p>
       <div class="version-bump-grid">
         <button type="button" class="version-bump-btn" onclick="applyGeneratedVersion_('patch')">
           <span class="version-bump-label">+ Patch</span>
@@ -2249,13 +2142,27 @@
     </div>
   </div>
 
+  <div id="build-info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="build-info-modal-title" onclick="if (event.target === this) closeBuildInfoModal()">
+    <div class="modal-card">
+      <h2 id="build-info-modal-title">Build Information</h2>
+      <p>Current deployment version and build metadata.</p>
+      <div id="build-info-grid" class="build-info-grid"></div>
+      <div id="build-info-status" class="ideas-status" aria-live="polite" style="margin-bottom:0.75rem;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeBuildInfoModal()">Close</button>
+        <button type="button" id="build-info-copy-btn" class="btn-primary" onclick="copyBuildInfo_()">Copy Build Info</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const GAS_HOST = 'script.' + 'google.com';
     const DEPLOYMENT_ID = 'AKfycbwTQN2XN4GzrHA-j9fJMpUsLgOFoSvSarRpkx5nwfBdbklegKOpNQ6xoTeJfHhdhTLD';
     const API_URL = 'https://' + GAS_HOST + '/macros/s/' + DEPLOYMENT_ID + '/exec';
     const CURRENT_ENV = 'production';
     const PROJECT_SLUG = 'sodakdave';
-    const APP_VERSION = '1.1.3';
+    const APP_VERSION = '1.1.2';
+    const APP_BUILD_INFO = {"version":"1.1.2","buildNumber":3,"buildDate":"2027-01-02T05:08:43Z","updatedAt":"2027-01-02","commit":"","branch":"main","environment":"production"};
     const APP_VERSION_LOCAL_KEY = PROJECT_SLUG + '_app_version_v1';
     const AUTH_SESSION_STORAGE_KEY = PROJECT_SLUG + '_editor_session_v1';
     const AUTH_DEVICE_COOKIE_NAME = PROJECT_SLUG + '_editor_device_v1';
@@ -2324,11 +2231,8 @@
       }
     ];
 
-    const TASKS_LOCAL_STORAGE_KEY = 'sodakdave_tasks_local_v1';
     const IDEAS_COMPLETED_LOCAL_KEY = 'sodakdave_ideas_completed_local_v1';
     let ideasList = [];
-    let tasksList = [];
-    let tasksUseLocalFallback = false;
     let editingProjectId = null;
     let isProjectsEditMode = false;
     let editingToolId = null;
@@ -2336,8 +2240,6 @@
     let editingIdeaId = null;
     let isIdeasEditMode = false;
     let ideasEditManuallyExited = false;
-    let editingTaskId = null;
-    let isTasksEditMode = false;
 
     let authSession = null;
     let authUsersList = DEFAULT_AUTH_USERS.slice();
@@ -2529,7 +2431,6 @@
       if (isProjectsEditMode) exitProjectsEditMode();
       if (isToolsEditMode) exitToolsEditMode();
       if (isIdeasEditMode) exitIdeasEditMode();
-      if (isTasksEditMode) exitTasksEditMode();
     }
 
     function closeUserMenuDropdown_() {
@@ -2951,7 +2852,6 @@
       }
       if (!canEditContent_()) {
         if (isIdeasEditMode) exitIdeasEditMode();
-        if (isTasksEditMode) exitTasksEditMode();
       }
 
       const ideasViewEl = document.getElementById('view-ideas');
@@ -2976,7 +2876,6 @@
       renderProjects();
       renderTools();
       renderIdeas();
-      renderTasks();
     }
 
     async function fetchAuthUsers_() {
@@ -3559,59 +3458,22 @@
       enterIdeasEditMode_(true);
     }
 
-    function exitTasksEditMode() {
-      isTasksEditMode = false;
-      document.body.classList.remove('tasks-editing');
-      renderTasks();
-      cancelTaskEdit();
-      const toggleBtn = document.getElementById('tasks-edit-toggle-btn');
-      if (toggleBtn) {
-        toggleBtn.disabled = false;
-        toggleBtn.textContent = 'Edit Tasks';
-      }
-    }
-
-    async function toggleTasksEditMode() {
-      const toggleBtn = document.getElementById('tasks-edit-toggle-btn');
-      const statusEl = document.getElementById('task-status');
-      if (isTasksEditMode) {
-        exitTasksEditMode();
-        return;
-      }
-
-      const auth = await getAuthPayload_(false);
-      if (!auth) return;
-      if (auth.forbidden) {
-        statusEl.textContent = 'Sign in to edit tasks.';
-        statusEl.className = 'ideas-status error';
-        return;
-      }
-
-      isTasksEditMode = true;
-      document.body.classList.add('tasks-editing');
-      renderTasks();
-      toggleBtn.textContent = 'Done Editing';
-    }
-
     function showView(viewName) {
       const isHome = viewName === 'home';
       const isProjects = viewName === 'projects';
       const isTools = viewName === 'tools';
       const isIdeas = viewName === 'ideas';
-      const isTasks = viewName === 'tasks';
       const isHelp = viewName === 'help';
 
       if (!isProjects && isProjectsEditMode) exitProjectsEditMode();
       if (!isTools && isToolsEditMode) exitToolsEditMode();
       if (!isIdeas && isIdeasEditMode) exitIdeasEditMode();
       if (!isIdeas) ideasEditManuallyExited = false;
-      if (!isTasks && isTasksEditMode) exitTasksEditMode();
 
       document.getElementById('view-home').classList.toggle('active', isHome);
       document.getElementById('view-projects').classList.toggle('active', isProjects);
       document.getElementById('view-tools').classList.toggle('active', isTools);
       document.getElementById('view-ideas').classList.toggle('active', isIdeas);
-      document.getElementById('view-tasks').classList.toggle('active', isTasks);
       document.getElementById('view-help').classList.toggle('active', isHelp);
 
       if (isIdeas && canAdminAction_()) {
@@ -3623,7 +3485,6 @@
       document.getElementById('nav-projects').classList.toggle('active', isProjects);
       document.getElementById('nav-tools').classList.toggle('active', isTools);
       document.getElementById('nav-ideas').classList.toggle('active', isIdeas);
-      document.getElementById('nav-tasks').classList.toggle('active', isTasks);
       document.getElementById('nav-help').classList.toggle('active', isHelp);
 
       if (isProjects) {
@@ -3632,8 +3493,6 @@
         document.title = 'Tools | Dave Butterfield';
       } else if (isIdeas) {
         document.title = 'Ideas | Dave Butterfield';
-      } else if (isTasks) {
-        document.title = 'Tasks | Dave Butterfield';
       } else if (isHelp) {
         document.title = 'Help | Dave Butterfield';
         if (activeHelpTab === 'design' && !designDocsCache_[selectedDesignDocKey]) {
@@ -3763,15 +3622,6 @@
         set: function (v) { ideasList = v; },
         render: function () { renderIdeas(); },
         editing: function () { return isIdeasEditMode; }
-      },
-      tasks: {
-        key: 'tasks',
-        action: 'tasks_reorder',
-        status: 'task-status',
-        get: function () { return tasksList; },
-        set: function (v) { tasksList = v; },
-        render: function () { renderTasks(); },
-        editing: function () { return isTasksEditMode; }
       }
     };
 
@@ -3812,22 +3662,11 @@
         }, auth));
         if (data && Array.isArray(data[cfg.key])) {
           cfg.set(data[cfg.key]);
-          if (kind === 'tasks') {
-            tasksUseLocalFallback = false;
-            saveLocalTasks_(tasksList);
-          }
           cfg.render();
         }
         statusEl.textContent = 'Order saved.';
         statusEl.className = 'ideas-status';
       } catch (err) {
-        if (kind === 'tasks' && isTasksEndpointMissingError_(err)) {
-          tasksUseLocalFallback = true;
-          saveLocalTasks_(list);
-          statusEl.textContent = 'Order saved locally (deploy updated Code.gs to sync to cloud).';
-          statusEl.className = 'ideas-status';
-          return;
-        }
         cfg.set(previous);
         cfg.render();
         handleApiMutationError_(err, statusEl, 'Unable to save order.');
@@ -4815,9 +4654,7 @@
           }
         }
         ideasList = hydrateIdeasCompletion_(latestReturned);
-        populateTaskIdeaOptions();
         renderIdeas();
-        renderTasks();
         if (statusEl) {
           statusEl.textContent = (wasCopied ? 'Copied AI Instructions and moved ' : 'Moved ') +
             toMove.length + (toMove.length === 1 ? ' idea' : ' ideas') + ' to In Progress.' +
@@ -5194,18 +5031,6 @@
           badges.appendChild(doneBadge);
         }
 
-        const childTasks = tasksList.filter(function (t) { return t.ideaId && t.ideaId === idea.id; });
-        if (childTasks.length > 0) {
-          const openCount = childTasks.filter(function (t) { return normalizeTaskStatus(t.status) !== 'Done'; }).length;
-          const taskCountBtn = document.createElement('button');
-          taskCountBtn.type = 'button';
-          taskCountBtn.className = 'idea-link-chip';
-          taskCountBtn.textContent = childTasks.length + (childTasks.length === 1 ? ' Task' : ' Tasks');
-          taskCountBtn.title = openCount + ' open, ' + (childTasks.length - openCount) + ' done — click to view linked tasks';
-          taskCountBtn.onclick = function () { openTasksForIdea(idea.id); };
-          badges.appendChild(taskCountBtn);
-        }
-
         meta.appendChild(badges);
         meta.appendChild(dateEl);
 
@@ -5325,9 +5150,7 @@
         const data = await callLandingApi_({ action: 'list' });
         if (Array.isArray(data.ideas)) {
           ideasList = hydrateIdeasCompletion_(data.ideas);
-          populateTaskIdeaOptions();
           renderIdeas();
-          renderTasks();
         }
       } catch (err) {
         console.warn('Could not fetch ideas:', err);
@@ -5378,9 +5201,7 @@
           statusEl.textContent = 'Idea status set to ' + nextStatus + ' locally (update Code.gs to sync status to cloud).';
         }
         statusEl.className = 'ideas-status';
-        populateTaskIdeaOptions();
         renderIdeas();
-        renderTasks();
       } catch (err) {
         renderIdeas();
         handleApiMutationError_(err, statusEl, 'Unable to update idea.');
@@ -5482,9 +5303,7 @@
         ideasList = hydrateIdeasCompletion_(returned);
         statusEl.textContent = 'Updated ' + label + '.';
         statusEl.className = 'ideas-status';
-        populateTaskIdeaOptions();
         renderIdeas();
-        renderTasks();
       } catch (err) {
         renderIdeas();
         handleApiMutationError_(err, statusEl, 'Unable to update idea.');
@@ -5578,9 +5397,7 @@
         statusEl.textContent = (isEditing ? 'Idea updated.' : 'Idea saved.') +
           (usedLocalFallback ? ' (Update Code.gs to sync status/AI to cloud.)' : '');
         statusEl.className = 'ideas-status';
-        populateTaskIdeaOptions();
         renderIdeas();
-        renderTasks();
       } catch (err) {
         submitBtn.disabled = false;
         handleApiMutationError_(err, statusEl, 'Unable to save idea.');
@@ -5614,663 +5431,9 @@
         if (editingIdeaId === ideaId) cancelIdeaEdit();
         statusEl.textContent = 'Idea deleted.';
         statusEl.className = 'ideas-status';
-        populateTaskIdeaOptions();
         renderIdeas();
-        renderTasks();
       } catch (err) {
         handleApiMutationError_(err, statusEl, 'Unable to delete idea.');
-      }
-    }
-
-    function normalizeTaskPriority(priority) {
-      const parsed = parseInt(priority, 10);
-      if (isNaN(parsed)) return 5;
-      if (parsed < 1) return 1;
-      if (parsed > 10) return 10;
-      return parsed;
-    }
-
-    function getTaskPriorityBand(priority) {
-      const num = normalizeTaskPriority(priority);
-      if (num <= 3) return 'high';
-      if (num <= 7) return 'medium';
-      return 'low';
-    }
-
-    function normalizeTaskStatus(status) {
-      const value = String(status || '').trim().toLowerCase();
-      if (value === 'in progress') return 'In Progress';
-      if (value === 'done') return 'Done';
-      return 'To Do';
-    }
-
-    function getTaskStatusClass(status) {
-      const normalized = normalizeTaskStatus(status);
-      if (normalized === 'In Progress') return 'status-in-progress';
-      if (normalized === 'Done') return 'status-done';
-      return 'status-todo';
-    }
-
-    function parseTagsList_(raw) {
-      if (Array.isArray(raw)) {
-        return raw.map(function (t) { return String(t || '').trim(); }).filter(Boolean);
-      }
-      return String(raw || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
-    }
-
-    function normalizeTaskItem_(item) {
-      const src = item || {};
-      return {
-        id: String(src.id || ('task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
-        title: String(src.title || '').trim(),
-        description: String(src.description || '').trim(),
-        priority: normalizeTaskPriority(src.priority),
-        status: normalizeTaskStatus(src.status),
-        ideaId: String(src.ideaId || '').trim(),
-        ideaTitle: String(src.ideaTitle || '').trim(),
-        url: String(src.url || '').trim(),
-        tags: parseTagsList_(src.tags),
-        createdAt: src.createdAt || new Date().toISOString()
-      };
-    }
-
-    function loadLocalTasks_() {
-      try {
-        const raw = localStorage.getItem(TASKS_LOCAL_STORAGE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed.map(normalizeTaskItem_) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveLocalTasks_(list) {
-      try {
-        localStorage.setItem(TASKS_LOCAL_STORAGE_KEY, JSON.stringify(list));
-      } catch (e) {}
-    }
-
-    function isTasksEndpointMissingError_(err) {
-      if (err && (err.code === 401 || err.code === 403 || err.code === 400)) return false;
-      const msg = String(err && err.message ? err.message : err || '');
-      if (/Unauthorized|Forbidden|Admin access required|Session expired|passcode/i.test(msg)) return false;
-      return /Failed to fetch|Load failed|NetworkError|Unexpected token|JSON|Unknown action|not supported/i.test(msg) ||
-        (err && (err.name === 'SyntaxError' || err.name === 'TypeError'));
-    }
-
-    function resolveParentIdeaTitle_(task) {
-      if (!task || !task.ideaId) return '';
-      const matched = ideasList.find(function (idea) { return idea.id === task.ideaId; });
-      if (matched && matched.title) return matched.title;
-      return task.ideaTitle || 'Linked Idea';
-    }
-
-    function populateTaskIdeaOptions() {
-      const ideaSelect = document.getElementById('task-idea');
-      const filterSelect = document.getElementById('tasks-idea-filter');
-      if (!ideaSelect || !filterSelect) return;
-
-      const previousSelect = ideaSelect.value;
-      const previousFilter = filterSelect.value || 'ALL';
-      ideaSelect.innerHTML = '';
-      filterSelect.innerHTML = '';
-
-      const standaloneOpt = document.createElement('option');
-      standaloneOpt.value = '';
-      standaloneOpt.textContent = 'Independent (No Linked Idea)';
-      ideaSelect.appendChild(standaloneOpt);
-
-      const allOpt = document.createElement('option');
-      allOpt.value = 'ALL';
-      allOpt.textContent = 'All Tasks';
-      filterSelect.appendChild(allOpt);
-
-      const standaloneFilterOpt = document.createElement('option');
-      standaloneFilterOpt.value = 'STANDALONE';
-      standaloneFilterOpt.textContent = 'Standalone Only';
-      filterSelect.appendChild(standaloneFilterOpt);
-
-      if (Array.isArray(ideasList) && ideasList.length > 0) {
-        const selectGroup = document.createElement('optgroup');
-        selectGroup.label = 'Parent Ideas';
-
-        const filterGroup = document.createElement('optgroup');
-        filterGroup.label = 'Parent Ideas';
-
-        ideasList.forEach(function (idea) {
-          const doneSuffix = isIdeaCompleted(idea) ? ' \u2713' : '';
-          const label = idea.title + (idea.project ? ' (' + idea.project + ')' : '') + doneSuffix;
-          const opt = document.createElement('option');
-          opt.value = idea.id;
-          opt.textContent = label;
-          selectGroup.appendChild(opt);
-
-          const filterOpt = document.createElement('option');
-          filterOpt.value = idea.id;
-          filterOpt.textContent = idea.title + doneSuffix;
-          filterGroup.appendChild(filterOpt);
-        });
-
-        ideaSelect.appendChild(selectGroup);
-        filterSelect.appendChild(filterGroup);
-      }
-
-      if (previousSelect && Array.from(ideaSelect.options).some(function (o) { return o.value === previousSelect; })) {
-        ideaSelect.value = previousSelect;
-      }
-      if (previousFilter && Array.from(filterSelect.options).some(function (o) { return o.value === previousFilter; })) {
-        filterSelect.value = previousFilter;
-      }
-    }
-
-    function openTasksForIdea(ideaId) {
-      populateTaskIdeaOptions();
-      const ideaFilter = document.getElementById('tasks-idea-filter');
-      const statusFilter = document.getElementById('tasks-status-filter');
-      const priorityFilter = document.getElementById('tasks-priority-filter');
-      if (ideaFilter && Array.from(ideaFilter.options).some(function (o) { return o.value === ideaId; })) {
-        ideaFilter.value = ideaId;
-      }
-      if (statusFilter) statusFilter.value = 'ALL';
-      if (priorityFilter) priorityFilter.value = 'ALL';
-      showView('tasks');
-      renderTasks();
-    }
-
-    function openAddTaskForm() {
-      editingTaskId = null;
-      populateTaskIdeaOptions();
-      document.getElementById('task-title').value = '';
-      document.getElementById('task-priority').value = '5';
-      document.getElementById('task-status-select').value = 'To Do';
-      document.getElementById('task-url').value = '';
-      document.getElementById('task-tags').value = '';
-      document.getElementById('task-desc').value = '';
-
-      const activeIdeaFilter = document.getElementById('tasks-idea-filter').value;
-      const ideaSelect = document.getElementById('task-idea');
-      if (activeIdeaFilter && activeIdeaFilter !== 'ALL' && activeIdeaFilter !== 'STANDALONE' &&
-          Array.from(ideaSelect.options).some(function (o) { return o.value === activeIdeaFilter; })) {
-        ideaSelect.value = activeIdeaFilter;
-      } else {
-        ideaSelect.value = '';
-      }
-
-      document.getElementById('task-form-heading').textContent = 'Add a New Task';
-      document.getElementById('task-submit-btn').textContent = 'Save Task';
-      document.getElementById('task-form-card').style.display = 'block';
-      const statusEl = document.getElementById('task-status');
-      statusEl.textContent = '';
-      statusEl.className = 'ideas-status';
-      document.getElementById('task-title').focus();
-    }
-
-    function startTaskEdit(task) {
-      editingTaskId = task.id;
-      populateTaskIdeaOptions();
-      document.getElementById('task-title').value = task.title || '';
-      document.getElementById('task-priority').value = String(normalizeTaskPriority(task.priority));
-      document.getElementById('task-status-select').value = normalizeTaskStatus(task.status);
-      document.getElementById('task-url').value = task.url || '';
-      document.getElementById('task-tags').value = Array.isArray(task.tags) ? task.tags.join(', ') : '';
-      document.getElementById('task-desc').value = task.description || '';
-
-      const ideaSelect = document.getElementById('task-idea');
-      const targetIdeaId = task.ideaId || '';
-      if (targetIdeaId && Array.from(ideaSelect.options).some(function (o) { return o.value === targetIdeaId; })) {
-        ideaSelect.value = targetIdeaId;
-      } else {
-        ideaSelect.value = '';
-      }
-
-      document.getElementById('task-form-heading').textContent = 'Edit Task';
-      document.getElementById('task-submit-btn').textContent = 'Update Task';
-      document.getElementById('task-form-card').style.display = 'block';
-      const statusEl = document.getElementById('task-status');
-      statusEl.textContent = '';
-      statusEl.className = 'ideas-status';
-      document.getElementById('task-form-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      document.getElementById('task-title').focus();
-    }
-
-    function cancelTaskEdit() {
-      editingTaskId = null;
-      document.getElementById('task-title').value = '';
-      document.getElementById('task-priority').value = '5';
-      document.getElementById('task-status-select').value = 'To Do';
-      document.getElementById('task-idea').value = '';
-      document.getElementById('task-url').value = '';
-      document.getElementById('task-tags').value = '';
-      document.getElementById('task-desc').value = '';
-      document.getElementById('task-form-heading').textContent = 'Add a New Task';
-      document.getElementById('task-submit-btn').textContent = 'Save Task';
-      document.getElementById('task-form-card').style.display = 'none';
-    }
-
-    function renderTasks() {
-      const grid = document.getElementById('tasks-grid');
-      if (!grid) return;
-      const ideaFilterValue = document.getElementById('tasks-idea-filter').value || 'ALL';
-      const statusFilterValue = document.getElementById('tasks-status-filter').value || 'ALL';
-      const priorityFilterValue = document.getElementById('tasks-priority-filter').value || 'ALL';
-      const sortValue = document.getElementById('tasks-sort').value || 'manual';
-      grid.innerHTML = '';
-
-      let visible = tasksList.filter(function (task) {
-        const matchesIdea = ideaFilterValue === 'ALL' ||
-          (ideaFilterValue === 'STANDALONE' ? !task.ideaId : task.ideaId === ideaFilterValue);
-        const matchesStatus = statusFilterValue === 'ALL' || normalizeTaskStatus(task.status) === statusFilterValue;
-        const matchesPriority = priorityFilterValue === 'ALL' || getTaskPriorityBand(task.priority) === priorityFilterValue;
-        return matchesIdea && matchesStatus && matchesPriority;
-      });
-
-      if (sortValue === 'priority') {
-        visible = visible.slice().sort(function (a, b) {
-          return normalizeTaskPriority(a.priority) - normalizeTaskPriority(b.priority);
-        });
-      }
-
-      if (visible.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'ideas-empty';
-        empty.textContent = tasksList.length === 0
-          ? 'No tasks saved yet. Unlock "Edit Tasks" to add your first task.'
-          : 'No tasks match the selected filters.';
-        grid.appendChild(empty);
-        return;
-      }
-
-      const allowManualReorder = sortValue === 'manual';
-
-      visible.forEach(function (task, index) {
-        const normalizedStatus = normalizeTaskStatus(task.status);
-        const priorityNum = normalizeTaskPriority(task.priority);
-        const priorityBand = getTaskPriorityBand(priorityNum);
-
-        const card = document.createElement('article');
-        card.className = 'project-card' + (normalizedStatus === 'Done' ? ' task-card-done' : '');
-
-        const top = document.createElement('div');
-
-        const meta = document.createElement('div');
-        meta.className = 'idea-card-meta';
-
-        const badges = document.createElement('div');
-        badges.className = 'idea-card-badges';
-
-        const priorityBadge = document.createElement('span');
-        priorityBadge.className = 'priority-badge priority-' + priorityBand;
-        priorityBadge.textContent = 'P' + priorityNum;
-        priorityBadge.title = 'Priority ' + priorityNum + ' of 10 (1 = Highest)';
-        badges.appendChild(priorityBadge);
-
-        const statusBadge = document.createElement('span');
-        statusBadge.className = 'status-badge ' + getTaskStatusClass(normalizedStatus);
-        statusBadge.textContent = normalizedStatus;
-        badges.appendChild(statusBadge);
-
-        if (task.ideaId) {
-          const parentTitle = resolveParentIdeaTitle_(task);
-          const ideaChip = document.createElement('button');
-          ideaChip.type = 'button';
-          ideaChip.className = 'idea-link-chip';
-          ideaChip.textContent = 'Idea: ' + parentTitle;
-          ideaChip.title = ideaFilterValue === task.ideaId
-            ? 'Showing tasks for this Idea — click to show all tasks'
-            : 'Click to filter tasks by this parent Idea';
-          ideaChip.onclick = function () {
-            const filterEl = document.getElementById('tasks-idea-filter');
-            filterEl.value = (filterEl.value === task.ideaId) ? 'ALL' : task.ideaId;
-            renderTasks();
-          };
-          badges.appendChild(ideaChip);
-        } else {
-          const standaloneChip = document.createElement('span');
-          standaloneChip.className = 'idea-link-chip standalone';
-          standaloneChip.textContent = 'Standalone';
-          badges.appendChild(standaloneChip);
-        }
-
-        const dateEl = document.createElement('span');
-        dateEl.className = 'idea-date';
-        dateEl.textContent = formatIdeaDate(task.createdAt);
-
-        meta.appendChild(badges);
-        meta.appendChild(dateEl);
-        top.appendChild(meta);
-
-        const safeTaskUrl = sanitizeHref_(task.url || '');
-        if (safeTaskUrl) {
-          const titleHeading = document.createElement('h2');
-          titleHeading.className = 'card-title-btn';
-          const link = document.createElement('a');
-          link.className = 'project-link';
-          link.href = safeTaskUrl;
-          const isInternal = safeTaskUrl.indexOf('./') === 0 || safeTaskUrl.indexOf('https://sodakdave.com') === 0;
-          link.target = isInternal ? '_self' : '_blank';
-          if (!isInternal) link.rel = 'noopener noreferrer';
-          link.textContent = task.title + ' ';
-
-          const SVG_NS = 'http://www.' + 'w3.org/2000/svg';
-          const icon = document.createElementNS(SVG_NS, 'svg');
-          icon.setAttribute('width', '15');
-          icon.setAttribute('height', '15');
-          icon.setAttribute('viewBox', '0 0 24 24');
-          icon.setAttribute('fill', 'none');
-          icon.setAttribute('stroke', 'currentColor');
-          icon.setAttribute('stroke-width', '2');
-          icon.setAttribute('stroke-linecap', 'round');
-          icon.setAttribute('stroke-linejoin', 'round');
-          icon.setAttribute('aria-hidden', 'true');
-          icon.innerHTML = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>';
-          link.appendChild(icon);
-          titleHeading.appendChild(link);
-          top.appendChild(titleHeading);
-        } else {
-          const title = document.createElement('h2');
-          title.textContent = task.title;
-          top.appendChild(title);
-        }
-
-        if (task.description) {
-          const desc = document.createElement('p');
-          desc.className = 'idea-notes';
-          desc.textContent = task.description;
-          top.appendChild(desc);
-        }
-
-        if (Array.isArray(task.tags) && task.tags.length > 0) {
-          const tagsWrap = document.createElement('div');
-          tagsWrap.className = 'tags';
-          task.tags.forEach(function (tagText) {
-            const tag = document.createElement('span');
-            tag.className = 'tag';
-            tag.textContent = tagText;
-            tagsWrap.appendChild(tag);
-          });
-          top.appendChild(tagsWrap);
-        }
-
-        const footer = document.createElement('div');
-        footer.className = 'tool-card-footer';
-
-        const actions = document.createElement('div');
-        actions.className = 'tool-card-actions';
-
-        const isDone = normalizedStatus === 'Done';
-        const canAct = canEditContent_();
-        const doneBtn = document.createElement('button');
-        doneBtn.type = 'button';
-        doneBtn.className = (isDone ? 'btn-reopen' : 'btn-complete') + (canAct ? '' : ' action-btn-guest-disabled');
-        doneBtn.textContent = isDone ? 'Reopen' : 'Mark Done';
-        if (!canAct) {
-          doneBtn.disabled = true;
-          doneBtn.setAttribute('aria-disabled', 'true');
-          doneBtn.title = 'Sign in to update tasks';
-        } else {
-          doneBtn.onclick = function () { handleToggleTaskDone(task); };
-        }
-
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'btn-edit tasks-edit-only';
-        editBtn.textContent = 'Edit';
-        editBtn.onclick = function () { startTaskEdit(task); };
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'btn-delete tasks-edit-only admin-edit-only';
-        delBtn.textContent = 'Delete';
-        delBtn.onclick = function () { handleDeleteTask(task); };
-
-        actions.appendChild(doneBtn);
-        actions.appendChild(editBtn);
-        actions.appendChild(delBtn);
-
-        if (allowManualReorder) {
-          attachReorder_(card, actions, 'tasks', task, visible, index);
-        } else {
-          card.draggable = false;
-        }
-
-        footer.appendChild(actions);
-        card.appendChild(top);
-        card.appendChild(footer);
-        grid.appendChild(card);
-      });
-    }
-
-    async function loadTasksFromApi() {
-      try {
-        const data = await callLandingApi_({ action: 'tasks_list' });
-        if (Array.isArray(data.tasks)) {
-          tasksUseLocalFallback = false;
-          tasksList = data.tasks.map(normalizeTaskItem_);
-          saveLocalTasks_(tasksList);
-          renderTasks();
-          renderIdeas();
-          return;
-        }
-      } catch (err) {
-        tasksUseLocalFallback = true;
-        console.warn('Tasks endpoint unavailable, using local storage fallback:', err);
-      }
-      tasksList = loadLocalTasks_();
-      renderTasks();
-      renderIdeas();
-    }
-
-    async function handleToggleTaskDone(task) {
-      const statusEl = document.getElementById('task-status');
-      const auth = await getAuthPayload_(false);
-      if (!auth || auth.forbidden) {
-        statusEl.textContent = 'Sign in to update tasks.';
-        statusEl.className = 'ideas-status error';
-        return;
-      }
-
-      const nextStatus = normalizeTaskStatus(task.status) === 'Done' ? 'To Do' : 'Done';
-      statusEl.textContent = nextStatus === 'Done' ? 'Marking done...' : 'Reopening task...';
-      statusEl.className = 'ideas-status';
-
-      try {
-        const data = await callLandingApi_(Object.assign({
-          action: 'tasks_update',
-          id: task.id,
-          title: task.title || '',
-          priority: String(normalizeTaskPriority(task.priority)),
-          status: nextStatus,
-          ideaId: task.ideaId || '',
-          ideaTitle: task.ideaTitle || '',
-          url: task.url || '',
-          tags: Array.isArray(task.tags) ? task.tags.join(', ') : '',
-          description: task.description || ''
-        }, auth));
-        tasksUseLocalFallback = false;
-        tasksList = Array.isArray(data.tasks) ? data.tasks.map(normalizeTaskItem_) : tasksList;
-        saveLocalTasks_(tasksList);
-        statusEl.textContent = nextStatus === 'Done' ? 'Task marked done.' : 'Task reopened.';
-        statusEl.className = 'ideas-status';
-        renderTasks();
-        renderIdeas();
-      } catch (err) {
-        if (isTasksEndpointMissingError_(err)) {
-          tasksUseLocalFallback = true;
-          tasksList = tasksList.map(function (item) {
-            if (item.id !== task.id) return item;
-            return Object.assign({}, item, { status: nextStatus });
-          });
-          saveLocalTasks_(tasksList);
-          statusEl.textContent = (nextStatus === 'Done' ? 'Task marked done locally' : 'Task reopened locally') + ' (deploy updated Code.gs to sync to cloud).';
-          statusEl.className = 'ideas-status';
-          renderTasks();
-          renderIdeas();
-          return;
-        }
-        handleApiMutationError_(err, statusEl, 'Unable to update task.');
-      }
-    }
-
-    async function handleTaskSubmit(event) {
-      event.preventDefault();
-      const titleEl = document.getElementById('task-title');
-      const ideaEl = document.getElementById('task-idea');
-      const priorityEl = document.getElementById('task-priority');
-      const statusSelectEl = document.getElementById('task-status-select');
-      const urlEl = document.getElementById('task-url');
-      const tagsEl = document.getElementById('task-tags');
-      const descEl = document.getElementById('task-desc');
-      const submitBtn = document.getElementById('task-submit-btn');
-      const statusEl = document.getElementById('task-status');
-
-      const title = String(titleEl.value || '').trim();
-      if (!title) {
-        statusEl.textContent = 'Please enter a task name.';
-        statusEl.className = 'ideas-status error';
-        return;
-      }
-
-      const auth = await getAuthPayload_(false);
-      if (!auth) {
-        statusEl.textContent = 'Sign in to save tasks.';
-        statusEl.className = 'ideas-status error';
-        return;
-      }
-      if (auth.forbidden) {
-        statusEl.textContent = 'Sign in to save tasks.';
-        statusEl.className = 'ideas-status error';
-        return;
-      }
-
-      const isEditing = Boolean(editingTaskId);
-      const targetId = editingTaskId;
-      const selectedIdeaId = String(ideaEl.value || '').trim();
-      const matchedIdea = selectedIdeaId
-        ? ideasList.find(function (i) { return i.id === selectedIdeaId; })
-        : null;
-      const selectedIdeaTitle = matchedIdea ? matchedIdea.title : '';
-      const priorityNum = normalizeTaskPriority(priorityEl.value);
-      const taskStatus = normalizeTaskStatus(statusSelectEl.value);
-      const url = String(urlEl.value || '').trim();
-      const tags = String(tagsEl.value || '');
-      const description = String(descEl.value || '').trim();
-
-      submitBtn.disabled = true;
-      statusEl.textContent = isEditing ? 'Updating...' : 'Saving...';
-      statusEl.className = 'ideas-status';
-
-      try {
-        const params = Object.assign({
-          action: isEditing ? 'tasks_update' : 'tasks_add',
-          title: title,
-          priority: String(priorityNum),
-          status: taskStatus,
-          ideaId: selectedIdeaId,
-          ideaTitle: selectedIdeaTitle,
-          url: url,
-          tags: tags,
-          description: description
-        }, auth);
-        if (isEditing) params.id = targetId;
-
-        const data = await callLandingApi_(params);
-        submitBtn.disabled = false;
-        tasksUseLocalFallback = false;
-        tasksList = Array.isArray(data.tasks) ? data.tasks.map(normalizeTaskItem_) : tasksList;
-        saveLocalTasks_(tasksList);
-        cancelTaskEdit();
-        statusEl.textContent = isEditing ? 'Task updated.' : 'Task saved.';
-        statusEl.className = 'ideas-status';
-        renderTasks();
-        renderIdeas();
-      } catch (err) {
-        submitBtn.disabled = false;
-        if (isTasksEndpointMissingError_(err)) {
-          tasksUseLocalFallback = true;
-          if (isEditing) {
-            tasksList = tasksList.map(function (item) {
-              if (item.id !== targetId) return item;
-              return normalizeTaskItem_({
-                id: item.id,
-                title: title,
-                priority: priorityNum,
-                status: taskStatus,
-                ideaId: selectedIdeaId,
-                ideaTitle: selectedIdeaTitle,
-                url: url,
-                tags: tags,
-                description: description,
-                createdAt: item.createdAt
-              });
-            });
-          } else {
-            tasksList.unshift(normalizeTaskItem_({
-              id: 'task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-              title: title,
-              priority: priorityNum,
-              status: taskStatus,
-              ideaId: selectedIdeaId,
-              ideaTitle: selectedIdeaTitle,
-              url: url,
-              tags: tags,
-              description: description,
-              createdAt: new Date().toISOString()
-            }));
-          }
-          saveLocalTasks_(tasksList);
-          cancelTaskEdit();
-          statusEl.textContent = (isEditing ? 'Task updated locally' : 'Task saved locally') + ' (deploy updated Code.gs to sync to cloud).';
-          statusEl.className = 'ideas-status';
-          renderTasks();
-          renderIdeas();
-          return;
-        }
-        handleApiMutationError_(err, statusEl, 'Unable to save task.');
-      }
-    }
-
-    async function handleDeleteTask(task) {
-      if (!(await showConfirmModal('Delete "' + task.title + '"?'))) return;
-      const statusEl = document.getElementById('task-status');
-      const auth = await getAuthPayload_(true);
-      if (!auth) {
-        statusEl.textContent = 'Sign in as Admin to delete tasks.';
-        statusEl.className = 'ideas-status error';
-        return;
-      }
-      if (auth.forbidden) {
-        statusEl.textContent = 'Forbidden: Admin access required to delete tasks.';
-        statusEl.className = 'ideas-status error';
-        return;
-      }
-
-      try {
-        const data = await callLandingApi_(Object.assign({
-          action: 'tasks_delete',
-          id: task.id
-        }, auth));
-        tasksUseLocalFallback = false;
-        tasksList = Array.isArray(data.tasks) ? data.tasks.map(normalizeTaskItem_) : tasksList;
-        saveLocalTasks_(tasksList);
-        if (editingTaskId === task.id) cancelTaskEdit();
-        statusEl.textContent = 'Task deleted.';
-        statusEl.className = 'ideas-status';
-        renderTasks();
-        renderIdeas();
-      } catch (err) {
-        if (isTasksEndpointMissingError_(err)) {
-          tasksUseLocalFallback = true;
-          tasksList = tasksList.filter(function (item) { return item.id !== task.id; });
-          saveLocalTasks_(tasksList);
-          if (editingTaskId === task.id) cancelTaskEdit();
-          statusEl.textContent = 'Task deleted locally (deploy updated Code.gs to sync to cloud).';
-          statusEl.className = 'ideas-status';
-          renderTasks();
-          renderIdeas();
-          return;
-        }
-        handleApiMutationError_(err, statusEl, 'Unable to delete task.');
       }
     }
 
@@ -6556,6 +5719,15 @@
     }
 
     let currentAppVersion = APP_VERSION;
+    let currentBuildInfo = Object.assign({
+      version: APP_VERSION,
+      buildNumber: null,
+      buildDate: '',
+      updatedAt: '',
+      commit: '',
+      branch: 'main',
+      environment: CURRENT_ENV || 'production'
+    }, APP_BUILD_INFO || {});
 
     function normalizeVersionString_(raw) {
       const cleaned = String(raw || '').trim().replace(/^v/i, '');
@@ -6568,10 +5740,125 @@
       return currentAppVersion || APP_VERSION;
     }
 
+    function formatBuildShortDate_(isoOrDate) {
+      const raw = String(isoOrDate || '').trim();
+      if (!raw) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+      const parsed = new Date(raw);
+      if (isNaN(parsed.getTime())) return raw;
+      return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatBuildDateTime_(isoOrDate) {
+      const raw = String(isoOrDate || '').trim();
+      if (!raw) return '—';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+      const parsed = new Date(raw);
+      if (isNaN(parsed.getTime())) return raw;
+      return parsed.toLocaleString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short'
+      });
+    }
+
+    function formatBuildSummaryLine_() {
+      const ver = getCurrentAppVersion_();
+      const info = currentBuildInfo || {};
+      const parts = ['v' + ver];
+      if (info.buildNumber !== null && info.buildNumber !== undefined && info.buildNumber !== '') {
+        parts.push('Build #' + info.buildNumber);
+      }
+      if (info.commit) {
+        parts.push(String(info.commit).slice(0, 7));
+      }
+      const dateStr = formatBuildShortDate_(info.buildDate || info.updatedAt);
+      if (dateStr) {
+        parts.push(dateStr);
+      }
+      if (info.branch) {
+        parts.push(String(info.branch));
+      }
+      return parts.join(' \u00B7 ');
+    }
+
     function renderAppVersion_() {
       const el = document.getElementById('app-version');
       if (el) {
-        el.textContent = 'v' + getCurrentAppVersion_();
+        el.textContent = formatBuildSummaryLine_();
+      }
+    }
+
+    function getBuildInfoEntries_() {
+      const info = currentBuildInfo || {};
+      const ver = 'v' + getCurrentAppVersion_();
+      const buildNum = (info.buildNumber !== null && info.buildNumber !== undefined && info.buildNumber !== '')
+        ? ('#' + info.buildNumber)
+        : '—';
+      const builtAt = formatBuildDateTime_(info.buildDate || info.updatedAt);
+      const commit = info.commit ? String(info.commit).slice(0, 7) : 'Local / Uncommitted';
+      const branch = info.branch ? String(info.branch) : 'main';
+      const env = info.environment ? String(info.environment) : (CURRENT_ENV || 'production');
+      return [
+        { label: 'Version', value: ver },
+        { label: 'Build', value: buildNum },
+        { label: 'Built', value: builtAt },
+        { label: 'Commit', value: commit },
+        { label: 'Branch', value: branch },
+        { label: 'Environment', value: env }
+      ];
+    }
+
+    function openBuildInfoModal() {
+      const modal = document.getElementById('build-info-modal');
+      const grid = document.getElementById('build-info-grid');
+      const statusEl = document.getElementById('build-info-status');
+      if (!modal || !grid) return;
+
+      grid.innerHTML = '';
+      getBuildInfoEntries_().forEach(function (entry) {
+        const labelEl = document.createElement('div');
+        labelEl.className = 'build-info-label';
+        labelEl.textContent = entry.label;
+        const valEl = document.createElement('div');
+        valEl.className = 'build-info-value';
+        valEl.textContent = entry.value;
+        grid.appendChild(labelEl);
+        grid.appendChild(valEl);
+      });
+
+      if (statusEl) {
+        statusEl.textContent = '';
+        statusEl.className = 'ideas-status';
+      }
+      modal.classList.add('open');
+    }
+
+    function closeBuildInfoModal() {
+      const modal = document.getElementById('build-info-modal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    async function copyBuildInfo_() {
+      const statusEl = document.getElementById('build-info-status');
+      const text = getBuildInfoEntries_()
+        .map(function (entry) { return entry.label + ': ' + entry.value; })
+        .join('\n');
+      let copied = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch (e) {}
+      if (statusEl) {
+        statusEl.textContent = copied
+          ? 'Build information copied to clipboard.'
+          : 'Unable to copy in this browser.';
+        statusEl.className = copied ? 'ideas-status' : 'ideas-status error';
       }
     }
 
@@ -6774,10 +6061,12 @@
       versionModalUnlocked = true;
       const modal = document.getElementById('version-modal');
       const curEl = document.getElementById('version-modal-current');
+      const buildMetaEl = document.getElementById('version-modal-build-meta');
       const input = document.getElementById('version-input');
       const statusEl = document.getElementById('version-modal-status');
       const cur = getCurrentAppVersion_();
       if (curEl) curEl.textContent = 'Current footer version: v' + cur;
+      if (buildMetaEl) buildMetaEl.textContent = formatBuildSummaryLine_();
       const patchEl = document.getElementById('version-preview-patch');
       const minorEl = document.getElementById('version-preview-minor');
       const majorEl = document.getElementById('version-preview-major');
@@ -6841,6 +6130,11 @@
       }
 
       currentAppVersion = normalized;
+      currentBuildInfo = Object.assign({}, currentBuildInfo, {
+        version: normalized,
+        buildDate: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      });
       try {
         localStorage.setItem(APP_VERSION_LOCAL_KEY, normalized);
       } catch (e) {}
@@ -6886,6 +6180,7 @@
       } catch (e) {}
 
       currentAppVersion = bestVersion;
+      currentBuildInfo = Object.assign({}, currentBuildInfo, { version: bestVersion });
       renderAppVersion_();
       renderAuthHeader_();
 
@@ -6894,13 +6189,24 @@
         if (res.ok) {
           const json = await res.json();
           const fileVer = normalizeVersionString_(json && json.version);
-          if (fileVer && compareVersions_(fileVer, bestVersion) > 0) {
+          if (json && typeof json === 'object') {
+            currentBuildInfo = Object.assign({}, currentBuildInfo, {
+              buildNumber: json.buildNumber !== undefined ? json.buildNumber : currentBuildInfo.buildNumber,
+              buildDate: json.buildDate || currentBuildInfo.buildDate,
+              updatedAt: json.updatedAt || currentBuildInfo.updatedAt,
+              commit: json.commit !== undefined ? json.commit : currentBuildInfo.commit,
+              branch: json.branch || currentBuildInfo.branch,
+              environment: json.environment || currentBuildInfo.environment
+            });
+          }
+          if (fileVer && compareVersions_(fileVer, bestVersion) >= 0) {
             bestVersion = fileVer;
             currentAppVersion = bestVersion;
+            currentBuildInfo.version = bestVersion;
             try { localStorage.setItem(APP_VERSION_LOCAL_KEY, bestVersion); } catch (e) {}
-            renderAppVersion_();
-            renderAuthHeader_();
           }
+          renderAppVersion_();
+          renderAuthHeader_();
         }
       } catch (e) {}
 
@@ -6910,6 +6216,7 @@
         if (remoteVer && compareVersions_(remoteVer, bestVersion) > 0) {
           bestVersion = remoteVer;
           currentAppVersion = bestVersion;
+          currentBuildInfo = Object.assign({}, currentBuildInfo, { version: bestVersion });
           try { localStorage.setItem(APP_VERSION_LOCAL_KEY, bestVersion); } catch (e) {}
           renderAppVersion_();
           renderAuthHeader_();
@@ -6931,6 +6238,10 @@
         if (versionModal && versionModal.classList.contains('open')) {
           closeVersionModal();
         }
+        const buildModal = document.getElementById('build-info-modal');
+        if (buildModal && buildModal.classList.contains('open')) {
+          closeBuildInfoModal();
+        }
       }
     });
 
@@ -6938,10 +6249,9 @@
     renderAppVersion_();
     loadClientSession_();
     populateIdeaProjectOptions();
-    populateTaskIdeaOptions();
     applyAuthUiState_();
     const initialHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-    const initialView = ['home', 'projects', 'tools', 'ideas', 'tasks', 'help'].indexOf(initialHash) !== -1 ? initialHash : 'home';
+    const initialView = ['home', 'projects', 'tools', 'ideas', 'help'].indexOf(initialHash) !== -1 ? initialHash : 'home';
     showView(initialView);
     revalidateSessionOnLoad_();
     fetchAuthUsers_();
@@ -6949,7 +6259,6 @@
     loadProjectsFromApi();
     loadToolsFromApi();
     loadIdeasFromApi();
-    loadTasksFromApi();
   </script>
 </body>
 </html>

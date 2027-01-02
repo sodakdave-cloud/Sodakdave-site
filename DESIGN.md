@@ -2,7 +2,7 @@
 
 **Project:** `sodakdave.com` (`sodakdave-cloud/Sodakdave-site`)  
 **Owner:** Dave Butterfield  
-**Purpose:** Central personal project hub for live web apps, developer tools, project ideas, actionable tasks, and technical documentation (including the Thor XG32 RV Solar manual and links to companion apps like ClearWater Dosing).
+**Purpose:** Central personal project hub for live web apps, developer tools, project ideas with AI Instructions generation, and technical documentation (including the Thor XG32 RV Solar manual and links to companion apps like ClearWater Dosing).
 
 ---
 
@@ -15,31 +15,37 @@
 |                           Browser Client                                |
 |                                                                         |
 |  /index.html                  Main Hub SPA (#home|#projects|#tools|     |
-|                               #ideas|#tasks|#help)                      |
+|                               #ideas|#help)                             |
 |  /RvSolar.html                Thor XG32 RV Solar Master Manual (Rev 13) |
 |  /DESIGN.md                   Live design doc rendered in Help tab      |
+|  /version.json                Build & version metadata (auto-bumped)    |
 |                                                                         |
 |  Client Storage (isolated under sodakdave prefix):                      |
 |   - sessionStorage['sodakdave_editor_session_v1'] (tab session token)   |
 |   - cookie['sodakdave_editor_device_v1'] (30-day remembered device)     |
-|   - localStorage['sodakdave_tasks_local_v1']  (Tasks offline fallback)  |
+|   - localStorage['sodakdave_user_avatars_v1'] (avatar photo cache)      |
+|   - localStorage['sodakdave_app_version_v1'] (footer version cache)     |
+|   - localStorage['sodakdave_ideas_status_local_v1'] (status fallback)   |
+|   - localStorage['sodakdave_ideas_ai_local_v1'] (AI flag fallback)      |
 +-------------------+-----------------------------------+-----------------+
-                    | Static HTML/CSS/JS/MD             | HTTPS GET JSON
+                    | Static HTML/CSS/JS/MD/JSON        | HTTPS GET/POST JSON
                     v                                   v
 +---------------------------------------+   +-----------------------------+
-| Hosting Layer                         |   | Google Apps Script Backend  |
+| Hosting & Automation Layer            |   | Google Apps Script Backend  |
 | - Production: GitHub Pages            |   |                             |
 |   (sodakdave.com via /CNAME)          |   | Hub API (Code.gs)           |
-| - Preview/Dev: Express (server.js)    |   |  - Script Properties Store  |
-|   Port 3000, blocks internal files    |   |  - LockService mutex        |
+| - CI: GitHub Actions auto-bump        |   |  - Script Properties Store  |
+|   (.github/workflows/bump-version.yml)|   |  - LockService mutex        |
+| - Preview/Dev: Express (server.js)    |   |  - doGet + doPost(saveAvatar|
+|   Port 3000, blocks internal files    |   |    text/plain CORS-free)    |
 +---------------------------------------+   +-----------------------------+
 ```
 
 ### Architectural Principles
 - **Zero frontend build step:** Plain semantic HTML, CSS custom properties, and vanilla ES2017+ JavaScript in single-file entry points for instant deployment on GitHub Pages.
-- **No browser-native blocking dialogs:** All authentication and confirmation flows use custom Promise-based HTML modals (`#auth-modal`, `#confirm-modal`) so editing works identically in standalone browsers and sandboxed iframes.
-- **Progressive cloud persistence:** Lists load from Google Apps Script on startup, seed sensible defaults for Projects and Tools if offline, and fall back transparently to `localStorage` for Tasks until updated `Code.gs` handlers are deployed.
-- **Isolated named-user & role-based security:** Public read-only Guest access with per-user salted hashed passwords, 30-day opaque server-hashed session tokens, and server-side role enforcement (`admin` vs `member`), isolated under the `sodakdave` prefix.
+- **No browser-native blocking dialogs:** All authentication, confirmation, project picker, AI instructions, version management, admin re-auth, and build info flows use custom HTML modals (`#auth-modal`, `#confirm-modal`, `#ai-project-picker-modal`, `#ai-instructions-modal`, `#version-modal`, `#admin-reauth-modal`, `#build-info-modal`) so everything works identically in standalone browsers and sandboxed iframes.
+- **Progressive cloud persistence:** Lists, avatars, and app version load from Google Apps Script on startup, seed sensible defaults for Projects and Tools if offline, and preserve local fallbacks for Ideas status/AI flags until updated `Code.gs` handlers are deployed.
+- **Isolated named-user & role-based security:** Public read-only Guest access with per-user salted hashed passwords, 30-day opaque server-hashed session tokens, server-side role enforcement (`admin` vs `member`), and secondary admin password re-verification for version changes—isolated under the `sodakdave` prefix.
 
 ---
 
@@ -47,14 +53,17 @@
 
 | Path | Role |
 |---|---|
-| `/index.html` | Production main hub SPA (`Home`, `Projects`, `Tools`, `Ideas`, `Tasks`, `Help`). |
+| `/index.html` | Production main hub SPA (`Home`, `Projects`, `Tools`, `Ideas`, `Help`). |
 | `/DESIGN.md` | System & software design document rendered live inside the Help → Design Docs tab. |
 | `/RvSolar.html` | Revision 13 Thor XG32 RV Electrical & Solar Master Manual & Google Drive binder hub. |
-| `/Code.gs` | Google Apps Script backend (`doGet` JSON API + legacy `HtmlService` fallback). |
+| `/version.json` | Canonical version and build metadata (`version`, `buildNumber`, `buildDate`, `updatedAt`, `commit`, `branch`, `environment`). |
+| `/scripts/bump-version.mjs` | Node script that bumps `patch` / `minor` / `major` / `date` versions, records git commit/branch/build timestamp, and syncs `version.json`, `package.json`, and `index.html`. |
+| `/.github/workflows/bump-version.yml` | GitHub Action that automatically increments the patch version and build number on every push to `main` (skipping bot/release commits). |
+| `/Code.gs` | Google Apps Script backend (`doGet` + `doPost` JSON API + legacy `HtmlService` fallback). |
 | `/Landing.html` | Legacy Apps Script HTML template rendered when `Code.gs` is opened directly without `?action=`. |
 | `/appsscript.json` | Apps Script manifest (V8 runtime, `America/Los_Angeles`, `ANYONE_ANONYMOUS` web app). |
 | `/server.js` | Express static server (`0.0.0.0:3000`) for local/AI Studio preview with sensitive-file blocklist. |
-| `/package.json` | Node ESM manifest (`express`, `dev`/`start`: `node server.js`, `build`/`lint`: `node --check server.js`). |
+| `/package.json` | Node ESM manifest (`express`, `dev`/`start`, `build`/`lint`, `version:patch|minor|major|date`). |
 | `/CNAME` | GitHub Pages custom domain binding (`sodakdave.com`). |
 | `/metadata.json` | AI Studio applet metadata. |
 
@@ -68,15 +77,14 @@ Serves static files from the repository root while returning HTTP `404` for inte
 ## 3. Pages, Views & Routing
 
 ### 3.1 Main Hub (`/index.html`)
-Uses client-side view switching (`showView(viewName)`) with URL hash initialization (`#home`, `#projects`, `#tools`, `#ideas`, `#tasks`, `#help`).
+Uses client-side view switching (`showView(viewName)`) with URL hash initialization (`#home`, `#projects`, `#tools`, `#ideas`, `#help`).
 
 | View | Section ID | Nav Button | Purpose |
 |---|---|---|---|
-| **Home** | `#view-home` | `#nav-home` | Hero summary with primary CTAs to Projects, Tools, Ideas, and Tasks. |
+| **Home** | `#view-home` | `#nav-home` | Hero summary with primary CTAs to Projects, Tools, and Ideas. |
 | **Projects** | `#view-projects` | `#nav-projects` | Editable/reorderable portfolio cards (ClearWater Dosing, Heirloom, Thor XG32 RV Solar, etc.). |
 | **Tools** | `#view-tools` | `#nav-tools` | Editable/reorderable quick-launch links (Google AI, Apps Script, AI Studio, Drive, GitHub). |
-| **Ideas** | `#view-ideas` | `#nav-ideas` | Backlog of project ideas filterable by Project, Priority (`High`/`Medium`/`Low`), and Status (`Open`/`Completed`), with one-click Mark Complete / Reopen and linked child-task counts. |
-| **Tasks** | `#view-tasks` | `#nav-tasks` | Actionable task manager with numeric `1–10` priority, status tracking, parent Idea linking, filtering, sorting, and reordering. |
+| **Ideas** | `#view-ideas` | `#nav-ideas` | Single-column backlog of project ideas with inline Project, Priority, Status, and AI controls, rich filters, and priority-sorted AI Instructions generation. |
 | **Help** | `#view-help` | `#nav-help` | Quick Guide cards plus a live Design Docs viewer that loads `/DESIGN.md` and fetches companion repo docs directly from GitHub Pages. |
 
 #### Special URL Resolution Rules (`resolveItemUrl_`)
@@ -104,24 +112,12 @@ Uses client-side view switching (`showView(viewName)`) with URL hash initializat
 ### 4.1 Entity Relationship Diagram
 
 ```text
-+-------------------+          1 : 0..N (optional)          +-------------------+
++-------------------+          1 : 0..N                     +-------------------+
 |      Project      | ------------------------------------> |       Idea        |
 | (matched by title)|                                       |  id, project,     |
 +-------------------+                                       |  priority, title, |
-                                                            |  notes            |
-                                                            +---------+---------+
-                                                                      |
-                                                                      | 1 : 0..N (optional;
-                                                                      | standalone tasks
-                                                                      | have ideaId = "")
-                                                                      v
-                                                            +-------------------+
-                                                            |       Task        |
-                                                            |  id, title,       |
-                                                            |  priority (1-10), |
-                                                            |  status, ideaId,  |
-                                                            |  ideaTitle, url,  |
-                                                            |  tags, description|
+                                                            |  notes, status,   |
+                                                            |  completed, ai    |
                                                             +-------------------+
 
 +-------------------+
@@ -150,76 +146,70 @@ Uses client-side view switching (`showView(viewName)`) with URL hash initializat
   "priority": "High",
   "title": "Add LSI target alerts",
   "notes": "Notify when LSI drifts outside -0.3 to +0.3",
+  "status": "Open",
   "completed": false,
   "completedAt": "",
+  "ai": true,
   "createdAt": "2026-01-15T18:00:00.000Z"
 }
 ```
-- `priority`: `"High" | "Medium" | "Low"` (defaults to `"Medium"`).
-- `completed`: Boolean indicating whether the idea is completed (`completedAt` stores the ISO timestamp when marked complete). Falls back to `localStorage['sodakdave_ideas_completed_local_v1']` if the live Apps Script `update` endpoint has not yet been updated to persist `completed`.
-- `project`: Selected from live `projectsList` titles plus `"General / New Project"` / `"Future Project"`.
+- `project`: Required on creation (form defaults to blank `Select project...`), populated from live `projectsList` titles plus `"Future Project"`. Editable inline from each Idea card.
+- `priority`: `"High" | "Medium" | "Low"` (defaults to `"Medium"`). Editable inline from each Idea card.
+- `status`: `"Open" | "In Progress" | "Completed"` (defaults to `"Open"`, mirrored with boolean `completed` and ISO `completedAt`). Editable inline via card status radio buttons; falls back to `localStorage['sodakdave_ideas_status_local_v1']` if `Code.gs` has not been redeployed.
+- `ai`: Boolean indicating whether the idea is tagged for AI workflows (defaults to `true` for new/active ideas). Editable inline via card **AI** checkbox; falls back to `localStorage['sodakdave_ideas_ai_local_v1']`.
 
-#### Task
+#### Build Info (`/version.json`)
 ```json
 {
-  "id": "task_1710000000000_cd34",
-  "title": "Wire DC-DC umbilical",
-  "description": "Route 22-ft Anderson SB175 harness with 150A fuse.",
-  "priority": 2,
-  "status": "In Progress",
-  "ideaId": "idea_1710000000000_ab12",
-  "ideaTitle": "Trailer power integration",
-  "url": "https://...",
-  "tags": ["Hardware", "Solar"],
-  "createdAt": "2026-01-16T02:30:00.000Z"
+  "version": "1.1.2",
+  "buildNumber": 3,
+  "buildDate": "2027-01-02T05:08:43Z",
+  "updatedAt": "2027-01-02",
+  "commit": "a1b2c3d",
+  "branch": "main",
+  "environment": "production"
 }
 ```
-- `priority`: Integer clamped to `1..10` (`1 = Highest`, `10 = Lowest`, default `5`).
-  - **High band (`1–3`):** Red badge (`#fee2e2` / `#b91c1c`)
-  - **Medium band (`4–7`):** Amber badge (`#fef3c7` / `#b45309`)
-  - **Low band (`8–10`):** Slate badge (`#e2e8f0` / `#475569`)
-- `status`: `"To Do" | "In Progress" | "Done"` (default `"To Do"`).
-- `ideaId` / `ideaTitle`:
-  - Empty string (`""`) denotes an **independent (standalone)** task.
-  - Non-empty `ideaId` links the task to a parent Idea; `ideaTitle` is stored as a snapshot fallback if the parent Idea is later deleted, while live rendering resolves the current title from `ideasList` first.
 
 ---
 
 ## 5. Interactive Workflows & Shared Edit Architecture
 
-Projects, Tools, Ideas, and Tasks share a unified client-side edit pattern designed for easy reuse across companion apps (such as ClearWater Dosing).
+Projects, Tools, and Ideas share a unified client-side edit pattern designed for easy reuse across companion apps (such as ClearWater Dosing).
 
-### 5.1 Named-User Authentication & Role Enforcement
+### 5.1 Named-User Authentication, Avatars & Role Enforcement
 1. **Named Accounts & First Sign-In Setup:** Named accounts are defined in `AUTH_DEFAULT_USERS` (currently `Dave` as `admin`) with zero pre-configured passwords. Opening `#auth-modal` calls `getAuthUsers` (returning only `{ name, role, hasPassword }` and `setupCodeRequired`). Accounts with `hasPassword === false` display a **Set up** badge and switch the modal into First Sign-In mode (`setInitialPassword`), optionally requiring `FIRST_SIGNIN_CODE`.
 2. **Mobile-First Password Manager Isolation:** The modal uses large touch targets, user-picker chips, auto-focus on open and chip switches, and a visually hidden read-only `name="username" autocomplete="username"` input bound to `sodakdave-<lowercase-username>` so iOS Keychain, Safari, and Chrome save passwords separately per project.
 3. **Session & Remembered Device Persistence:** On sign-in, the server issues a 64-character opaque 30-day token and stores only its SHA-256 hash. Client tab sessions are stored in `sessionStorage['sodakdave_editor_session_v1']`; when **Stay signed in on this device (30 days)** is checked, the token payload is also stored in a `SameSite=Strict` cookie named `sodakdave_editor_device_v1` (with `; Secure` on HTTPS). Raw passwords are never stored in cookies or `localStorage`. On app load, any stored token is silently revalidated via `authCheck({ token })`; Sign Out calls `revokeSession({ token })` and clears client storage.
-4. **Role UI Rules & Admin Preview Mode:**
-   - **Guest (signed out):** Read-only. All Edit toggles and admin/raw doc links are hidden; card completion buttons (`Mark Complete` / `Mark Done`) are rendered disabled and grayed out (`disabled`, `aria-disabled="true"`, `pointer-events: none`, grayscale).
-   - **Member (standard user):** Can add/edit/complete Ideas and Tasks, but cannot see admin-only controls (Edit Projects, Edit Tools, Delete, Reorder, or raw doc links).
-   - **Admin:** Full access across all sections, plus **Preview as Non-Admin** and **Preview as Guest** toggles inside the header user menu (with a top preview banner) to test role restrictions without signing out.
-5. **Error Separation:** `401 Unauthorized` / expired sessions clear client state and prompt Sign In, while `403 Forbidden: Admin access required.` keeps the user signed in and surfaces a permission message.
+4. **Header Avatar & Photo Sync:** Signed-in users get a circular header avatar trigger displaying their uploaded photo (or initial). Uploading a photo crops/resizes it to a compact JPEG (`<= 7200` chars), caches it in `localStorage['sodakdave_user_avatars_v1']`, and syncs it via `doPost` `saveAvatar` (`Content-Type: text/plain;charset=utf-8` to avoid CORS preflight) and `doGet` `getAvatar`.
+5. **Role UI Rules & Admin Preview Mode:**
+   - **Guest (signed out):** Read-only. All Edit toggles and admin/raw doc links are hidden; inline Idea controls (Project, Priority, Status radios, AI checkbox) are disabled and grayed out (`disabled`, `aria-disabled="true"`, `pointer-events: none`, grayscale).
+   - **Member (standard user):** Can add/edit/update Ideas, but cannot see admin-only controls (Edit Projects, Edit Tools, Delete, Reorder, Manage Version, or raw doc links).
+   - **Admin:** Full access across all sections, automatic Edit Mode when opening `#ideas` (with **Done Editing** exiting normally), **Manage Version** in the avatar menu, and **Preview as Non-Admin** / **Preview as Guest** toggles (with a top preview banner).
+6. **Error Separation:** `401 Unauthorized` / expired sessions clear client state and prompt Sign In, while `403 Forbidden: Admin access required.` keeps the user signed in and surfaces a permission message.
 
-### 5.2 Unified Add / Edit / Delete Flow
-- A single collapsible form card (`#<section>-form-card`) handles both creation (`editing<Entity>Id === null`) and editing (`editing<Entity>Id !== null`).
+### 5.2 Unified Add / Edit / Delete & Reordering
+- A single collapsible form card (`#<section>-form-card`) handles both creation (`editing<Entity>Id === null`) and editing (`editing<Entity>Id !== null`). On Ideas, **Delete Idea** lives inside the Edit Idea form (Admin-only).
 - Deleting any item triggers the non-blocking Promise modal `showConfirmModal(message)` before issuing the API mutation.
+- **Optimistic Drag-and-Drop & Button Reordering:** Managed centrally via `reorderKinds_` and `attachReorder_` for Projects, Tools, and Ideas. Supports HTML5 drag-and-drop and accessible `↑` / `↓` buttons with instant optimistic UI updates and automatic rollback on backend error.
 
-### 5.3 Optimistic Drag-and-Drop & Button Reordering
-Managed centrally via `reorderKinds_` and `attachReorder_`:
-- Supports both HTML5 drag-and-drop (`draggable` cards with `.dragging` / `.drag-over` states) and accessible `↑` / `↓` buttons.
-- **Optimistic update:** Splices the in-memory array and re-renders immediately, then sends `<kind>_reorder` with comma-separated `ids`.
-- **Rollback:** If the backend rejects the reorder, the previous array snapshot is restored and re-rendered with an error message.
-- **Tasks caveat:** Manual drag/arrow reordering is enabled when `Sort` is set to **Manual Order**; switching to **Priority (1 → 10)** sorts dynamically by numeric priority (with manual order as tie-breaker) and disables manual reorder controls.
+### 5.3 Ideas Filtering & AI Instructions Workflow
+1. **Filters:** Saved Ideas filter by **Project**, **Priority** (`All`, `High`, `Medium`, `Low`), **Status** (`Not Completed` default, `All Statuses`, `Open`, `In Progress`, `Completed`), and **Show AI** checkbox.
+2. **Manual Selection:** Each Idea card includes a **Select** checkbox (`selectedIdeaIdsForAi` Set) driving the **AI Instructions** button (which displays the selected count when `> 0`).
+3. **Empty Selection Helper:** Clicking **AI Instructions** with 0 ideas selected prompts via `showConfirmModal` to **Select All** currently visible filtered ideas.
+4. **Single vs. Multi-Project Handling:**
+   - If all selected ideas belong to **1 project** (case- and whitespace-normalized), instructions generate immediately without asking.
+   - If selected ideas span **more than 1 project**, `#ai-project-picker-modal` lists each project with its selected idea count and generates instructions only for the chosen project (updating card checkboxes to match the exact included ideas).
+5. **Formatting & Priority Sorting:** Ideas are sorted `High → Medium → Low`. Each item uses its **Details / Notes** when present, falling back to **Idea Title** only if Details / Notes is empty.
+6. **Deferred Copy & Status Move (`#ai-instructions-modal`):**
+   - Opening the modal previews the instructions without automatically copying or mutating statuses.
+   - Clicking **Copy/Move/Close** copies the text to the clipboard, moves the included ideas to **In Progress**, unchecks all Ideas cards, and closes the modal.
+   - Clicking **Cancel** (or backdrop/Escape) unchecks selected ideas and closes without modifying statuses.
 
-### 5.4 Idea ↔ Task Cross-Navigation
-- Each Idea card computes the number of linked tasks (`tasksList.filter(t => t.ideaId === idea.id).length`) and renders a clickable **`N Task(s)`** pill button (or `Tasks (0)` when editing) that calls `openTasksForIdea(idea.id)` — switching to the Tasks view filtered to that Idea.
-- Opening `+ Add New` on the Tasks page while filtered to a specific parent Idea automatically pre-selects that Idea in the `Parent Idea` dropdown.
-- Clicking a Task's `Idea: <Title>` chip jumps to the Ideas view.
-
-### 5.5 Tasks Local Fallback Mechanism
-Because the live Apps Script deployment may lag behind repo edits to `Code.gs`:
-- Every `tasks_*` request (`tasks_list`, `tasks_add`, `tasks_update`, `tasks_delete`, `tasks_reorder`) tries the live Apps Script API first.
-- If the request fails with a missing-endpoint or CORS HTML-fallback error (`isTasksEndpointMissingError_`: matches `Failed to fetch`, `Load failed`, `NetworkError`, `Unexpected token`, `JSON`, `Unknown action`, or `SyntaxError`/`TypeError` — **never** swallowing `Unauthorized`/`passcode` errors), the client transparently persists to `localStorage['sodakdave_tasks_local_v1']` and displays a subtle status hint to deploy updated `Code.gs`.
-- Owner passcode verification still runs against the live `verify_passcode` endpoint before edit mode unlocks.
+### 5.4 Version Management & Full Build Information
+- **Footer Build Summary & Modal:** The footer renders a clickable button (`#app-version`) showing `v<version> · Build #<n> · [commit] · <date> · <branch>`. Clicking it opens `#build-info-modal` with Version, Build, Built timestamp, Commit, Branch, Environment, and a **Copy Build Info** button.
+- **Password-Protected Manage Version (Admin-Only):** Selecting **Manage Version** in the header avatar menu always triggers `#admin-reauth-modal`, requiring the signed-in admin to re-enter their password (verified live via `authCheck` / `verify_passcode`) before unlocking `#version-modal`. The modal offers `+ Patch`, `+ Minor`, `+ Major`, `Date Build`, and custom version input, saving locally and syncing via `saveVersion`.
+- **Automatic GitHub Bumping & Numeric Resolution:** `.github/workflows/bump-version.yml` runs `node scripts/bump-version.mjs patch` on every push to `main` (skipping bot/release commits) to increment the patch version and build number and record the commit SHA, branch, and UTC build timestamp. On load, `loadAppVersion_()` compares versions numerically across `index.html`, `version.json` (`cache: 'no-store'`), `localStorage`, and `Code.gs` (`getVersion`) so newly pushed versions always supersede older cached values.
 
 ---
 
@@ -233,7 +223,7 @@ Because the live Apps Script deployment may lag behind repo edits to `Code.gs`:
 
 *(For ClearWater Dosing's live GAS endpoint, camelCase JSON actions, and pool calibration specs, see ClearWater's own [gas-api-contract.md](https://sodakdave-cloud.github.io/ClearWater-Dosing-App/docs/gas-api-contract.md) and [pool-chemistry-spec.md](https://sodakdave-cloud.github.io/ClearWater-Dosing-App/docs/pool-chemistry-spec.md), also selectable directly in **Help → Design Docs**.)*
 
-### 6.2 Hub API Actions (`GET` with Query Parameters)
+### 6.2 Hub API Actions (`GET` with Query Parameters, plus `POST` for Avatar Upload)
 
 All responses use JSON envelopes: `{ "ok": true, ... }` or `{ "ok": false, "code": 401|403|400, "error": "..." }`.  
 Every request includes `env=production`. Mutating actions authenticate via `token` (preferred) or `user`+`passcode` through `resolveAuthCaller_` (standard writes) or `requireAdminCaller_` (`403` admin-only enforcement), acquiring `LockService.getScriptLock()` (`10000 ms` timeout) around Script Properties reads/writes.
@@ -245,24 +235,26 @@ Every request includes `env=production`. Mutating actions authenticate via `toke
 | | `authCheck` | Credentials or token | `token` OR `user, passcode, remember` | `{ ok: true, editor, role, [token], expiresAt }` |
 | | `revokeSession` | Token | `token` | `{ ok: true }` |
 | | `verify_passcode` | Legacy / fallback | `passcode` or `token` | `{ ok: true, editor, role }` |
+| **Profile & Version** | `getAvatar` | Public | `user` | `{ ok: true, user, avatarUrl }` |
+| | `saveAvatar` (`POST`) | Authenticated (`resolveAuthCaller_`) | JSON body (`text/plain`): `action, token, avatarUrl` | `{ ok: true, user, avatarUrl }` |
+| | `getVersion` | Public | — | `{ ok: true, version }` |
+| | `saveVersion` | Admin (`requireAdminCaller_`) | `version, token` | `{ ok: true, version }` |
 | **Projects** | `projects_list` | Public | — | `{ ok: true, projects: Project[] }` |
 | | `projects_add` / `projects_update` / `projects_delete` / `projects_reorder` | Admin (`requireAdminCaller_`) | Item fields + `token` | `{ ok: true, projects: Project[] }` |
 | **Tools** | `tools_list` | Public | — | `{ ok: true, tools: Tool[] }` |
 | | `tools_add` / `tools_update` / `tools_delete` / `tools_reorder` | Admin (`requireAdminCaller_`) | Item fields + `token` | `{ ok: true, tools: Tool[] }` |
 | **Ideas** | `list` | Public | — | `{ ok: true, ideas: Idea[] }` |
-| | `add` / `update` | Authenticated (`resolveAuthCaller_`) | `project, priority, title, notes, completed, token` | `{ ok: true, ideas: Idea[] }` |
+| | `add` / `update` | Authenticated (`resolveAuthCaller_`) | `project, priority, title, notes, status, completed, ai, token` | `{ ok: true, ideas: Idea[] }` |
 | | `delete` / `ideas_reorder` | Admin (`requireAdminCaller_`) | `id` or `ids` (CSV) + `token` | `{ ok: true, ideas: Idea[] }` |
-| **Tasks** | `tasks_list` | Public | — | `{ ok: true, tasks: Task[] }` |
-| | `tasks_add` / `tasks_update` | Authenticated (`resolveAuthCaller_`) | Task fields + `token` | `{ ok: true, tasks: Task[] }` |
-| | `tasks_delete` / `tasks_reorder` | Admin (`requireAdminCaller_`) | `id` or `ids` (CSV) + `token` | `{ ok: true, tasks: Task[] }` |
 
 ### 6.3 Script Properties Keys (`/Code.gs`)
 - `SODAKDAVE_AUTH_USERS_V1` — JSON map of named user accounts (`name`, `role`, per-user random `salt`, iterated salted SHA-256 `passwordHash`, `passwordSetAt`).
 - `SODAKDAVE_AUTH_SESSIONS_V1` — JSON map of active session SHA-256 token hashes (`editor`, `role`, `createdAtMs`, `expiresAtMs`), pruned on write.
+- `SODAKDAVE_AVATAR_<USER>` — Compact JPEG data URL (`<= 7200` chars) for a named user's avatar photo.
+- `SODAKDAVE_APP_VERSION` — Latest manually saved footer version string.
 - `FIRST_SIGNIN_CODE` *(optional)* — If set in Script Properties, required during first-sign-in password setup (`constantTimeEquals_`).
 - `IDEA_PASSCODE` *(legacy fallback)* — Preserved for backwards compatibility during rollout.
 - `PROJECT_IDEAS` — JSON array of saved Ideas.
-- `PROJECT_TASKS` — JSON array of saved Tasks.
 - **Maintenance helper:** Run `resetUserPassword('Dave')` directly in the Apps Script editor to clear a user's salt & password hash and revoke all active sessions for that user.
 - *(Live deployment also maintains Script Properties for Projects and Tools. Once `CUSTOM_PROJECTS_SEEDED` is `'true'`, `getProjects(env)` reads from Script Properties rather than the hardcoded `PROJECTS` array, so live card URL changes should be made through **Edit Projects** in the web app UI.)*
 
@@ -286,11 +278,10 @@ Every request includes `env=production`. Mutating actions authenticate via `toke
 - **Typography:** System UI stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`), `1.6` body line-height.
 - **Container:** `max-width: 960px` centered main column.
 - **Buttons:** Centered text (`justify-content: center; text-align: center`) across all primary, secondary, nav, modal, and card buttons. Card title links on Projects & Tools span `width: 100%`.
-- **Grid:** Responsive auto-fill card grid (`repeat(auto-fill, minmax(280px, 1fr))` / single-column stack on narrow viewports).
-- **Status Badges (Tasks):**
-  - `To Do`: Cool neutral slate
-  - `In Progress`: Sky blue
-  - `Done`: Emerald green
+- **Grids:** Responsive auto-fill card grid (`repeat(auto-fill, minmax(280px, 1fr))`) for Projects and Tools; single-column full-width card layout for Ideas (`#ideas-grid`).
+- **Idea Priority & Status Styling:**
+  - `High` (Red), `Medium` (Amber), `Low` (Slate)
+  - `Open` (Neutral), `In Progress` (Sky blue), `Completed` (Emerald green, struck-through title)
 
 ---
 
@@ -298,24 +289,28 @@ Every request includes `env=production`. Mutating actions authenticate via `toke
 
 ### Production (GitHub Pages — Single Environment)
 1. Preview UI changes locally or in AI Studio (`server.js`).
-2. Push static changes (`index.html`, `RvSolar.html`, `DESIGN.md`, etc.) to the default branch of `sodakdave-cloud/Sodakdave-site`.
-3. GitHub Pages automatically publishes to `https://sodakdave.com` using `/CNAME`.
+2. Push static changes (`index.html`, `RvSolar.html`, `DESIGN.md`, etc.) to `main` on `sodakdave-cloud/Sodakdave-site`.
+3. `.github/workflows/bump-version.yml` automatically bumps the patch version and build number in `version.json`, `package.json`, and `index.html`, commits with `[skip ci]`, and pushes back to `main`.
+4. GitHub Pages automatically publishes to `https://sodakdave.com` using `/CNAME`.
 
 ### Backend (Google Apps Script)
 1. Update `Code.gs` in the Google Apps Script project bound to deployment `AKfycbwTQN2XN4GzrHA-j9fJMpUsLgOFoSvSarRpkx5nwfBdbklegKOpNQ6xoTeJfHhdhTLD`.
 2. Ensure `IDEA_PASSCODE` is set in **Project Settings → Script Properties**.
 3. Go to **Deploy → Manage deployments → Edit → New version** so the Web App URL stays unchanged (**Execute as: Me**, **Who has access: Anyone**).
 
-### Local / AI Studio Preview
+### Local / AI Studio Preview & Version Scripts
 ```bash
 npm install
-npm run dev   # Launches Express static server on http://0.0.0.0:3000
+npm run dev            # Launches Express static server on http://0.0.0.0:3000
+npm run version:patch  # Manually bump patch version & build metadata
+npm run version:minor  # Manually bump minor version & build metadata
+npm run version:major  # Manually bump major version & build metadata
+npm run version:date   # Set date-based build version (YYYY.MM.DD.N)
 ```
 
 ---
 
 ## 9. Action Items
 
-1. **Backend Parity for `tasks_*` and `projects_*`/`tools_*`:**
-   - Ensure the live Apps Script deployment includes the `tasks_*` handlers (`tasks_list`, `tasks_add`, `tasks_update`, `tasks_delete`, `tasks_reorder`) alongside the existing `projects_*`, `tools_*`, and Ideas handlers, published as a new version on the active deployment so Tasks sync to Script Properties instead of falling back to browser `localStorage`.
-2. **ClearWater Dosing URL Sync:** Both `index.html` and `Code.gs` point ClearWater Dosing to `https://sodakdave-cloud.github.io/ClearWater-Dosing-App/`. Because the live Apps Script backend reads from Script Properties once `CUSTOM_PROJECTS_SEEDED === 'true'`, make sure the live ClearWater Dosing card is also updated via **Edit Projects** in the web app UI.
+1. **Redeploy `Code.gs` for Cloud Sync:** Publish a new version on the active Google Apps Script deployment so Idea `status` / `ai` flags, user avatars (`saveAvatar` / `getAvatar`), and manual footer version overrides (`saveVersion` / `getVersion`) sync across all devices without relying on browser `localStorage` fallbacks.
+2. **ClearWater Dosing URL Sync:** Both `index.html` and `Code.gs` point ClearWater Dosing to `https://sodakdave-cloud.github.io/ClearWater-Dosing-App/`. Because the live Apps Script backend reads from Script Properties once `CUSTOM_PROJECTS_SEEDED === 'true'`, ensure the live ClearWater Dosing card matches via **Edit Projects** in the web app UI.
