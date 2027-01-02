@@ -27,6 +27,7 @@
 |   - localStorage['sodakdave_app_version_v1'] (footer version cache)     |
 |   - localStorage['sodakdave_ideas_status_local_v1'] (status fallback)   |
 |   - localStorage['sodakdave_ideas_ai_local_v1'] (AI flag fallback)      |
+|   - localStorage['sodakdave_ideas_design_notes_local_v1'] (Notes cache) |
 +-------------------+-----------------------------------+-----------------+
                     | Static HTML/CSS/JS/MD/JSON        | HTTPS GET/POST JSON
                     v                                   v
@@ -146,6 +147,7 @@ Uses client-side view switching (`showView(viewName)`) with URL hash initializat
   "priority": "High",
   "title": "Add LSI target alerts",
   "notes": "Notify when LSI drifts outside -0.3 to +0.3",
+  "designNotes": "Reference spec: https://sodakdave-cloud.github.io/ClearWater-Dosing-App/docs/pool-chemistry-spec.md",
   "status": "Open",
   "completed": false,
   "completedAt": "",
@@ -157,6 +159,8 @@ Uses client-side view switching (`showView(viewName)`) with URL hash initializat
 ```
 - `project`: Required on creation (form defaults to blank `Select project...`), populated from live `projectsList` titles plus `"Future Project"`. Editable inline from each Idea card via dropdown.
 - `priority`: `"High" | "Medium" | "Low"` (defaults to `"Medium"`). Editable inline from each Idea card via dropdown.
+- `notes` (**Details** in UI): Implementation description included in AI Instructions (preserved under the `notes` key for backwards compatibility with existing records).
+- `designNotes` (**Notes** in UI): Separate scratchpad for design thoughts, AI input, and clickable links (plain `https://...` / `www....` URLs or Markdown `[Label](https://...)` links rendered safely via DOM nodes). **Excluded from AI Instructions**; falls back to `localStorage['sodakdave_ideas_design_notes_local_v1']` until `Code.gs` is redeployed.
 - `status`: `"Open" | "In Progress" | "Completed"` (defaults to `"Open"`, mirrored with boolean `completed` and ISO `completedAt`). Editable inline via card status radio buttons; falls back to `localStorage['sodakdave_ideas_status_local_v1']` if `Code.gs` has not been redeployed.
 - `ai`: Boolean indicating whether the idea is tagged for AI workflows (defaults to `true` for new/active ideas). Editable inline via card **AI** checkbox; falls back to `localStorage['sodakdave_ideas_ai_local_v1']`.
 - `createdBy` / `updatedBy`: Authenticated editor name recorded by `Code.gs` on creation and updates.
@@ -203,7 +207,7 @@ Projects, Tools, and Ideas share a unified client-side edit pattern designed for
 4. **Single vs. Multi-Project Handling:**
    - If all selected ideas belong to **1 project** (case- and whitespace-normalized), instructions generate immediately without asking.
    - If selected ideas span **more than 1 project**, `#ai-project-picker-modal` lists each project with its selected idea count and generates instructions only for the chosen project (updating card checkboxes to match the exact included ideas; canceling clears selections).
-5. **Formatting & Priority Sorting:** Ideas are sorted `High → Medium → Low`. Each item uses its **Details / Notes** when present, falling back to **Idea Title** only if Details / Notes is empty.
+5. **Formatting & Priority Sorting:** Ideas are sorted `High → Medium → Low`. Each item uses its **Details** (`idea.notes`) when present, falling back to **Idea Title** only if Details is empty. The separate **Notes** (`idea.designNotes`) field is never included in AI Instructions.
 6. **Deferred Copy & Status Move (`#ai-instructions-modal`):**
    - Opening the modal previews the instructions without automatically copying or mutating statuses.
    - Clicking **Copy/Move/Close** copies the text to the clipboard, moves the included ideas to **In Progress** (when signed in), unchecks all Ideas cards, and closes the modal.
@@ -247,7 +251,7 @@ Every request includes `env=production`. Mutating actions authenticate via `toke
 | **Tools** *(live deployment)* | `tools_list` | Public | — | `{ ok: true, tools: Tool[] }` |
 | | `tools_add` / `tools_update` / `tools_delete` / `tools_reorder` | Admin (`requireAdminCaller_`) | Item fields + `token` | `{ ok: true, tools: Tool[] }` |
 | **Ideas** | `list` | Public | — | `{ ok: true, ideas: Idea[] }` |
-| | `add` / `update` | Authenticated (`resolveAuthCaller_`) | `project, priority, title, notes, status, completed, ai, token` | `{ ok: true, ideas: Idea[] }` |
+| | `add` / `update` (`GET`/`POST`) | Authenticated (`resolveAuthCaller_`) | `project, priority, title, notes, designNotes, status, completed, ai, token` | `{ ok: true, ideas: Idea[] }` |
 | | `delete` / `ideas_reorder` *(live)* | Admin (`requireAdminCaller_`) | `id` or `ids` (CSV) + `token` | `{ ok: true, ideas: Idea[] }` |
 
 ### 6.3 Script Properties Keys (`/Code.gs`)

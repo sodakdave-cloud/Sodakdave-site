@@ -946,7 +946,49 @@
 
     .idea-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
     .idea-date { font-size: 0.8rem; color: var(--muted); }
-    .idea-notes { white-space: pre-wrap; }
+    .idea-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .field-hint { font-weight: 400; font-size: 0.82rem; color: var(--muted); }
+    .idea-design-notes {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #94a3b8;
+      border-radius: 8px;
+    }
+    .idea-design-notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.3rem;
+    }
+    .idea-design-notes-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .idea-design-notes-hint {
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+    .idea-design-notes-body {
+      font-size: 0.9rem;
+      color: #334155;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+    .idea-inline-link {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+    }
+    .idea-inline-link:hover { color: var(--accent-hover); }
 
     body.projects-editing #projects-grid .project-card,
     body.tools-editing #tools-grid .project-card,
@@ -1868,8 +1910,12 @@
             </div>
           </div>
           <div class="form-group">
-            <label for="idea-notes">Details / Notes</label>
+            <label for="idea-notes">Details</label>
             <textarea id="idea-notes" class="form-control" rows="3" placeholder="Describe what you want to build, change, or explore..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="idea-design-notes">Notes <span class="field-hint">(not included in AI Instructions &middot; links allowed)</span></label>
+            <textarea id="idea-design-notes" class="form-control" rows="3" placeholder="Add design thoughts, AI feedback, or reference links (https://... or [Label](https://...))..."></textarea>
           </div>
           <div class="form-group idea-ai-form-wrap">
             <label class="ideas-filter-checkbox" for="idea-ai-checkbox">
@@ -1954,6 +2000,7 @@
             <h2>Ideas &amp; AI Instructions</h2>
             <ul>
               <li><strong>Filters &amp; Inline Editing:</strong> Filter by Project, Priority, Status (defaults to <em>Not Completed</em>), and <strong>Show AI</strong>. Signed-in users can update Project, Priority, Status (Open / In Progress / Completed), and the AI checkbox directly on each card. Admins auto-enter Edit Ideas mode on open, with <strong>Delete Idea</strong> inside the Edit Idea form.</li>
+              <li><strong>Details vs. Notes:</strong> <strong>Details</strong> describes what to build and feeds into AI Instructions. <strong>Notes</strong> is excluded from AI Instructions—use it for design thoughts, AI feedback, and clickable reference links (plain URLs or <code>[Label](https://...)</code>).</li>
               <li><strong>Selecting for AI:</strong> Check <strong>Select</strong> on ideas and click <strong>AI Instructions</strong>. If none are checked, a prompt lets you choose <strong>Select All</strong> for visible ideas; if multiple projects are selected, a project picker narrows to one project and syncs card checkboxes to the exact included ideas.</li>
               <li><strong>Copy/Move/Close:</strong> Reviews the priority-sorted (High &rarr; Medium &rarr; Low) prompt. Clicking <strong>Copy/Move/Close</strong> copies the text, moves included ideas to <strong>In Progress</strong>, unchecks all cards, and closes. <strong>Cancel</strong> (or Escape) clears selections without changing statuses.</li>
             </ul>
@@ -2251,6 +2298,21 @@
     async function callLandingApi_(paramsObj) {
       const params = new URLSearchParams(Object.assign({ env: CURRENT_ENV }, paramsObj));
       const res = await fetch(API_URL + '?' + params.toString());
+      const data = await res.json();
+      if (!data || !data.ok) {
+        const err = new Error((data && data.error) ? data.error : 'Request failed.');
+        err.code = (data && data.code) ? Number(data.code) : 0;
+        throw err;
+      }
+      return data;
+    }
+
+    async function callLandingApiPost_(payloadObj) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ env: CURRENT_ENV }, payloadObj))
+      });
       const data = await res.json();
       if (!data || !data.ok) {
         const err = new Error((data && data.error) ? data.error : 'Request failed.');
@@ -4178,6 +4240,7 @@
 
     const IDEAS_STATUS_LOCAL_KEY = 'sodakdave_ideas_status_local_v1';
     const IDEAS_AI_LOCAL_KEY = 'sodakdave_ideas_ai_local_v1';
+    const IDEAS_DESIGN_NOTES_LOCAL_KEY = 'sodakdave_ideas_design_notes_local_v1';
     const IDEAS_LAST_PROJECT_KEY = 'sodakdave_last_idea_project_v1';
     const IDEA_STATUS_OPTIONS = ['Open', 'In Progress', 'Completed'];
     let lastSelectedIdeaProject = '';
@@ -4337,14 +4400,111 @@
       } catch (e) {}
     }
 
+    function loadLocalIdeaDesignNotes_() {
+      const map = {};
+      try {
+        const raw = localStorage.getItem(IDEAS_DESIGN_NOTES_LOCAL_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(parsed).forEach(function (id) {
+              map[id] = String(parsed[id] || '');
+            });
+          }
+        }
+      } catch (e) {}
+      return map;
+    }
+
+    function saveLocalIdeaDesignNotes_(ideaId, text) {
+      if (!ideaId) return;
+      try {
+        const map = loadLocalIdeaDesignNotes_();
+        const cleaned = String(text || '').trim();
+        if (cleaned) {
+          map[ideaId] = cleaned;
+        } else {
+          delete map[ideaId];
+        }
+        localStorage.setItem(IDEAS_DESIGN_NOTES_LOCAL_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function clearLocalIdeaDesignNotes_(ideaId) {
+      if (!ideaId) return;
+      try {
+        const map = loadLocalIdeaDesignNotes_();
+        if (Object.prototype.hasOwnProperty.call(map, ideaId)) {
+          delete map[ideaId];
+          localStorage.setItem(IDEAS_DESIGN_NOTES_LOCAL_KEY, JSON.stringify(map));
+        }
+      } catch (e) {}
+    }
+
+    function appendTextWithLinks_(container, rawText) {
+      const text = String(rawText || '');
+      if (!text) return;
+      const pattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>()]+|www\.[^\s<>()]+)/gi;
+      let lastIndex = 0;
+      let match;
+      while ((match = pattern.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        if (match[1] && match[2]) {
+          const safeUrl = sanitizeHref_(match[2]);
+          if (safeUrl) {
+            const link = document.createElement('a');
+            link.className = 'idea-inline-link';
+            link.href = safeUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = match[1];
+            container.appendChild(link);
+          } else {
+            container.appendChild(document.createTextNode(match[0]));
+          }
+        } else {
+          let rawUrl = match[3] || '';
+          let trailing = '';
+          while (rawUrl.length > 0 && /[.,;:!?]$/.test(rawUrl)) {
+            trailing = rawUrl.slice(-1) + trailing;
+            rawUrl = rawUrl.slice(0, -1);
+          }
+          const hrefCandidate = /^www\./i.test(rawUrl) ? ('https://' + rawUrl) : rawUrl;
+          const safeUrl = sanitizeHref_(hrefCandidate);
+          if (safeUrl) {
+            const link = document.createElement('a');
+            link.className = 'idea-inline-link';
+            link.href = safeUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = rawUrl;
+            container.appendChild(link);
+          } else {
+            container.appendChild(document.createTextNode(rawUrl));
+          }
+          if (trailing) {
+            container.appendChild(document.createTextNode(trailing));
+          }
+        }
+        lastIndex = pattern.lastIndex;
+      }
+      if (lastIndex < text.length) {
+        container.appendChild(document.createTextNode(text.slice(lastIndex)));
+      }
+    }
+
     function hydrateIdeasCompletion_(list) {
       const localMap = loadLocalIdeaStatuses_();
       const localAiMap = loadLocalIdeaAi_();
+      const localDesignNotesMap = loadLocalIdeaDesignNotes_();
       return (Array.isArray(list) ? list : []).map(function (item) {
         if (!item || typeof item !== 'object') return item;
         const hasServerStatus = item.status !== undefined && item.status !== null && String(item.status).trim() !== '';
         const hasServerCompleted = item.completed !== undefined && item.completed !== null && item.completed !== '';
         const hasServerAi = item.ai !== undefined && item.ai !== null && item.ai !== '';
+        const hasServerDesignNotes = item.designNotes !== undefined && item.designNotes !== null;
         let resolvedStatus;
         if (hasServerStatus) {
           resolvedStatus = normalizeIdeaStatus(item.status, item.completed);
@@ -4363,10 +4523,19 @@
         } else {
           resolvedAi = resolvedStatus !== 'Completed';
         }
+        let resolvedDesignNotes;
+        if (hasServerDesignNotes) {
+          resolvedDesignNotes = String(item.designNotes || '');
+        } else if (item.id && Object.prototype.hasOwnProperty.call(localDesignNotesMap, item.id)) {
+          resolvedDesignNotes = String(localDesignNotesMap[item.id] || '');
+        } else {
+          resolvedDesignNotes = '';
+        }
         return Object.assign({}, item, {
           status: resolvedStatus,
           completed: resolvedStatus === 'Completed',
-          ai: resolvedAi
+          ai: resolvedAi,
+          designNotes: resolvedDesignNotes
         });
       });
     }
@@ -4407,6 +4576,8 @@
       setIdeaFormStatusValue_('Open');
       document.getElementById('idea-title').value = '';
       document.getElementById('idea-notes').value = '';
+      const designNotesEl = document.getElementById('idea-design-notes');
+      if (designNotesEl) designNotesEl.value = '';
       const aiEl = document.getElementById('idea-ai-checkbox');
       if (aiEl) aiEl.checked = true;
       document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
@@ -4431,6 +4602,8 @@
       }
       document.getElementById('idea-title').value = idea.title || '';
       document.getElementById('idea-notes').value = idea.notes || '';
+      const designNotesEl = document.getElementById('idea-design-notes');
+      if (designNotesEl) designNotesEl.value = idea.designNotes || '';
       document.getElementById('idea-priority').value = normalizeIdeaPriority(idea.priority);
       setIdeaFormStatusValue_(getIdeaStatus(idea));
       const aiEl = document.getElementById('idea-ai-checkbox');
@@ -4454,6 +4627,8 @@
       setIdeaFormStatusValue_('Open');
       document.getElementById('idea-title').value = '';
       document.getElementById('idea-notes').value = '';
+      const designNotesEl = document.getElementById('idea-design-notes');
+      if (designNotesEl) designNotesEl.value = '';
       const aiEl = document.getElementById('idea-ai-checkbox');
       if (aiEl) aiEl.checked = true;
       document.getElementById('idea-form-heading').textContent = 'Add a New Idea';
@@ -5044,8 +5219,36 @@
         if (idea.notes) {
           const notes = document.createElement('p');
           notes.className = 'idea-notes';
-          notes.textContent = idea.notes;
+          appendTextWithLinks_(notes, idea.notes);
           top.appendChild(notes);
+        }
+
+        const designNotesText = String(idea.designNotes || '').trim();
+        if (designNotesText) {
+          const designNotesBox = document.createElement('div');
+          designNotesBox.className = 'idea-design-notes';
+
+          const designNotesHeader = document.createElement('div');
+          designNotesHeader.className = 'idea-design-notes-header';
+
+          const designNotesLabel = document.createElement('span');
+          designNotesLabel.className = 'idea-design-notes-label';
+          designNotesLabel.textContent = 'Notes';
+
+          const designNotesHint = document.createElement('span');
+          designNotesHint.className = 'idea-design-notes-hint';
+          designNotesHint.textContent = 'Excluded from AI Instructions';
+
+          designNotesHeader.appendChild(designNotesLabel);
+          designNotesHeader.appendChild(designNotesHint);
+
+          const designNotesBody = document.createElement('div');
+          designNotesBody.className = 'idea-design-notes-body';
+          appendTextWithLinks_(designNotesBody, designNotesText);
+
+          designNotesBox.appendChild(designNotesHeader);
+          designNotesBox.appendChild(designNotesBody);
+          top.appendChild(designNotesBox);
         }
 
         const footer = document.createElement('div');
@@ -5316,6 +5519,7 @@
       const projectEl = document.getElementById('idea-project');
       const titleEl = document.getElementById('idea-title');
       const notesEl = document.getElementById('idea-notes');
+      const designNotesEl = document.getElementById('idea-design-notes');
       const aiEl = document.getElementById('idea-ai-checkbox');
       const submitBtn = document.getElementById('idea-submit-btn');
       const statusEl = document.getElementById('idea-status');
@@ -5348,6 +5552,7 @@
       const desiredStatus = getIdeaFormStatusValue_();
       const desiredCompleted = desiredStatus === 'Completed';
       const desiredAi = Boolean(aiEl && aiEl.checked);
+      const desiredDesignNotes = designNotesEl ? String(designNotesEl.value || '').trim() : '';
 
       rememberIdeaProjectSelection_(chosenProject);
 
@@ -5362,13 +5567,30 @@
           priority: document.getElementById('idea-priority').value,
           title: title,
           notes: notesEl.value,
+          designNotes: desiredDesignNotes,
           status: desiredStatus,
           completed: desiredCompleted ? 'true' : 'false',
           ai: desiredAi ? 'true' : 'false'
         }, auth);
         if (isEditing) params.id = targetId;
 
-        const data = await callLandingApi_(params);
+        const preferPost = (String(notesEl.value || '').length + desiredDesignNotes.length) > 1200;
+        let data;
+        if (preferPost) {
+          try {
+            data = await callLandingApiPost_(params);
+          } catch (postErr) {
+            if (postErr && (postErr.code === 401 || postErr.code === 403)) throw postErr;
+            const getParams = Object.assign({}, params);
+            if (desiredDesignNotes.length > 900) {
+              delete getParams.designNotes;
+            }
+            data = await callLandingApi_(getParams);
+          }
+        } else {
+          data = await callLandingApi_(params);
+        }
+
         submitBtn.disabled = false;
         const returned = Array.isArray(data.ideas) ? data.ideas : ideasList;
         const savedItem = isEditing
@@ -5392,11 +5614,20 @@
             saveLocalIdeaAi_(savedItem.id, desiredAi);
             if (!desiredAi || isEditing) usedLocalFallback = true;
           }
+
+          const serverHasDesignNotes = savedItem.designNotes !== undefined &&
+            String(savedItem.designNotes || '').trim() === desiredDesignNotes;
+          if (serverHasDesignNotes) {
+            clearLocalIdeaDesignNotes_(savedItem.id);
+          } else if (desiredDesignNotes || isEditing) {
+            saveLocalIdeaDesignNotes_(savedItem.id, desiredDesignNotes);
+            if (desiredDesignNotes) usedLocalFallback = true;
+          }
         }
         ideasList = hydrateIdeasCompletion_(returned);
         cancelIdeaEdit();
         statusEl.textContent = (isEditing ? 'Idea updated.' : 'Idea saved.') +
-          (usedLocalFallback ? ' (Update Code.gs to sync status/AI to cloud.)' : '');
+          (usedLocalFallback ? ' (Update Code.gs to sync all fields to cloud.)' : '');
         statusEl.className = 'ideas-status';
         renderIdeas();
       } catch (err) {
@@ -5427,6 +5658,7 @@
         }, auth));
         clearLocalIdeaStatus_(ideaId);
         clearLocalIdeaAi_(ideaId);
+        clearLocalIdeaDesignNotes_(ideaId);
         selectedIdeaIdsForAi.delete(ideaId);
         ideasList = hydrateIdeasCompletion_(Array.isArray(data.ideas) ? data.ideas : ideasList);
         if (editingIdeaId === ideaId) cancelIdeaEdit();

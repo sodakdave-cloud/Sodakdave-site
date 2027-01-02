@@ -615,6 +615,7 @@ function doGet(e) {
         priority: params.priority || 'Medium',
         title: params.title || '',
         notes: params.notes || '',
+        designNotes: params.designNotes || '',
         status: params.status,
         completed: params.completed || 'false',
         ai: params.ai !== undefined ? params.ai : 'true'
@@ -632,6 +633,7 @@ function doGet(e) {
         priority: params.priority,
         title: params.title,
         notes: params.notes,
+        designNotes: params.designNotes,
         status: params.status,
         completed: params.completed,
         ai: params.ai
@@ -761,6 +763,33 @@ function doPost(e) {
     if (action === 'saveVersion') {
       return jsonOut_(saveAppVersion_(body.version || '', body));
     }
+    if (action === 'add') {
+      const updated = addIdea({
+        project: body.project || 'Future Project',
+        priority: body.priority || 'Medium',
+        title: body.title || '',
+        notes: body.notes || '',
+        designNotes: body.designNotes || '',
+        status: body.status,
+        completed: body.completed !== undefined ? body.completed : 'false',
+        ai: body.ai !== undefined ? body.ai : 'true'
+      }, body);
+      return jsonOut_({ ok: true, ideas: updated });
+    }
+    if (action === 'update') {
+      const updated = updateIdea({
+        id: body.id || '',
+        project: body.project,
+        priority: body.priority,
+        title: body.title,
+        notes: body.notes,
+        designNotes: body.designNotes,
+        status: body.status,
+        completed: body.completed,
+        ai: body.ai
+      }, body);
+      return jsonOut_({ ok: true, ideas: updated });
+    }
     return jsonError_(createHttpError_(400, 'Unsupported POST action.'));
   } catch (err) {
     return jsonError_(err);
@@ -825,6 +854,7 @@ function addIdea(payload, authOrPasscode) {
   const project = payload && payload.project ? String(payload.project).trim() : 'Future Project';
   const priority = normalizeIdeaPriority_(payload && payload.priority);
   const notes = payload && payload.notes ? String(payload.notes).trim() : '';
+  const designNotes = payload && payload.designNotes ? String(payload.designNotes).trim() : '';
   const status = normalizeIdeaStatus_(payload && payload.status, payload && payload.completed);
   const completed = status === 'Completed';
   const ai = (payload && payload.ai !== undefined && payload.ai !== '')
@@ -841,6 +871,7 @@ function addIdea(payload, authOrPasscode) {
       priority: priority,
       title: title,
       notes: notes,
+      designNotes: designNotes,
       status: status,
       completed: completed,
       completedAt: completed ? new Date().toISOString() : '',
@@ -894,6 +925,7 @@ function updateIdea(payload, authOrPasscode) {
         priority: payload.priority !== undefined ? normalizeIdeaPriority_(payload.priority) : normalizeIdeaPriority_(item.priority),
         title: nextTitle,
         notes: payload.notes !== undefined ? String(payload.notes).trim() : (item.notes || ''),
+        designNotes: payload.designNotes !== undefined ? String(payload.designNotes).trim() : (item.designNotes || ''),
         status: nextStatus,
         completed: nextCompleted,
         completedAt: nextCompleted ? (item.completedAt || new Date().toISOString()) : '',
