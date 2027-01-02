@@ -1932,38 +1932,39 @@
             <h2>Navigating the Hub</h2>
             <p>Use the top bar or direct URL hashes to jump straight to any section:</p>
             <ul>
-              <li><code>#projects</code> — Live project cards (ClearWater Dosing, Heirloom, Thor XG32 RV Solar).</li>
-              <li><code>#tools</code> — Quick-launch links for development and AI platforms.</li>
-              <li><code>#ideas</code> — Single-column project backlog filterable by Project, Priority, Status (defaults to Not Completed), and AI.</li>
+              <li><code>#home</code> — Hub overview with quick links to Projects, Tools, and Ideas.</li>
+              <li><code>#projects</code> — Live project cards (ClearWater Dosing opens directly in-tab; Thor XG32 RV Solar opens the Revision 13 manual at <code>./RvSolar.html</code>).</li>
+              <li><code>#tools</code> — Quick-launch links for development, Google Workspace, and AI platforms.</li>
+              <li><code>#ideas</code> — Single-column project backlog with inline controls, filters, and AI Instructions generation.</li>
               <li><code>#help</code> — This Quick Guide plus the live Design Docs viewer.</li>
             </ul>
           </article>
 
           <article class="help-card">
-            <h2>Sign-In, Avatar &amp; Roles</h2>
-            <p>Signed-out visitors browse in read-only Guest mode. Signed-in accounts unlock editing according to role:</p>
+            <h2>Sign-In, Avatar Menu &amp; Roles</h2>
+            <p>Signed-out visitors browse in read-only Guest mode. Signed-in accounts unlock editing by role:</p>
             <ul>
-              <li>Click the header sign-in icon, tap your account chip, and set your password on first sign-in or enter your saved password (with optional 30-day remembered device).</li>
-              <li>Open your circular header avatar menu to upload or remove a profile photo, preview Guest or Non-Admin views, or sign out.</li>
-              <li>Admins can open <strong>Manage Version</strong> from the avatar menu (protected by a second admin password check) and drag cards or use <strong>&uarr;</strong> / <strong>&darr;</strong> to reorder.</li>
+              <li><strong>Sign In:</strong> Click the header sign-in icon, tap your account chip, and create a password on first sign-in or enter your saved password (with optional 30-day remembered device).</li>
+              <li><strong>Avatar Menu:</strong> Click your circular header avatar to <strong>Set / Change / Remove Avatar Photo</strong>, open <strong>Manage Version</strong> (Admin-only, requiring a second admin password check every time), toggle <strong>Preview as Non-Admin</strong> / <strong>Preview as Guest</strong>, or <strong>Sign Out</strong>.</li>
+              <li><strong>Permissions:</strong> Guests are read-only; Members can add, edit, and update Ideas; Admins have full access including Edit Projects, Edit Tools, Delete, drag-and-drop / <strong>&uarr;</strong> <strong>&darr;</strong> reordering, Manage Version, and raw doc links.</li>
             </ul>
           </article>
 
           <article class="help-card">
             <h2>Ideas &amp; AI Instructions</h2>
             <ul>
-              <li><strong>Inline Controls:</strong> Change an idea's Project, Priority (High/Medium/Low), Status (Open/In Progress/Completed), or AI checkbox directly from its card when signed in.</li>
-              <li><strong>AI Instructions:</strong> Check <strong>Select</strong> on ideas and click <strong>AI Instructions</strong> (if none are checked, you can choose Select All; if multiple projects are selected, a picker lets you choose one project).</li>
-              <li><strong>Copy/Move/Close:</strong> Copies the priority-sorted prompt, moves those ideas to <strong>In Progress</strong>, unchecks all cards, and closes the modal. <strong>Cancel</strong> unchecks selections without changing status.</li>
+              <li><strong>Filters &amp; Inline Editing:</strong> Filter by Project, Priority, Status (defaults to <em>Not Completed</em>), and <strong>Show AI</strong>. Signed-in users can update Project, Priority, Status (Open / In Progress / Completed), and the AI checkbox directly on each card. Admins auto-enter Edit Ideas mode on open, with <strong>Delete Idea</strong> inside the Edit Idea form.</li>
+              <li><strong>Selecting for AI:</strong> Check <strong>Select</strong> on ideas and click <strong>AI Instructions</strong>. If none are checked, a prompt lets you choose <strong>Select All</strong> for visible ideas; if multiple projects are selected, a project picker narrows to one project and syncs card checkboxes to the exact included ideas.</li>
+              <li><strong>Copy/Move/Close:</strong> Reviews the priority-sorted (High &rarr; Medium &rarr; Low) prompt. Clicking <strong>Copy/Move/Close</strong> copies the text, moves included ideas to <strong>In Progress</strong>, unchecks all cards, and closes. <strong>Cancel</strong> (or Escape) clears selections without changing statuses.</li>
             </ul>
           </article>
 
           <article class="help-card">
-            <h2>Build Info, Hosting &amp; Live Docs</h2>
+            <h2>Build Info, Versioning &amp; Live Docs</h2>
             <ul>
-              <li><strong>Version &amp; Build Info:</strong> The footer shows the live version, build number, commit hash, date, and branch. Click it to view or copy full build metadata; every push to <code>main</code> automatically bumps the patch version and build number.</li>
-              <li><strong>Hosting &amp; Backend:</strong> Static frontend on GitHub Pages (<code>sodakdave.com</code>) backed by a Google Apps Script JSON Web App with concurrency locking.</li>
-              <li><strong>Single Source of Truth:</strong> Open the <strong>Design Docs</strong> tab above to view this site's <code>DESIGN.md</code> or switch to ClearWater Dosing's live docs fetched directly from its repository.</li>
+              <li><strong>Full Build Info:</strong> The footer displays the live version, build number, commit hash, date, and branch. Click it to open the <strong>Build Information</strong> modal and copy complete metadata.</li>
+              <li><strong>Auto &amp; Manual Versioning:</strong> Every push to <code>main</code> automatically bumps the patch version and build number via GitHub Actions. Admins can also set versions manually in <strong>Avatar &rarr; Manage Version</strong> (password-protected).</li>
+              <li><strong>Live Design Docs:</strong> Switch to the <strong>Design Docs</strong> tab above to view this site's <code>DESIGN.md</code> or load ClearWater Dosing's live docs from GitHub Pages, with <strong>Refresh Doc</strong> and <strong>Copy Markdown</strong>.</li>
             </ul>
           </article>
         </div>

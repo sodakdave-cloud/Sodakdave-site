@@ -37,7 +37,7 @@
 | - CI: GitHub Actions auto-bump        |   |  - Script Properties Store  |
 |   (.github/workflows/bump-version.yml)|   |  - LockService mutex        |
 | - Preview/Dev: Express (server.js)    |   |  - doGet + doPost(saveAvatar|
-|   Port 3000, blocks internal files    |   |    text/plain CORS-free)    |
+|   Port 3000, blocks internal files    |   |    & saveVersion, CORS-free)|
 +---------------------------------------+   +-----------------------------+
 ```
 
@@ -150,13 +150,16 @@ Uses client-side view switching (`showView(viewName)`) with URL hash initializat
   "completed": false,
   "completedAt": "",
   "ai": true,
+  "createdBy": "Dave",
+  "updatedBy": "Dave",
   "createdAt": "2026-01-15T18:00:00.000Z"
 }
 ```
-- `project`: Required on creation (form defaults to blank `Select project...`), populated from live `projectsList` titles plus `"Future Project"`. Editable inline from each Idea card.
-- `priority`: `"High" | "Medium" | "Low"` (defaults to `"Medium"`). Editable inline from each Idea card.
+- `project`: Required on creation (form defaults to blank `Select project...`), populated from live `projectsList` titles plus `"Future Project"`. Editable inline from each Idea card via dropdown.
+- `priority`: `"High" | "Medium" | "Low"` (defaults to `"Medium"`). Editable inline from each Idea card via dropdown.
 - `status`: `"Open" | "In Progress" | "Completed"` (defaults to `"Open"`, mirrored with boolean `completed` and ISO `completedAt`). Editable inline via card status radio buttons; falls back to `localStorage['sodakdave_ideas_status_local_v1']` if `Code.gs` has not been redeployed.
 - `ai`: Boolean indicating whether the idea is tagged for AI workflows (defaults to `true` for new/active ideas). Editable inline via card **AI** checkbox; falls back to `localStorage['sodakdave_ideas_ai_local_v1']`.
+- `createdBy` / `updatedBy`: Authenticated editor name recorded by `Code.gs` on creation and updates.
 
 #### Build Info (`/version.json`)
 ```json
@@ -181,11 +184,11 @@ Projects, Tools, and Ideas share a unified client-side edit pattern designed for
 1. **Named Accounts & First Sign-In Setup:** Named accounts are defined in `AUTH_DEFAULT_USERS` (currently `Dave` as `admin`) with zero pre-configured passwords. Opening `#auth-modal` calls `getAuthUsers` (returning only `{ name, role, hasPassword }` and `setupCodeRequired`). Accounts with `hasPassword === false` display a **Set up** badge and switch the modal into First Sign-In mode (`setInitialPassword`), optionally requiring `FIRST_SIGNIN_CODE`.
 2. **Mobile-First Password Manager Isolation:** The modal uses large touch targets, user-picker chips, auto-focus on open and chip switches, and a visually hidden read-only `name="username" autocomplete="username"` input bound to `sodakdave-<lowercase-username>` so iOS Keychain, Safari, and Chrome save passwords separately per project.
 3. **Session & Remembered Device Persistence:** On sign-in, the server issues a 64-character opaque 30-day token and stores only its SHA-256 hash. Client tab sessions are stored in `sessionStorage['sodakdave_editor_session_v1']`; when **Stay signed in on this device (30 days)** is checked, the token payload is also stored in a `SameSite=Strict` cookie named `sodakdave_editor_device_v1` (with `; Secure` on HTTPS). Raw passwords are never stored in cookies or `localStorage`. On app load, any stored token is silently revalidated via `authCheck({ token })`; Sign Out calls `revokeSession({ token })` and clears client storage.
-4. **Header Avatar & Photo Sync:** Signed-in users get a circular header avatar trigger displaying their uploaded photo (or initial). Uploading a photo crops/resizes it to a compact JPEG (`<= 7200` chars), caches it in `localStorage['sodakdave_user_avatars_v1']`, and syncs it via `doPost` `saveAvatar` (`Content-Type: text/plain;charset=utf-8` to avoid CORS preflight) and `doGet` `getAvatar`.
+4. **Header Avatar & Photo Sync:** Signed-in users get a circular header avatar trigger displaying their uploaded photo (or initial). Uploading a photo crops/resizes it to a compact JPEG (`<= 7200` chars client-side; `8500` char server limit), caches it in `localStorage['sodakdave_user_avatars_v1']`, and syncs it via `doPost` `saveAvatar` (`Content-Type: text/plain;charset=utf-8` to avoid CORS preflight) and `doGet` `getAvatar`.
 5. **Role UI Rules & Admin Preview Mode:**
-   - **Guest (signed out):** Read-only. All Edit toggles and admin/raw doc links are hidden; inline Idea controls (Project, Priority, Status radios, AI checkbox) are disabled and grayed out (`disabled`, `aria-disabled="true"`, `pointer-events: none`, grayscale).
+   - **Guest (signed out):** Read-only. All Edit toggles and admin/raw doc links are hidden; inline Idea controls (Project dropdown, Priority dropdown, Status radios, AI checkbox) are disabled and grayed out (`disabled`, `aria-disabled="true"`, `pointer-events: none`, grayscale).
    - **Member (standard user):** Can add/edit/update Ideas, but cannot see admin-only controls (Edit Projects, Edit Tools, Delete, Reorder, Manage Version, or raw doc links).
-   - **Admin:** Full access across all sections, automatic Edit Mode when opening `#ideas` (with **Done Editing** exiting normally), **Manage Version** in the avatar menu, and **Preview as Non-Admin** / **Preview as Guest** toggles (with a top preview banner).
+   - **Admin:** Full access across all sections, automatic Edit Mode when opening `#ideas` (with **Done Editing** exiting normally), **Manage Version** in the avatar menu, and **Preview as Non-Admin** / **Preview as Guest** toggles (with a top `#role-preview-banner` and **Exit Preview** button).
 6. **Error Separation:** `401 Unauthorized` / expired sessions clear client state and prompt Sign In, while `403 Forbidden: Admin access required.` keeps the user signed in and surfaces a permission message.
 
 ### 5.2 Unified Add / Edit / Delete & Reordering
@@ -194,22 +197,22 @@ Projects, Tools, and Ideas share a unified client-side edit pattern designed for
 - **Optimistic Drag-and-Drop & Button Reordering:** Managed centrally via `reorderKinds_` and `attachReorder_` for Projects, Tools, and Ideas. Supports HTML5 drag-and-drop and accessible `↑` / `↓` buttons with instant optimistic UI updates and automatic rollback on backend error.
 
 ### 5.3 Ideas Filtering & AI Instructions Workflow
-1. **Filters:** Saved Ideas filter by **Project**, **Priority** (`All`, `High`, `Medium`, `Low`), **Status** (`Not Completed` default, `All Statuses`, `Open`, `In Progress`, `Completed`), and **Show AI** checkbox.
+1. **Filters:** Saved Ideas filter by **Project**, **Priority** (`All Priorities`, `High`, `Medium`, `Low`), **Status** (`Not Completed` default, `All Statuses`, `Open`, `In Progress`, `Completed`), and **Show AI** checkbox.
 2. **Manual Selection:** Each Idea card includes a **Select** checkbox (`selectedIdeaIdsForAi` Set) driving the **AI Instructions** button (which displays the selected count when `> 0`).
-3. **Empty Selection Helper:** Clicking **AI Instructions** with 0 ideas selected prompts via `showConfirmModal` to **Select All** currently visible filtered ideas.
+3. **Empty Selection Helper:** Clicking **AI Instructions** with 0 ideas selected prompts via `showConfirmModal` to **Select All (N)** currently visible filtered ideas and marks their card checkboxes as selected.
 4. **Single vs. Multi-Project Handling:**
    - If all selected ideas belong to **1 project** (case- and whitespace-normalized), instructions generate immediately without asking.
-   - If selected ideas span **more than 1 project**, `#ai-project-picker-modal` lists each project with its selected idea count and generates instructions only for the chosen project (updating card checkboxes to match the exact included ideas).
+   - If selected ideas span **more than 1 project**, `#ai-project-picker-modal` lists each project with its selected idea count and generates instructions only for the chosen project (updating card checkboxes to match the exact included ideas; canceling clears selections).
 5. **Formatting & Priority Sorting:** Ideas are sorted `High → Medium → Low`. Each item uses its **Details / Notes** when present, falling back to **Idea Title** only if Details / Notes is empty.
 6. **Deferred Copy & Status Move (`#ai-instructions-modal`):**
    - Opening the modal previews the instructions without automatically copying or mutating statuses.
-   - Clicking **Copy/Move/Close** copies the text to the clipboard, moves the included ideas to **In Progress**, unchecks all Ideas cards, and closes the modal.
+   - Clicking **Copy/Move/Close** copies the text to the clipboard, moves the included ideas to **In Progress** (when signed in), unchecks all Ideas cards, and closes the modal.
    - Clicking **Cancel** (or backdrop/Escape) unchecks selected ideas and closes without modifying statuses.
 
 ### 5.4 Version Management & Full Build Information
 - **Footer Build Summary & Modal:** The footer renders a clickable button (`#app-version`) showing `v<version> · Build #<n> · [commit] · <date> · <branch>`. Clicking it opens `#build-info-modal` with Version, Build, Built timestamp, Commit, Branch, Environment, and a **Copy Build Info** button.
-- **Password-Protected Manage Version (Admin-Only):** Selecting **Manage Version** in the header avatar menu always triggers `#admin-reauth-modal`, requiring the signed-in admin to re-enter their password (verified live via `authCheck` / `verify_passcode`) before unlocking `#version-modal`. The modal offers `+ Patch`, `+ Minor`, `+ Major`, `Date Build`, and custom version input, saving locally and syncing via `saveVersion`.
-- **Automatic GitHub Bumping & Numeric Resolution:** `.github/workflows/bump-version.yml` runs `node scripts/bump-version.mjs patch` on every push to `main` (skipping bot/release commits) to increment the patch version and build number and record the commit SHA, branch, and UTC build timestamp. On load, `loadAppVersion_()` compares versions numerically across `index.html`, `version.json` (`cache: 'no-store'`), `localStorage`, and `Code.gs` (`getVersion`) so newly pushed versions always supersede older cached values.
+- **Password-Protected Manage Version (Admin-Only):** Selecting **Manage Version** in the header avatar menu always triggers `#admin-reauth-modal`, requiring the signed-in admin to re-enter their password (verified live via `authCheck` / `verify_passcode`) before unlocking `#version-modal` (also guarded in `handleVersionSubmit_` by `versionModalUnlocked`). The modal offers `+ Patch`, `+ Minor`, `+ Major`, `Date Build`, and custom version input, saving locally and syncing via `saveVersion`.
+- **Automatic GitHub Bumping & Numeric Resolution:** `.github/workflows/bump-version.yml` runs `node scripts/bump-version.mjs patch` on every push to `main` (skipping bot/release/`[skip ci]` commits) to increment the patch version and build number and record the commit SHA, branch, and UTC build timestamp. On load, `loadAppVersion_()` compares versions numerically across `index.html`, `version.json` (`cache: 'no-store'`), `localStorage`, and `Code.gs` (`getVersion`) so newly pushed versions always supersede older cached values.
 
 ---
 
@@ -236,22 +239,22 @@ Every request includes `env=production`. Mutating actions authenticate via `toke
 | | `revokeSession` | Token | `token` | `{ ok: true }` |
 | | `verify_passcode` | Legacy / fallback | `passcode` or `token` | `{ ok: true, editor, role }` |
 | **Profile & Version** | `getAvatar` | Public | `user` | `{ ok: true, user, avatarUrl }` |
-| | `saveAvatar` (`POST`) | Authenticated (`resolveAuthCaller_`) | JSON body (`text/plain`): `action, token, avatarUrl` | `{ ok: true, user, avatarUrl }` |
-| | `getVersion` | Public | — | `{ ok: true, version }` |
-| | `saveVersion` | Admin (`requireAdminCaller_`) | `version, token` | `{ ok: true, version }` |
-| **Projects** | `projects_list` | Public | — | `{ ok: true, projects: Project[] }` |
+| | `saveAvatar` (`POST`) | Authenticated (`resolveAuthCaller_`) | JSON body (`text/plain`): `action, token, avatarUrl` | `{ ok: true, editor, avatarUrl }` |
+| | `getVersion` | Public | — | `{ ok: true, version, updatedAt, updatedBy }` |
+| | `saveVersion` (`GET`/`POST`) | Admin (`requireAdminCaller_`) | `version, token` | `{ ok: true, version, updatedAt, updatedBy }` |
+| **Projects** *(live deployment)* | `projects_list` | Public | — | `{ ok: true, projects: Project[] }` |
 | | `projects_add` / `projects_update` / `projects_delete` / `projects_reorder` | Admin (`requireAdminCaller_`) | Item fields + `token` | `{ ok: true, projects: Project[] }` |
-| **Tools** | `tools_list` | Public | — | `{ ok: true, tools: Tool[] }` |
+| **Tools** *(live deployment)* | `tools_list` | Public | — | `{ ok: true, tools: Tool[] }` |
 | | `tools_add` / `tools_update` / `tools_delete` / `tools_reorder` | Admin (`requireAdminCaller_`) | Item fields + `token` | `{ ok: true, tools: Tool[] }` |
 | **Ideas** | `list` | Public | — | `{ ok: true, ideas: Idea[] }` |
 | | `add` / `update` | Authenticated (`resolveAuthCaller_`) | `project, priority, title, notes, status, completed, ai, token` | `{ ok: true, ideas: Idea[] }` |
-| | `delete` / `ideas_reorder` | Admin (`requireAdminCaller_`) | `id` or `ids` (CSV) + `token` | `{ ok: true, ideas: Idea[] }` |
+| | `delete` / `ideas_reorder` *(live)* | Admin (`requireAdminCaller_`) | `id` or `ids` (CSV) + `token` | `{ ok: true, ideas: Idea[] }` |
 
 ### 6.3 Script Properties Keys (`/Code.gs`)
 - `SODAKDAVE_AUTH_USERS_V1` — JSON map of named user accounts (`name`, `role`, per-user random `salt`, iterated salted SHA-256 `passwordHash`, `passwordSetAt`).
 - `SODAKDAVE_AUTH_SESSIONS_V1` — JSON map of active session SHA-256 token hashes (`editor`, `role`, `createdAtMs`, `expiresAtMs`), pruned on write.
-- `SODAKDAVE_AVATAR_<USER>` — Compact JPEG data URL (`<= 7200` chars) for a named user's avatar photo.
-- `SODAKDAVE_APP_VERSION` — Latest manually saved footer version string.
+- `SODAKDAVE_AVATAR_V1_<user>` — Compact JPEG/PNG/WebP data URL (`<= 8500` chars server limit; client resizes to `<= 7200` chars) for a named user's avatar photo.
+- `SODAKDAVE_APP_VERSION_V1` — JSON record `{ version, updatedAt, updatedBy }` storing the latest manually saved footer version override.
 - `FIRST_SIGNIN_CODE` *(optional)* — If set in Script Properties, required during first-sign-in password setup (`constantTimeEquals_`).
 - `IDEA_PASSCODE` *(legacy fallback)* — Preserved for backwards compatibility during rollout.
 - `PROJECT_IDEAS` — JSON array of saved Ideas.
