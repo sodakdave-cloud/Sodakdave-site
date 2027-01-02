@@ -2230,6 +2230,25 @@
     </div>
   </div>
 
+  <div id="admin-reauth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-reauth-title">
+    <div class="modal-card">
+      <h2 id="admin-reauth-title">Confirm Admin Password</h2>
+      <p id="admin-reauth-message">Enter your admin password again to continue.</p>
+      <form id="admin-reauth-form">
+        <input type="text" id="admin-reauth-username" name="username" autocomplete="username" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" tabindex="-1" aria-hidden="true">
+        <div class="form-group">
+          <label id="admin-reauth-password-label" for="admin-reauth-password">Admin Password</label>
+          <input type="password" id="admin-reauth-password" name="password" class="form-control" autocomplete="current-password" placeholder="Enter admin password" required>
+        </div>
+        <div id="admin-reauth-error" class="ideas-status error" aria-live="polite" style="margin-bottom:0.75rem;"></div>
+        <div class="modal-actions">
+          <button type="button" id="admin-reauth-cancel" class="btn-secondary">Cancel</button>
+          <button type="submit" id="admin-reauth-submit" class="btn-primary">Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const GAS_HOST = 'script.' + 'google.com';
     const DEPLOYMENT_ID = 'AKfycbwTQN2XN4GzrHA-j9fJMpUsLgOFoSvSarRpkx5nwfBdbklegKOpNQ6xoTeJfHhdhTLD';
@@ -6589,9 +6608,170 @@
       input.focus();
     }
 
-    function openVersionModal() {
+    let versionModalUnlocked = false;
+
+    function promptAdminPasswordReauth_(options) {
+      if (!isRealAdmin_() || !authSession) return Promise.resolve(false);
+      const opts = options || {};
+      const modal = document.getElementById('admin-reauth-modal');
+      const titleEl = document.getElementById('admin-reauth-title');
+      const msgEl = document.getElementById('admin-reauth-message');
+      const form = document.getElementById('admin-reauth-form');
+      const hiddenUser = document.getElementById('admin-reauth-username');
+      const labelEl = document.getElementById('admin-reauth-password-label');
+      const passInput = document.getElementById('admin-reauth-password');
+      const errorEl = document.getElementById('admin-reauth-error');
+      const cancelBtn = document.getElementById('admin-reauth-cancel');
+      const submitBtn = document.getElementById('admin-reauth-submit');
+      if (!modal || !form || !passInput || !cancelBtn || !submitBtn) {
+        return Promise.resolve(false);
+      }
+
+      const adminName = String(authSession.editor || 'Dave').trim() || 'Dave';
+      const safeUserKey = adminName.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const defaultSubmitText = opts.submitText || 'Continue';
+
+      if (titleEl) titleEl.textContent = opts.title || 'Confirm Admin Password';
+      if (msgEl) msgEl.textContent = opts.message || ('Enter ' + adminName + '\'s password again to continue.');
+      if (hiddenUser) hiddenUser.value = PROJECT_SLUG + '-' + safeUserKey;
+      if (labelEl) labelEl.textContent = adminName + '\'s Password';
+      passInput.placeholder = 'Enter ' + adminName + '\'s password';
+      passInput.value = '';
+      if (errorEl) errorEl.textContent = '';
+      submitBtn.textContent = defaultSubmitText;
+      submitBtn.disabled = false;
+      cancelBtn.disabled = false;
+
+      let busy = false;
+
+      return new Promise(function (resolve) {
+        function cleanup(verified) {
+          passInput.value = '';
+          modal.classList.remove('open');
+          form.removeEventListener('submit', onSubmit);
+          cancelBtn.removeEventListener('click', onCancel);
+          modal.removeEventListener('click', onBackdropClick);
+          document.removeEventListener('keydown', onKeyDown);
+          resolve(Boolean(verified));
+        }
+
+        function onCancel() {
+          if (busy) return;
+          cleanup(false);
+        }
+
+        function onBackdropClick(e) {
+          if (e.target === modal) onCancel();
+        }
+
+        function onKeyDown(e) {
+          if (e.key === 'Escape') onCancel();
+        }
+
+        async function onSubmit(e) {
+          e.preventDefault();
+          if (busy) return;
+          const password = String(passInput.value || '');
+          if (!password) {
+            if (errorEl) errorEl.textContent = 'Please enter ' + adminName + '\'s password.';
+            passInput.focus();
+            return;
+          }
+
+          busy = true;
+          submitBtn.disabled = true;
+          cancelBtn.disabled = true;
+          submitBtn.textContent = 'Verifying...';
+          if (errorEl) errorEl.textContent = '';
+
+          try {
+            let verifiedSession = null;
+            if (!authLegacyFallbackMode) {
+              try {
+                const data = await callLandingApi_({
+                  action: 'authCheck',
+                  user: adminName,
+                  passcode: password,
+                  remember: authSession && authSession.rememberDevice ? 'true' : 'false'
+                });
+                const role = data.role === 'admin' ? 'admin' : 'member';
+                if (role !== 'admin') {
+                  throw new Error('Admin access is required.');
+                }
+                verifiedSession = {
+                  editor: data.editor || adminName,
+                  role: 'admin',
+                  token: data.token || (authSession ? authSession.token : ''),
+                  expiresAt: data.expiresAt || (authSession ? authSession.expiresAt : ''),
+                  rememberDevice: Boolean(authSession && authSession.rememberDevice)
+                };
+              } catch (authErr) {
+                if (!isAuthEndpointMissingError_(authErr)) {
+                  throw authErr;
+                }
+                authLegacyFallbackMode = true;
+              }
+            }
+
+            if (authLegacyFallbackMode) {
+              await callLandingApi_({
+                action: 'verify_passcode',
+                passcode: password
+              });
+              verifiedSession = {
+                editor: adminName,
+                role: 'admin',
+                token: '',
+                expiresAt: '',
+                rememberDevice: Boolean(authSession && authSession.rememberDevice),
+                legacyPasscode: password
+              };
+            }
+
+            if (verifiedSession) {
+              saveClientSession_(verifiedSession);
+              applyAuthUiState_();
+            }
+            busy = false;
+            cleanup(true);
+          } catch (err) {
+            busy = false;
+            submitBtn.disabled = false;
+            cancelBtn.disabled = false;
+            submitBtn.textContent = defaultSubmitText;
+            if (errorEl) {
+              errorEl.textContent = (err && err.message) ? err.message : 'Incorrect password. Please try again.';
+            }
+            passInput.focus();
+            passInput.select();
+          }
+        }
+
+        form.addEventListener('submit', onSubmit);
+        cancelBtn.addEventListener('click', onCancel);
+        modal.addEventListener('click', onBackdropClick);
+        document.addEventListener('keydown', onKeyDown);
+
+        modal.classList.add('open');
+        setTimeout(function () {
+          if (modal.classList.contains('open')) passInput.focus();
+        }, 20);
+      });
+    }
+
+    async function openVersionModal() {
       closeUserMenuDropdown_();
-      if (!isRealAdmin_()) return;
+      if (!isRealAdmin_() || !authSession) return;
+
+      const adminName = String(authSession.editor || 'Dave').trim() || 'Dave';
+      const verified = await promptAdminPasswordReauth_({
+        title: 'Confirm Admin Password',
+        message: 'Enter ' + adminName + '\'s password again to manage the site version.',
+        submitText: 'Unlock Version'
+      });
+      if (!verified) return;
+
+      versionModalUnlocked = true;
       const modal = document.getElementById('version-modal');
       const curEl = document.getElementById('version-modal-current');
       const input = document.getElementById('version-input');
@@ -6616,6 +6796,7 @@
     }
 
     function closeVersionModal() {
+      versionModalUnlocked = false;
       const modal = document.getElementById('version-modal');
       if (modal) modal.classList.remove('open');
     }
@@ -6632,6 +6813,16 @@
           statusEl.className = 'ideas-status error';
         }
         return;
+      }
+
+      if (!versionModalUnlocked) {
+        const verified = await promptAdminPasswordReauth_({
+          title: 'Confirm Admin Password',
+          message: 'Enter your admin password again to update the site version.',
+          submitText: 'Confirm & Save'
+        });
+        if (!verified) return;
+        versionModalUnlocked = true;
       }
 
       const auth = await getAuthPayload_(true);
