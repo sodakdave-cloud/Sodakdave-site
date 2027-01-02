@@ -1002,6 +1002,106 @@
       color: var(--muted);
     }
 
+    .footer-sep {
+      margin: 0 0.4rem;
+      opacity: 0.6;
+    }
+
+    .footer-version {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .version-bump-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+
+    .version-bump-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .version-bump-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--tag-bg);
+    }
+
+    .version-bump-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .version-bump-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .user-menu-version-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .ai-project-picker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin: 0.85rem 0 1.1rem;
+    }
+
+    .ai-project-picker-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 46px;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ai-project-picker-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--tag-bg);
+      color: var(--accent);
+    }
+
+    .ai-project-picker-count {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
     .project-card h2.card-title-btn {
       font-size: inherit;
       line-height: 1;
@@ -1732,7 +1832,6 @@
           <button type="button" id="ideas-edit-toggle-btn" class="btn-secondary member-edit-control" onclick="toggleIdeasEditMode()">Edit Ideas</button>
           <button type="button" id="idea-add-new-btn" class="btn-primary ideas-edit-only member-edit-control" onclick="openAddIdeaForm()">+ Add New</button>
           <button type="button" id="idea-generate-ai-btn" class="btn-secondary" onclick="openAiInstructionsModal()">AI Instructions</button>
-          <button type="button" id="idea-clear-selection-btn" class="btn-secondary" style="display:none;" onclick="clearSelectedIdeasForAi()">Clear Selection</button>
         </div>
         <span id="idea-status" class="ideas-status" aria-live="polite"></span>
       </div>
@@ -2011,7 +2110,7 @@
     </section>
   </main>
 
-  <footer>&copy; <span id="year"></span> Dave Butterfield</footer>
+  <footer>&copy; <span id="year"></span> Dave Butterfield <span class="footer-sep" aria-hidden="true">&middot;</span> <span id="app-version" class="footer-version">v1.1.0</span></footer>
 
   <div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="modal-card auth-modal-card">
@@ -2069,6 +2168,17 @@
     </div>
   </div>
 
+  <div id="ai-project-picker-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ai-project-picker-title">
+    <div class="modal-card">
+      <h2 id="ai-project-picker-title">Choose Project</h2>
+      <p id="ai-project-picker-message">Ideas from multiple projects are selected. Choose which project to generate AI Instructions for:</p>
+      <div id="ai-project-picker-list" class="ai-project-picker-list"></div>
+      <div class="modal-actions">
+        <button type="button" id="ai-project-picker-cancel" class="btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <div id="ai-instructions-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ai-instructions-modal-title" onclick="if (event.target === this) closeAiInstructionsModal()">
     <div class="modal-card ai-modal-card">
       <h2 id="ai-instructions-modal-title">AI Studio Instructions</h2>
@@ -2084,12 +2194,50 @@
     </div>
   </div>
 
+  <div id="version-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="version-modal-title" onclick="if (event.target === this) closeVersionModal()">
+    <div class="modal-card">
+      <h2 id="version-modal-title">Manage Version</h2>
+      <p id="version-modal-current">Current footer version: <strong>v1.1.0</strong></p>
+      <div class="version-bump-grid">
+        <button type="button" class="version-bump-btn" onclick="applyGeneratedVersion_('patch')">
+          <span class="version-bump-label">+ Patch</span>
+          <span id="version-preview-patch" class="version-bump-value">v1.1.1</span>
+        </button>
+        <button type="button" class="version-bump-btn" onclick="applyGeneratedVersion_('minor')">
+          <span class="version-bump-label">+ Minor</span>
+          <span id="version-preview-minor" class="version-bump-value">v1.2.0</span>
+        </button>
+        <button type="button" class="version-bump-btn" onclick="applyGeneratedVersion_('major')">
+          <span class="version-bump-label">+ Major</span>
+          <span id="version-preview-major" class="version-bump-value">v2.0.0</span>
+        </button>
+        <button type="button" class="version-bump-btn" onclick="applyGeneratedVersion_('date')">
+          <span class="version-bump-label">Date Build</span>
+          <span id="version-preview-date" class="version-bump-value">v2027.01.01.1</span>
+        </button>
+      </div>
+      <form id="version-modal-form" onsubmit="handleVersionSubmit_(event)">
+        <div class="form-group">
+          <label for="version-input">Version Number</label>
+          <input type="text" id="version-input" class="form-control" required placeholder="e.g. 1.1.1 or 2027.01.01.1" autocomplete="off">
+        </div>
+        <div id="version-modal-status" class="ideas-status" aria-live="polite" style="margin-bottom:0.75rem;"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeVersionModal()">Cancel</button>
+          <button type="submit" id="version-modal-save-btn" class="btn-primary">Save Version</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const GAS_HOST = 'script.' + 'google.com';
     const DEPLOYMENT_ID = 'AKfycbwTQN2XN4GzrHA-j9fJMpUsLgOFoSvSarRpkx5nwfBdbklegKOpNQ6xoTeJfHhdhTLD';
     const API_URL = 'https://' + GAS_HOST + '/macros/s/' + DEPLOYMENT_ID + '/exec';
     const CURRENT_ENV = 'production';
     const PROJECT_SLUG = 'sodakdave';
+    const APP_VERSION = '1.1.0';
+    const APP_VERSION_LOCAL_KEY = PROJECT_SLUG + '_app_version_v1';
     const AUTH_SESSION_STORAGE_KEY = PROJECT_SLUG + '_editor_session_v1';
     const AUTH_DEVICE_COOKIE_NAME = PROJECT_SLUG + '_editor_device_v1';
     const LEGACY_PASSCODE_STORAGE_KEY = 'sodakdave_idea_passcode';
@@ -2710,6 +2858,20 @@
       dropdown.appendChild(avatarDivider);
 
       if (isRealAdmin_()) {
+        const versionBtn = document.createElement('button');
+        versionBtn.type = 'button';
+        versionBtn.className = 'user-menu-item';
+        versionBtn.setAttribute('role', 'menuitem');
+        const versionLabel = document.createElement('span');
+        versionLabel.textContent = 'Manage Version';
+        const versionTag = document.createElement('span');
+        versionTag.className = 'user-menu-version-tag';
+        versionTag.textContent = 'v' + getCurrentAppVersion_();
+        versionBtn.appendChild(versionLabel);
+        versionBtn.appendChild(versionTag);
+        versionBtn.onclick = function () { openVersionModal(); };
+        dropdown.appendChild(versionBtn);
+
         const previewMemberBtn = document.createElement('button');
         previewMemberBtn.type = 'button';
         previewMemberBtn.className = 'user-menu-item' + (adminPreviewRole === 'member' ? ' active-preview' : '');
@@ -4497,27 +4659,13 @@
       updateGenerateAiButtonLabel_();
     }
 
-    function clearSelectedIdeasForAi() {
-      selectedIdeaIdsForAi.clear();
-      const statusEl = document.getElementById('idea-status');
-      if (statusEl) {
-        statusEl.textContent = '';
-        statusEl.className = 'ideas-status';
-      }
-      renderIdeas();
-    }
-
     function updateGenerateAiButtonLabel_() {
       const btn = document.getElementById('idea-generate-ai-btn');
-      const clearBtn = document.getElementById('idea-clear-selection-btn');
       const count = getSelectedIdeasForAi_().length;
       if (btn) {
         btn.textContent = count > 0
           ? 'AI Instructions (' + count + ')'
           : 'AI Instructions';
-      }
-      if (clearBtn) {
-        clearBtn.style.display = count > 0 ? '' : 'none';
       }
     }
 
@@ -4664,9 +4812,67 @@
       return copied;
     }
 
+    function getIdeaProjectDisplayName_(projectName) {
+      return String(projectName || 'Future Project').trim().replace(/\s+/g, ' ') || 'Future Project';
+    }
+
+    function normalizeIdeaProjectKey_(projectName) {
+      return getIdeaProjectDisplayName_(projectName).toLowerCase();
+    }
+
+    function showAiProjectPickerModal_(projectGroups) {
+      const modal = document.getElementById('ai-project-picker-modal');
+      const listEl = document.getElementById('ai-project-picker-list');
+      const cancelBtn = document.getElementById('ai-project-picker-cancel');
+      if (!modal || !listEl || !cancelBtn) return Promise.resolve(null);
+
+      listEl.innerHTML = '';
+
+      return new Promise(function (resolve) {
+        function cleanup(chosenGroup) {
+          modal.classList.remove('open');
+          cancelBtn.removeEventListener('click', onCancel);
+          modal.removeEventListener('click', onBackdropClick);
+          document.removeEventListener('keydown', onKeyDown);
+          resolve(chosenGroup);
+        }
+
+        function onCancel() { cleanup(null); }
+        function onBackdropClick(e) { if (e.target === modal) cleanup(null); }
+        function onKeyDown(e) { if (e.key === 'Escape') cleanup(null); }
+
+        projectGroups.forEach(function (group) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ai-project-picker-btn';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = group.project;
+
+          const countSpan = document.createElement('span');
+          countSpan.className = 'ai-project-picker-count';
+          countSpan.textContent = group.count + (group.count === 1 ? ' idea' : ' ideas');
+
+          btn.appendChild(nameSpan);
+          btn.appendChild(countSpan);
+          btn.onclick = function () { cleanup(group); };
+          listEl.appendChild(btn);
+        });
+
+        cancelBtn.addEventListener('click', onCancel);
+        modal.addEventListener('click', onBackdropClick);
+        document.addEventListener('keydown', onKeyDown);
+
+        modal.classList.add('open');
+        const firstBtn = listEl.querySelector('button');
+        if (firstBtn) setTimeout(function () { firstBtn.focus(); }, 0);
+      });
+    }
+
     async function openAiInstructionsModal() {
       let selectedIdeas = sortIdeasByPriority_(getSelectedIdeasForAi_());
       const pageStatusEl = document.getElementById('idea-status');
+      const autoSelectedIds = [];
       if (selectedIdeas.length === 0) {
         const visibleIdeas = getFilteredIdeas_();
         if (visibleIdeas.length === 0) {
@@ -4688,12 +4894,46 @@
         );
         if (!confirmed) return;
         visibleIdeas.forEach(function (idea) {
-          if (idea && idea.id) selectedIdeaIdsForAi.add(idea.id);
+          if (idea && idea.id) {
+            selectedIdeaIdsForAi.add(idea.id);
+            autoSelectedIds.push(idea.id);
+          }
         });
         renderIdeas();
         selectedIdeas = sortIdeasByPriority_(getSelectedIdeasForAi_());
         if (selectedIdeas.length === 0) return;
       }
+
+      const projectGroupsMap = {};
+      const projectGroups = [];
+      selectedIdeas.forEach(function (idea) {
+        const projKey = normalizeIdeaProjectKey_(idea.project);
+        const projDisplay = getIdeaProjectDisplayName_(idea.project);
+        if (!Object.prototype.hasOwnProperty.call(projectGroupsMap, projKey)) {
+          const group = { key: projKey, project: projDisplay, count: 0 };
+          projectGroupsMap[projKey] = group;
+          projectGroups.push(group);
+        }
+        projectGroupsMap[projKey].count += 1;
+      });
+
+      let chosenProjectName = projectGroups[0] ? projectGroups[0].project : '';
+      if (projectGroups.length > 1) {
+        const pickedGroup = await showAiProjectPickerModal_(projectGroups);
+        if (!pickedGroup) {
+          if (autoSelectedIds.length > 0) {
+            autoSelectedIds.forEach(function (id) { selectedIdeaIdsForAi.delete(id); });
+            renderIdeas();
+          }
+          return;
+        }
+        chosenProjectName = pickedGroup.project;
+        selectedIdeas = selectedIdeas.filter(function (idea) {
+          return normalizeIdeaProjectKey_(idea.project) === pickedGroup.key;
+        });
+        if (selectedIdeas.length === 0) return;
+      }
+
       if (pageStatusEl) {
         pageStatusEl.textContent = '';
         pageStatusEl.className = 'ideas-status';
@@ -4708,6 +4948,7 @@
       const count = selectedIdeas.length;
       if (summaryEl) {
         summaryEl.textContent = count + (count === 1 ? ' selected idea' : ' selected ideas') +
+          (chosenProjectName ? (' for ' + chosenProjectName) : '') +
           ' sorted by priority for AI Studio Chat.';
       }
       outputEl.value = buildAiInstructionsText_(selectedIdeas, willMoveToInProgress);
@@ -4717,6 +4958,10 @@
       }
       modal.classList.add('open');
       copyAiInstructionsText_();
+      selectedIdeas.forEach(function (idea) {
+        if (idea && idea.id) selectedIdeaIdsForAi.delete(idea.id);
+      });
+      renderIdeas();
       if (willMoveToInProgress) {
         markGeneratedIdeasInProgress_(selectedIdeas);
       }
@@ -6225,6 +6470,177 @@
       }
     }
 
+    let currentAppVersion = APP_VERSION;
+
+    function normalizeVersionString_(raw) {
+      const cleaned = String(raw || '').trim().replace(/^v/i, '');
+      if (!cleaned || cleaned.length > 32) return '';
+      if (!/^[0-9]+(\.[0-9]+){1,3}(-[A-Za-z0-9.-]+)?$/.test(cleaned)) return '';
+      return cleaned;
+    }
+
+    function getCurrentAppVersion_() {
+      return currentAppVersion || APP_VERSION;
+    }
+
+    function renderAppVersion_() {
+      const el = document.getElementById('app-version');
+      if (el) {
+        el.textContent = 'v' + getCurrentAppVersion_();
+      }
+    }
+
+    function computeNextVersion_(baseVersion, mode) {
+      const clean = normalizeVersionString_(baseVersion) || APP_VERSION;
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const datePrefix = y + '.' + m + '.' + d;
+
+      if (mode === 'date') {
+        const prefixDot = datePrefix + '.';
+        if (clean.indexOf(prefixDot) === 0) {
+          const tail = parseInt(clean.slice(prefixDot.length), 10);
+          return prefixDot + (isNaN(tail) ? 1 : tail + 1);
+        }
+        return prefixDot + '1';
+      }
+
+      const parts = clean.split('-')[0].split('.').map(function (p) { return parseInt(p, 10); });
+      const major = !isNaN(parts[0]) ? parts[0] : 1;
+      const minor = !isNaN(parts[1]) ? parts[1] : 0;
+      const patch = !isNaN(parts[2]) ? parts[2] : 0;
+      if (mode === 'major') return (major + 1) + '.0.0';
+      if (mode === 'minor') return major + '.' + (minor + 1) + '.0';
+      return major + '.' + minor + '.' + (patch + 1);
+    }
+
+    function applyGeneratedVersion_(mode) {
+      const input = document.getElementById('version-input');
+      if (!input) return;
+      input.value = computeNextVersion_(getCurrentAppVersion_(), mode);
+      input.focus();
+    }
+
+    function openVersionModal() {
+      closeUserMenuDropdown_();
+      if (!isRealAdmin_()) return;
+      const modal = document.getElementById('version-modal');
+      const curEl = document.getElementById('version-modal-current');
+      const input = document.getElementById('version-input');
+      const statusEl = document.getElementById('version-modal-status');
+      const cur = getCurrentAppVersion_();
+      if (curEl) curEl.textContent = 'Current footer version: v' + cur;
+      const patchEl = document.getElementById('version-preview-patch');
+      const minorEl = document.getElementById('version-preview-minor');
+      const majorEl = document.getElementById('version-preview-major');
+      const dateEl = document.getElementById('version-preview-date');
+      if (patchEl) patchEl.textContent = 'v' + computeNextVersion_(cur, 'patch');
+      if (minorEl) minorEl.textContent = 'v' + computeNextVersion_(cur, 'minor');
+      if (majorEl) majorEl.textContent = 'v' + computeNextVersion_(cur, 'major');
+      if (dateEl) dateEl.textContent = 'v' + computeNextVersion_(cur, 'date');
+      if (input) input.value = computeNextVersion_(cur, 'patch');
+      if (statusEl) {
+        statusEl.textContent = '';
+        statusEl.className = 'ideas-status';
+      }
+      if (modal) modal.classList.add('open');
+      if (input) setTimeout(function () { input.focus(); input.select(); }, 20);
+    }
+
+    function closeVersionModal() {
+      const modal = document.getElementById('version-modal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    async function handleVersionSubmit_(event) {
+      event.preventDefault();
+      const input = document.getElementById('version-input');
+      const statusEl = document.getElementById('version-modal-status');
+      const saveBtn = document.getElementById('version-modal-save-btn');
+      const normalized = normalizeVersionString_(input ? input.value : '');
+      if (!normalized) {
+        if (statusEl) {
+          statusEl.textContent = 'Enter a valid version like 1.2.0 or 2027.01.01.1.';
+          statusEl.className = 'ideas-status error';
+        }
+        return;
+      }
+
+      const auth = await getAuthPayload_(true);
+      if (!auth || auth.forbidden) {
+        if (statusEl) {
+          statusEl.textContent = 'Admin sign-in is required to update the version.';
+          statusEl.className = 'ideas-status error';
+        }
+        return;
+      }
+
+      if (saveBtn) saveBtn.disabled = true;
+      if (statusEl) {
+        statusEl.textContent = 'Saving version...';
+        statusEl.className = 'ideas-status';
+      }
+
+      currentAppVersion = normalized;
+      try {
+        localStorage.setItem(APP_VERSION_LOCAL_KEY, normalized);
+      } catch (e) {}
+      renderAppVersion_();
+      renderAuthHeader_();
+
+      try {
+        await callLandingApi_(Object.assign({
+          action: 'saveVersion',
+          version: normalized
+        }, auth));
+        if (saveBtn) saveBtn.disabled = false;
+        closeVersionModal();
+      } catch (err) {
+        if (saveBtn) saveBtn.disabled = false;
+        if (statusEl) {
+          statusEl.textContent = 'Updated locally to v' + normalized + ' (redeploy Code.gs to sync to all visitors).';
+          statusEl.className = 'ideas-status';
+        }
+      }
+    }
+
+    async function loadAppVersion_() {
+      try {
+        const localSaved = normalizeVersionString_(localStorage.getItem(APP_VERSION_LOCAL_KEY));
+        if (localSaved) {
+          currentAppVersion = localSaved;
+          renderAppVersion_();
+          renderAuthHeader_();
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch('./version.json', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          const fileVer = normalizeVersionString_(json && json.version);
+          if (fileVer && !localStorage.getItem(APP_VERSION_LOCAL_KEY)) {
+            currentAppVersion = fileVer;
+            renderAppVersion_();
+            renderAuthHeader_();
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const data = await callLandingApi_({ action: 'getVersion' });
+        const remoteVer = normalizeVersionString_(data && data.version);
+        if (remoteVer) {
+          currentAppVersion = remoteVer;
+          try { localStorage.setItem(APP_VERSION_LOCAL_KEY, remoteVer); } catch (e) {}
+          renderAppVersion_();
+          renderAuthHeader_();
+        }
+      } catch (e) {}
+    }
+
     document.addEventListener('click', function (e) {
       const slot = document.getElementById('auth-header-slot');
       if (slot && !slot.contains(e.target)) {
@@ -6235,10 +6651,15 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         closeUserMenuDropdown_();
+        const versionModal = document.getElementById('version-modal');
+        if (versionModal && versionModal.classList.contains('open')) {
+          closeVersionModal();
+        }
       }
     });
 
     document.getElementById('year').textContent = new Date().getFullYear();
+    renderAppVersion_();
     loadClientSession_();
     populateIdeaProjectOptions();
     populateTaskIdeaOptions();
@@ -6248,6 +6669,7 @@
     showView(initialView);
     revalidateSessionOnLoad_();
     fetchAuthUsers_();
+    loadAppVersion_();
     loadProjectsFromApi();
     loadToolsFromApi();
     loadIdeasFromApi();

@@ -592,6 +592,20 @@ function doGet(e) {
       return jsonError_(err);
     }
   }
+  if (action === 'getVersion') {
+    try {
+      return jsonOut_(Object.assign({ ok: true }, getAppVersion_()));
+    } catch (err) {
+      return jsonError_(err);
+    }
+  }
+  if (action === 'saveVersion') {
+    try {
+      return jsonOut_(saveAppVersion_(params.version || '', params));
+    } catch (err) {
+      return jsonError_(err);
+    }
+  }
   if (action === 'list') {
     return jsonOut_({ ok: true, ideas: getIdeas() });
   }
@@ -734,8 +748,40 @@ function saveUserAvatar_(avatarDataUrl, authOrPasscode) {
   return { ok: true, editor: caller.editor, avatarUrl: cleaned };
 }
 
+const APP_VERSION_PROPERTY_KEY = 'SODAKDAVE_APP_VERSION_V1';
+
+function getAppVersion_() {
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty(APP_VERSION_PROPERTY_KEY);
+    if (!raw) return { version: '', updatedAt: '', updatedBy: '' };
+    const parsed = JSON.parse(raw);
+    return {
+      version: parsed && parsed.version ? String(parsed.version) : '',
+      updatedAt: parsed && parsed.updatedAt ? String(parsed.updatedAt) : '',
+      updatedBy: parsed && parsed.updatedBy ? String(parsed.updatedBy) : ''
+    };
+  } catch (err) {
+    return { version: '', updatedAt: '', updatedBy: '' };
+  }
+}
+
+function saveAppVersion_(rawVersion, authOrPasscode) {
+  const caller = requireAdminCaller_(authOrPasscode);
+  const cleaned = String(rawVersion || '').trim().replace(/^v/i, '');
+  if (!cleaned || cleaned.length > 32 || !/^[0-9]+(\.[0-9]+){1,3}(-[A-Za-z0-9.-]+)?$/.test(cleaned)) {
+    throw createHttpError_(400, 'Please enter a valid version number (e.g. 1.2.0 or 2027.01.01.1).');
+  }
+  const record = {
+    version: cleaned,
+    updatedAt: new Date().toISOString(),
+    updatedBy: caller.editor
+  };
+  PropertiesService.getScriptProperties().setProperty(APP_VERSION_PROPERTY_KEY, JSON.stringify(record));
+  return Object.assign({ ok: true }, record);
+}
+
 /**
- * Handles JSON POST actions (such as saving a user's avatar photo).
+ * Handles JSON POST actions (such as saving a user's avatar photo or app version).
  *
  * @param {GoogleAppsScript.Events.DoPost} e The HTTP POST event object.
  * @returns {GoogleAppsScript.Content.TextOutput}
@@ -747,6 +793,9 @@ function doPost(e) {
     const action = body && body.action ? String(body.action) : '';
     if (action === 'saveAvatar') {
       return jsonOut_(saveUserAvatar_(body.avatarUrl || '', body));
+    }
+    if (action === 'saveVersion') {
+      return jsonOut_(saveAppVersion_(body.version || '', body));
     }
     return jsonError_(createHttpError_(400, 'Unsupported POST action.'));
   } catch (err) {
