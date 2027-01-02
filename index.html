@@ -782,6 +782,46 @@
       flex-wrap: wrap;
     }
 
+    .project-card.idea-card-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.18);
+    }
+
+    .idea-select-checkbox {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .idea-select-checkbox:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .idea-select-checkbox input[type="checkbox"] {
+      margin: 0;
+      width: 0.95rem;
+      height: 0.95rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .idea-select-checkbox.is-selected {
+      background-color: var(--tag-bg);
+      border-color: #7dd3fc;
+      color: var(--accent);
+    }
+
     .idea-ai-checkbox {
       display: inline-flex;
       align-items: center;
@@ -1651,6 +1691,7 @@
           <button type="button" id="ideas-edit-toggle-btn" class="btn-secondary member-edit-control" onclick="toggleIdeasEditMode()">Edit Ideas</button>
           <button type="button" id="idea-add-new-btn" class="btn-primary ideas-edit-only member-edit-control" onclick="openAddIdeaForm()">+ Add New</button>
           <button type="button" id="idea-generate-ai-btn" class="btn-secondary" onclick="openAiInstructionsModal()">Generate AI Instructions</button>
+          <button type="button" id="idea-clear-selection-btn" class="btn-secondary" style="display:none;" onclick="clearSelectedIdeasForAi()">Clear Selection</button>
         </div>
         <span id="idea-status" class="ideas-status" aria-live="polite"></span>
       </div>
@@ -1701,7 +1742,7 @@
           <div class="form-group idea-ai-form-wrap">
             <label class="ideas-filter-checkbox" for="idea-ai-checkbox">
               <input type="checkbox" id="idea-ai-checkbox" checked>
-              <span>AI (Include in Generate AI Instructions)</span>
+              <span>AI Idea</span>
             </label>
           </div>
           <div class="ideas-form-actions">
@@ -4370,18 +4411,54 @@
       });
     }
 
-    function getFilteredAiIdeas_(filteredList) {
-      const list = Array.isArray(filteredList) ? filteredList : getFilteredIdeas_();
-      return list.filter(isIdeaAiSelected);
+    const selectedIdeaIdsForAi = new Set();
+
+    function pruneSelectedIdeasForAi_() {
+      const validIds = new Set(ideasList.map(function (item) { return item.id; }));
+      Array.from(selectedIdeaIdsForAi).forEach(function (id) {
+        if (!validIds.has(id)) selectedIdeaIdsForAi.delete(id);
+      });
     }
 
-    function updateGenerateAiButtonLabel_(filteredList) {
+    function getSelectedIdeasForAi_() {
+      pruneSelectedIdeasForAi_();
+      return ideasList.filter(function (idea) {
+        return selectedIdeaIdsForAi.has(idea.id);
+      });
+    }
+
+    function toggleIdeaSelectionForAi_(ideaId, isSelected) {
+      if (!ideaId) return;
+      if (isSelected) {
+        selectedIdeaIdsForAi.add(ideaId);
+      } else {
+        selectedIdeaIdsForAi.delete(ideaId);
+      }
+      updateGenerateAiButtonLabel_();
+    }
+
+    function clearSelectedIdeasForAi() {
+      selectedIdeaIdsForAi.clear();
+      const statusEl = document.getElementById('idea-status');
+      if (statusEl) {
+        statusEl.textContent = '';
+        statusEl.className = 'ideas-status';
+      }
+      renderIdeas();
+    }
+
+    function updateGenerateAiButtonLabel_() {
       const btn = document.getElementById('idea-generate-ai-btn');
-      if (!btn) return;
-      const count = getFilteredAiIdeas_(filteredList).length;
-      btn.textContent = count > 0
-        ? 'Generate AI Instructions (' + count + ')'
-        : 'Generate AI Instructions';
+      const clearBtn = document.getElementById('idea-clear-selection-btn');
+      const count = getSelectedIdeasForAi_().length;
+      if (btn) {
+        btn.textContent = count > 0
+          ? 'Generate AI Instructions (' + count + ')'
+          : 'Generate AI Instructions';
+      }
+      if (clearBtn) {
+        clearBtn.style.display = count > 0 ? '' : 'none';
+      }
     }
 
     function buildAiInstructionsText_(selectedIdeas) {
@@ -4440,11 +4517,11 @@
     }
 
     function openAiInstructionsModal() {
-      const selectedIdeas = getFilteredAiIdeas_();
+      const selectedIdeas = getSelectedIdeasForAi_();
       const pageStatusEl = document.getElementById('idea-status');
       if (selectedIdeas.length === 0) {
         if (pageStatusEl) {
-          pageStatusEl.textContent = 'No filtered ideas have the AI box checked.';
+          pageStatusEl.textContent = 'Select one or more ideas first using the Select checkbox.';
           pageStatusEl.className = 'ideas-status error';
         }
         return;
@@ -4461,7 +4538,7 @@
 
       const count = selectedIdeas.length;
       if (summaryEl) {
-        summaryEl.textContent = count + (count === 1 ? ' filtered idea' : ' filtered ideas') + ' formatted for AI Studio Chat.';
+        summaryEl.textContent = count + (count === 1 ? ' selected idea' : ' selected ideas') + ' formatted for AI Studio Chat.';
       }
       outputEl.value = buildAiInstructionsText_(selectedIdeas);
       if (modalStatusEl) {
@@ -4491,7 +4568,7 @@
       grid.innerHTML = '';
 
       const filtered = getFilteredIdeas_();
-      updateGenerateAiButtonLabel_(filtered);
+      updateGenerateAiButtonLabel_();
 
       if (filtered.length === 0) {
         const empty = document.createElement('div');
@@ -4506,13 +4583,34 @@
       filtered.forEach(function (idea, index) {
         const ideaStatus = getIdeaStatus(idea);
         const completed = ideaStatus === 'Completed';
+        const isSelectedForAi = selectedIdeaIdsForAi.has(idea.id);
         const card = document.createElement('article');
-        card.className = 'project-card' + (completed ? ' idea-card-completed' : '');
+        card.className = 'project-card' +
+          (completed ? ' idea-card-completed' : '') +
+          (isSelectedForAi ? ' idea-card-selected' : '');
 
         const top = document.createElement('div');
 
         const meta = document.createElement('div');
         meta.className = 'idea-card-meta';
+
+        const selectLabel = document.createElement('label');
+        selectLabel.className = 'idea-select-checkbox' + (isSelectedForAi ? ' is-selected' : '');
+        selectLabel.title = 'Select this idea for Generate AI Instructions';
+        const selectInput = document.createElement('input');
+        selectInput.type = 'checkbox';
+        selectInput.checked = isSelectedForAi;
+        selectInput.setAttribute('aria-label', 'Select ' + (idea.title || 'idea') + ' for AI instructions');
+        selectInput.onchange = function () {
+          const checked = selectInput.checked;
+          toggleIdeaSelectionForAi_(idea.id, checked);
+          selectLabel.classList.toggle('is-selected', checked);
+          card.classList.toggle('idea-card-selected', checked);
+        };
+        const selectText = document.createElement('span');
+        selectText.textContent = 'Select';
+        selectLabel.appendChild(selectInput);
+        selectLabel.appendChild(selectText);
 
         const tag = document.createElement('span');
         tag.className = 'tag';
@@ -4528,6 +4626,7 @@
         priorityBadge.textContent = priority + ' Priority';
         const badges = document.createElement('div');
         badges.className = 'idea-card-badges';
+        badges.appendChild(selectLabel);
         badges.appendChild(tag);
         badges.appendChild(priorityBadge);
 
@@ -4895,6 +4994,7 @@
         }, auth));
         clearLocalIdeaStatus_(ideaId);
         clearLocalIdeaAi_(ideaId);
+        selectedIdeaIdsForAi.delete(ideaId);
         ideasList = hydrateIdeasCompletion_(Array.isArray(data.ideas) ? data.ideas : ideasList);
         if (editingIdeaId === ideaId) cancelIdeaEdit();
         statusEl.textContent = 'Idea deleted.';
