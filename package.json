@@ -1,6 +1,6 @@
 {
   "name": "sodakdave-site",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "private": true,
   "type": "module",
   "description": "A central landing page for Dave Butterfield's tools, automations, and web projects.",
