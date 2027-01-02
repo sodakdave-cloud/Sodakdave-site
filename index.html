@@ -1731,7 +1731,7 @@
         <div class="tools-toolbar-actions">
           <button type="button" id="ideas-edit-toggle-btn" class="btn-secondary member-edit-control" onclick="toggleIdeasEditMode()">Edit Ideas</button>
           <button type="button" id="idea-add-new-btn" class="btn-primary ideas-edit-only member-edit-control" onclick="openAddIdeaForm()">+ Add New</button>
-          <button type="button" id="idea-generate-ai-btn" class="btn-secondary" onclick="openAiInstructionsModal()">Generate AI Instructions</button>
+          <button type="button" id="idea-generate-ai-btn" class="btn-secondary" onclick="openAiInstructionsModal()">AI Instructions</button>
           <button type="button" id="idea-clear-selection-btn" class="btn-secondary" style="display:none;" onclick="clearSelectedIdeasForAi()">Clear Selection</button>
         </div>
         <span id="idea-status" class="ideas-status" aria-live="polite"></span>
@@ -4507,21 +4507,39 @@
       const count = getSelectedIdeasForAi_().length;
       if (btn) {
         btn.textContent = count > 0
-          ? 'Generate AI Instructions (' + count + ')'
-          : 'Generate AI Instructions';
+          ? 'AI Instructions (' + count + ')'
+          : 'AI Instructions';
       }
       if (clearBtn) {
         clearBtn.style.display = count > 0 ? '' : 'none';
       }
     }
 
-    function buildAiInstructionsText_(selectedIdeas) {
+    function getIdeaPriorityRank_(priority) {
+      const norm = normalizeIdeaPriority(priority);
+      if (norm === 'High') return 0;
+      if (norm === 'Medium') return 1;
+      return 2;
+    }
+
+    function sortIdeasByPriority_(list) {
+      return (Array.isArray(list) ? list : [])
+        .map(function (idea, idx) { return { idea: idea, idx: idx }; })
+        .sort(function (a, b) {
+          const rankDiff = getIdeaPriorityRank_(a.idea.priority) - getIdeaPriorityRank_(b.idea.priority);
+          return rankDiff !== 0 ? rankDiff : (a.idx - b.idx);
+        })
+        .map(function (entry) { return entry.idea; });
+    }
+
+    function buildAiInstructionsText_(selectedIdeas, markInProgress) {
+      const sortedIdeas = sortIdeasByPriority_(selectedIdeas);
       const lines = ['Please implement the following ideas:', ''];
-      selectedIdeas.forEach(function (idea, idx) {
+      sortedIdeas.forEach(function (idea, idx) {
         const project = String(idea.project || 'Future Project').trim();
         const title = String(idea.title || 'Untitled Idea').trim();
         const priority = normalizeIdeaPriority(idea.priority);
-        const status = getIdeaStatus(idea);
+        const status = markInProgress ? 'In Progress' : getIdeaStatus(idea);
         const notes = String(idea.notes || '').trim();
         const instructionText = notes || title;
         const instructionLines = instructionText.split(/\r?\n/);
@@ -4530,11 +4548,81 @@
           lines.push('   ' + instructionLines[i]);
         }
         lines.push('   Priority: ' + priority + ' | Status: ' + status);
-        if (idx < selectedIdeas.length - 1) {
+        if (idx < sortedIdeas.length - 1) {
           lines.push('');
         }
       });
       return lines.join('\n');
+    }
+
+    async function markGeneratedIdeasInProgress_(generatedIdeas) {
+      if (!canEditContent_() || !authSession || !authSession.token) return;
+      const toMove = (Array.isArray(generatedIdeas) ? generatedIdeas : []).filter(function (idea) {
+        return idea && idea.id && getIdeaStatus(idea) !== 'In Progress';
+      });
+      if (toMove.length === 0) return;
+
+      const statusEl = document.getElementById('idea-status');
+      const auth = { token: authSession.token };
+
+      toMove.forEach(function (idea) {
+        const localItem = ideasList.find(function (item) { return item.id === idea.id; });
+        if (localItem) {
+          localItem.status = 'In Progress';
+          localItem.completed = false;
+        }
+      });
+      renderIdeas();
+
+      if (statusEl) {
+        statusEl.textContent = 'Updating ' + toMove.length + (toMove.length === 1 ? ' idea' : ' ideas') + ' to In Progress...';
+        statusEl.className = 'ideas-status';
+      }
+
+      let latestReturned = ideasList;
+      let usedLocalFallback = false;
+      try {
+        for (let i = 0; i < toMove.length; i++) {
+          const idea = toMove[i];
+          const data = await callLandingApi_(Object.assign({
+            action: 'update',
+            id: idea.id,
+            project: idea.project || 'Future Project',
+            priority: normalizeIdeaPriority(idea.priority),
+            title: idea.title || '',
+            notes: idea.notes || '',
+            status: 'In Progress',
+            completed: 'false',
+            ai: isIdeaAiSelected(idea) ? 'true' : 'false'
+          }, auth));
+          if (Array.isArray(data.ideas)) {
+            latestReturned = data.ideas;
+          }
+          const matched = latestReturned.find(function (item) { return item.id === idea.id; });
+          const serverSavedStatus = matched && matched.status !== undefined &&
+            normalizeIdeaStatus(matched.status, matched.completed) === 'In Progress';
+          if (serverSavedStatus) {
+            clearLocalIdeaStatus_(idea.id);
+          } else {
+            saveLocalIdeaStatus_(idea.id, 'In Progress');
+            usedLocalFallback = true;
+          }
+        }
+        ideasList = hydrateIdeasCompletion_(latestReturned);
+        populateTaskIdeaOptions();
+        renderIdeas();
+        renderTasks();
+        if (statusEl) {
+          statusEl.textContent = 'Moved ' + toMove.length + (toMove.length === 1 ? ' idea' : ' ideas') + ' to In Progress.' +
+            (usedLocalFallback ? ' (Update Code.gs to sync status to cloud.)' : '');
+          statusEl.className = 'ideas-status';
+        }
+      } catch (err) {
+        renderIdeas();
+        if (statusEl) {
+          handleApiMutationError_(err, statusEl, 'Unable to update idea status to In Progress.');
+        }
+      }
     }
 
     async function copyAiInstructionsText_() {
@@ -4571,7 +4659,7 @@
     }
 
     function openAiInstructionsModal() {
-      const selectedIdeas = getSelectedIdeasForAi_();
+      const selectedIdeas = sortIdeasByPriority_(getSelectedIdeasForAi_());
       const pageStatusEl = document.getElementById('idea-status');
       if (selectedIdeas.length === 0) {
         if (pageStatusEl) {
@@ -4590,17 +4678,22 @@
       const modalStatusEl = document.getElementById('ai-instructions-status');
       if (!modal || !outputEl) return;
 
+      const willMoveToInProgress = Boolean(canEditContent_() && authSession && authSession.token);
       const count = selectedIdeas.length;
       if (summaryEl) {
-        summaryEl.textContent = count + (count === 1 ? ' selected idea' : ' selected ideas') + ' formatted for AI Studio Chat.';
+        summaryEl.textContent = count + (count === 1 ? ' selected idea' : ' selected ideas') +
+          ' sorted by priority for AI Studio Chat.';
       }
-      outputEl.value = buildAiInstructionsText_(selectedIdeas);
+      outputEl.value = buildAiInstructionsText_(selectedIdeas, willMoveToInProgress);
       if (modalStatusEl) {
         modalStatusEl.textContent = '';
         modalStatusEl.className = 'ideas-status';
       }
       modal.classList.add('open');
       copyAiInstructionsText_();
+      if (willMoveToInProgress) {
+        markGeneratedIdeasInProgress_(selectedIdeas);
+      }
     }
 
     function closeAiInstructionsModal() {
@@ -4650,7 +4743,7 @@
 
         const selectLabel = document.createElement('label');
         selectLabel.className = 'idea-select-checkbox' + (isSelectedForAi ? ' is-selected' : '');
-        selectLabel.title = 'Select this idea for Generate AI Instructions';
+        selectLabel.title = 'Select this idea for AI Instructions';
         const selectInput = document.createElement('input');
         selectInput.type = 'checkbox';
         selectInput.checked = isSelectedForAi;
