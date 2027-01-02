@@ -3171,13 +3171,19 @@
       });
     }
 
-    function showConfirmModal(message) {
+    function showConfirmModal(message, options) {
+      const opts = options || {};
       const modal = document.getElementById('confirm-modal');
+      const titleEl = document.getElementById('confirm-modal-title');
       const msgEl = document.getElementById('confirm-modal-message');
       const cancelBtn = document.getElementById('confirm-modal-cancel');
       const okBtn = document.getElementById('confirm-modal-ok');
 
+      if (titleEl) titleEl.textContent = opts.title || 'Confirm Delete';
       msgEl.textContent = message || 'Are you sure?';
+      cancelBtn.textContent = opts.cancelText || 'Cancel';
+      okBtn.textContent = opts.okText || 'Delete';
+      okBtn.className = opts.okClass || 'btn-danger';
 
       return new Promise(function (resolve) {
         function cleanup(confirmed) {
@@ -4658,15 +4664,35 @@
       return copied;
     }
 
-    function openAiInstructionsModal() {
-      const selectedIdeas = sortIdeasByPriority_(getSelectedIdeasForAi_());
+    async function openAiInstructionsModal() {
+      let selectedIdeas = sortIdeasByPriority_(getSelectedIdeasForAi_());
       const pageStatusEl = document.getElementById('idea-status');
       if (selectedIdeas.length === 0) {
-        if (pageStatusEl) {
-          pageStatusEl.textContent = 'Select one or more ideas first using the Select checkbox.';
-          pageStatusEl.className = 'ideas-status error';
+        const visibleIdeas = getFilteredIdeas_();
+        if (visibleIdeas.length === 0) {
+          if (pageStatusEl) {
+            pageStatusEl.textContent = 'No ideas are currently shown to select.';
+            pageStatusEl.className = 'ideas-status error';
+          }
+          return;
         }
-        return;
+        const confirmed = await showConfirmModal(
+          'No ideas are selected. Select all ' + visibleIdeas.length +
+            (visibleIdeas.length === 1 ? ' visible idea' : ' visible ideas') +
+            ' and generate AI Instructions?',
+          {
+            title: 'No Ideas Selected',
+            okText: 'Select All (' + visibleIdeas.length + ')',
+            okClass: 'btn-primary'
+          }
+        );
+        if (!confirmed) return;
+        visibleIdeas.forEach(function (idea) {
+          if (idea && idea.id) selectedIdeaIdsForAi.add(idea.id);
+        });
+        renderIdeas();
+        selectedIdeas = sortIdeasByPriority_(getSelectedIdeasForAi_());
+        if (selectedIdeas.length === 0) return;
       }
       if (pageStatusEl) {
         pageStatusEl.textContent = '';
