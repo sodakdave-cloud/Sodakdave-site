@@ -4709,15 +4709,47 @@
       return lines.join('\n');
     }
 
-    async function markGeneratedIdeasInProgress_(generatedIdeas) {
-      if (!canEditContent_() || !authSession || !authSession.token) return;
-      const toMove = (Array.isArray(generatedIdeas) ? generatedIdeas : []).filter(function (idea) {
-        return idea && idea.id && getIdeaStatus(idea) !== 'In Progress';
-      });
-      if (toMove.length === 0) return;
+    function hasEditAuthSession_() {
+      return Boolean(canEditContent_() && authSession && (authSession.token || authSession.legacyPasscode));
+    }
 
+    async function markGeneratedIdeasInProgress_(generatedIdeas, wasCopied) {
       const statusEl = document.getElementById('idea-status');
-      const auth = { token: authSession.token };
+      const idSet = new Set();
+      (Array.isArray(generatedIdeas) ? generatedIdeas : []).forEach(function (idea) {
+        if (idea && idea.id) idSet.add(idea.id);
+      });
+      const liveIdeas = ideasList.filter(function (item) {
+        return item && item.id && idSet.has(item.id);
+      });
+      const toMove = liveIdeas.filter(function (idea) {
+        return getIdeaStatus(idea) !== 'In Progress';
+      });
+      if (toMove.length === 0) {
+        if (statusEl && wasCopied) {
+          statusEl.textContent = 'Copied AI Instructions to clipboard.';
+          statusEl.className = 'ideas-status';
+        }
+        return;
+      }
+
+      const auth = await getAuthPayload_(false);
+      if (!auth || auth.forbidden) {
+        if (statusEl) {
+          statusEl.textContent = (wasCopied ? 'Copied AI Instructions. ' : '') + 'Sign in to move ideas to In Progress.';
+          statusEl.className = 'ideas-status error';
+        }
+        renderIdeas();
+        return;
+      }
+
+      const previousStates = toMove.map(function (idea) {
+        return {
+          id: idea.id,
+          status: idea.status,
+          completed: idea.completed
+        };
+      });
 
       toMove.forEach(function (idea) {
         const localItem = ideasList.find(function (item) { return item.id === idea.id; });
@@ -4729,7 +4761,8 @@
       renderIdeas();
 
       if (statusEl) {
-        statusEl.textContent = 'Updating ' + toMove.length + (toMove.length === 1 ? ' idea' : ' ideas') + ' to In Progress...';
+        statusEl.textContent = (wasCopied ? 'Copied AI Instructions. ' : '') +
+          'Moving ' + toMove.length + (toMove.length === 1 ? ' idea' : ' ideas') + ' to In Progress...';
         statusEl.className = 'ideas-status';
       }
 
@@ -4767,11 +4800,19 @@
         renderIdeas();
         renderTasks();
         if (statusEl) {
-          statusEl.textContent = 'Moved ' + toMove.length + (toMove.length === 1 ? ' idea' : ' ideas') + ' to In Progress.' +
+          statusEl.textContent = (wasCopied ? 'Copied AI Instructions and moved ' : 'Moved ') +
+            toMove.length + (toMove.length === 1 ? ' idea' : ' ideas') + ' to In Progress.' +
             (usedLocalFallback ? ' (Update Code.gs to sync status to cloud.)' : '');
           statusEl.className = 'ideas-status';
         }
       } catch (err) {
+        previousStates.forEach(function (prev) {
+          const localItem = ideasList.find(function (item) { return item.id === prev.id; });
+          if (localItem) {
+            localItem.status = prev.status;
+            localItem.completed = prev.completed;
+          }
+        });
         renderIdeas();
         if (statusEl) {
           handleApiMutationError_(err, statusEl, 'Unable to update idea status to In Progress.');
@@ -4930,6 +4971,12 @@
         if (selectedIdeas.length === 0) return;
       }
 
+      selectedIdeaIdsForAi.clear();
+      selectedIdeas.forEach(function (idea) {
+        if (idea && idea.id) selectedIdeaIdsForAi.add(idea.id);
+      });
+      renderIdeas();
+
       if (pageStatusEl) {
         pageStatusEl.textContent = '';
         pageStatusEl.className = 'ideas-status';
@@ -4941,7 +4988,7 @@
       if (!modal || !outputEl) return;
 
       pendingAiInstructionIdeas = selectedIdeas.slice();
-      const willMoveToInProgress = Boolean(canEditContent_() && authSession && authSession.token);
+      const willMoveToInProgress = hasEditAuthSession_();
       const count = selectedIdeas.length;
       if (summaryEl) {
         summaryEl.textContent = count + (count === 1 ? ' selected idea' : ' selected ideas') +
@@ -4969,13 +5016,11 @@
     }
 
     async function handleCopyMoveCloseAiInstructions_() {
-      const ideasToProcess = pendingAiInstructionIdeas.slice();
+      const ideasToProcess = pendingAiInstructionIdeas.length > 0
+        ? pendingAiInstructionIdeas.slice()
+        : getSelectedIdeasForAi_();
       const copied = await copyAiInstructionsText_();
-      ideasToProcess.forEach(function (idea) {
-        if (idea && idea.id) selectedIdeaIdsForAi.delete(idea.id);
-      });
       closeAiInstructionsModal();
-      renderIdeas();
 
       const pageStatusEl = document.getElementById('idea-status');
       if (pageStatusEl && copied) {
@@ -4983,9 +5028,13 @@
         pageStatusEl.className = 'ideas-status';
       }
 
-      const willMoveToInProgress = Boolean(canEditContent_() && authSession && authSession.token);
-      if (willMoveToInProgress && ideasToProcess.length > 0) {
-        markGeneratedIdeasInProgress_(ideasToProcess);
+      try {
+        if (ideasToProcess.length > 0) {
+          await markGeneratedIdeasInProgress_(ideasToProcess, copied);
+        }
+      } finally {
+        selectedIdeaIdsForAi.clear();
+        renderIdeas();
       }
     }
 
