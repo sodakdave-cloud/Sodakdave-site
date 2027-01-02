@@ -2179,7 +2179,7 @@
     </div>
   </div>
 
-  <div id="ai-instructions-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ai-instructions-modal-title" onclick="if (event.target === this) closeAiInstructionsModal()">
+  <div id="ai-instructions-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ai-instructions-modal-title" onclick="if (event.target === this) cancelAiInstructionsModal()">
     <div class="modal-card ai-modal-card">
       <h2 id="ai-instructions-modal-title">AI Studio Instructions</h2>
       <p id="ai-instructions-summary"></p>
@@ -2187,8 +2187,8 @@
       <div class="ai-modal-footer">
         <span id="ai-instructions-status" class="ideas-status" aria-live="polite"></span>
         <div class="modal-actions">
-          <button type="button" class="btn-secondary" onclick="closeAiInstructionsModal()">Close</button>
-          <button type="button" id="ai-instructions-copy-btn" class="btn-primary" onclick="copyAiInstructionsText_()">Copy Instructions</button>
+          <button type="button" class="btn-secondary" onclick="cancelAiInstructionsModal()">Cancel</button>
+          <button type="button" id="ai-instructions-copy-btn" class="btn-primary" onclick="handleCopyMoveCloseAiInstructions_()">Copy/Move/Close</button>
         </div>
       </div>
     </div>
@@ -4869,10 +4869,11 @@
       });
     }
 
+    let pendingAiInstructionIdeas = [];
+
     async function openAiInstructionsModal() {
       let selectedIdeas = sortIdeasByPriority_(getSelectedIdeasForAi_());
       const pageStatusEl = document.getElementById('idea-status');
-      const autoSelectedIds = [];
       if (selectedIdeas.length === 0) {
         const visibleIdeas = getFilteredIdeas_();
         if (visibleIdeas.length === 0) {
@@ -4894,10 +4895,7 @@
         );
         if (!confirmed) return;
         visibleIdeas.forEach(function (idea) {
-          if (idea && idea.id) {
-            selectedIdeaIdsForAi.add(idea.id);
-            autoSelectedIds.push(idea.id);
-          }
+          if (idea && idea.id) selectedIdeaIdsForAi.add(idea.id);
         });
         renderIdeas();
         selectedIdeas = sortIdeasByPriority_(getSelectedIdeasForAi_());
@@ -4921,10 +4919,8 @@
       if (projectGroups.length > 1) {
         const pickedGroup = await showAiProjectPickerModal_(projectGroups);
         if (!pickedGroup) {
-          if (autoSelectedIds.length > 0) {
-            autoSelectedIds.forEach(function (id) { selectedIdeaIdsForAi.delete(id); });
-            renderIdeas();
-          }
+          selectedIdeaIdsForAi.clear();
+          renderIdeas();
           return;
         }
         chosenProjectName = pickedGroup.project;
@@ -4944,6 +4940,7 @@
       const modalStatusEl = document.getElementById('ai-instructions-status');
       if (!modal || !outputEl) return;
 
+      pendingAiInstructionIdeas = selectedIdeas.slice();
       const willMoveToInProgress = Boolean(canEditContent_() && authSession && authSession.token);
       const count = selectedIdeas.length;
       if (summaryEl) {
@@ -4957,26 +4954,46 @@
         modalStatusEl.className = 'ideas-status';
       }
       modal.classList.add('open');
-      copyAiInstructionsText_();
-      selectedIdeas.forEach(function (idea) {
-        if (idea && idea.id) selectedIdeaIdsForAi.delete(idea.id);
-      });
-      renderIdeas();
-      if (willMoveToInProgress) {
-        markGeneratedIdeasInProgress_(selectedIdeas);
-      }
     }
 
     function closeAiInstructionsModal() {
       const modal = document.getElementById('ai-instructions-modal');
       if (modal) modal.classList.remove('open');
+      pendingAiInstructionIdeas = [];
+    }
+
+    function cancelAiInstructionsModal() {
+      selectedIdeaIdsForAi.clear();
+      closeAiInstructionsModal();
+      renderIdeas();
+    }
+
+    async function handleCopyMoveCloseAiInstructions_() {
+      const ideasToProcess = pendingAiInstructionIdeas.slice();
+      const copied = await copyAiInstructionsText_();
+      ideasToProcess.forEach(function (idea) {
+        if (idea && idea.id) selectedIdeaIdsForAi.delete(idea.id);
+      });
+      closeAiInstructionsModal();
+      renderIdeas();
+
+      const pageStatusEl = document.getElementById('idea-status');
+      if (pageStatusEl && copied) {
+        pageStatusEl.textContent = 'Copied AI Instructions to clipboard.';
+        pageStatusEl.className = 'ideas-status';
+      }
+
+      const willMoveToInProgress = Boolean(canEditContent_() && authSession && authSession.token);
+      if (willMoveToInProgress && ideasToProcess.length > 0) {
+        markGeneratedIdeasInProgress_(ideasToProcess);
+      }
     }
 
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') {
         const aiModal = document.getElementById('ai-instructions-modal');
         if (aiModal && aiModal.classList.contains('open')) {
-          closeAiInstructionsModal();
+          cancelAiInstructionsModal();
         }
       }
     });
@@ -6606,23 +6623,41 @@
       }
     }
 
+    function compareVersions_(a, b) {
+      const aParts = normalizeVersionString_(a).split(/[^0-9]+/).filter(Boolean).map(Number);
+      const bParts = normalizeVersionString_(b).split(/[^0-9]+/).filter(Boolean).map(Number);
+      const len = Math.max(aParts.length, bParts.length);
+      for (let i = 0; i < len; i++) {
+        const av = Number.isFinite(aParts[i]) ? aParts[i] : 0;
+        const bv = Number.isFinite(bParts[i]) ? bParts[i] : 0;
+        if (av !== bv) return av > bv ? 1 : -1;
+      }
+      return 0;
+    }
+
     async function loadAppVersion_() {
+      let bestVersion = normalizeVersionString_(APP_VERSION) || '1.0.0';
+
       try {
         const localSaved = normalizeVersionString_(localStorage.getItem(APP_VERSION_LOCAL_KEY));
-        if (localSaved) {
-          currentAppVersion = localSaved;
-          renderAppVersion_();
-          renderAuthHeader_();
+        if (localSaved && compareVersions_(localSaved, bestVersion) > 0) {
+          bestVersion = localSaved;
         }
       } catch (e) {}
+
+      currentAppVersion = bestVersion;
+      renderAppVersion_();
+      renderAuthHeader_();
 
       try {
         const res = await fetch('./version.json', { cache: 'no-store' });
         if (res.ok) {
           const json = await res.json();
           const fileVer = normalizeVersionString_(json && json.version);
-          if (fileVer && !localStorage.getItem(APP_VERSION_LOCAL_KEY)) {
-            currentAppVersion = fileVer;
+          if (fileVer && compareVersions_(fileVer, bestVersion) > 0) {
+            bestVersion = fileVer;
+            currentAppVersion = bestVersion;
+            try { localStorage.setItem(APP_VERSION_LOCAL_KEY, bestVersion); } catch (e) {}
             renderAppVersion_();
             renderAuthHeader_();
           }
@@ -6632,9 +6667,10 @@
       try {
         const data = await callLandingApi_({ action: 'getVersion' });
         const remoteVer = normalizeVersionString_(data && data.version);
-        if (remoteVer) {
-          currentAppVersion = remoteVer;
-          try { localStorage.setItem(APP_VERSION_LOCAL_KEY, remoteVer); } catch (e) {}
+        if (remoteVer && compareVersions_(remoteVer, bestVersion) > 0) {
+          bestVersion = remoteVer;
+          currentAppVersion = bestVersion;
+          try { localStorage.setItem(APP_VERSION_LOCAL_KEY, bestVersion); } catch (e) {}
           renderAppVersion_();
           renderAuthHeader_();
         }
