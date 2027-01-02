@@ -161,7 +161,7 @@ Uses client-side view switching (`showView(viewName)`) with URL hash initializat
 - `priority`: `"High" | "Medium" | "Low"` (defaults to `"Medium"`). Editable inline from each Idea card via dropdown.
 - `notes` (**Details** in UI): Implementation description included in AI Instructions (preserved under the `notes` key for backwards compatibility with existing records).
 - `designNotes` (**Notes** in UI): Separate scratchpad for design thoughts, AI input, and clickable links (plain `https://...` / `www....` URLs or Markdown `[Label](https://...)` links rendered safely via DOM nodes). **Excluded from AI Instructions**; falls back to `localStorage['sodakdave_ideas_design_notes_local_v1']` until `Code.gs` is redeployed.
-- `status`: `"Open" | "In Progress" | "Completed"` (defaults to `"Open"`, mirrored with boolean `completed` and ISO `completedAt`). Editable inline via card status radio buttons; falls back to `localStorage['sodakdave_ideas_status_local_v1']` if `Code.gs` has not been redeployed.
+- `status`: `"Draft" | "Open" | "In Progress" | "Completed"` (defaults to `"Open"`, mirrored with boolean `completed` and ISO `completedAt`; `"Draft"` represents early ideas before they are ready to be designed). Editable inline via card status radio buttons; falls back to `localStorage['sodakdave_ideas_status_local_v1']` if `Code.gs` has not been redeployed.
 - `ai`: Boolean indicating whether the idea is tagged for AI workflows (defaults to `true` for new/active ideas). Editable inline via card **AI** checkbox; falls back to `localStorage['sodakdave_ideas_ai_local_v1']`.
 - `createdBy` / `updatedBy`: Authenticated editor name recorded by `Code.gs` on creation and updates.
 
@@ -201,7 +201,7 @@ Projects, Tools, and Ideas share a unified client-side edit pattern designed for
 - **Optimistic Drag-and-Drop & Button Reordering:** Managed centrally via `reorderKinds_` and `attachReorder_` for Projects, Tools, and Ideas. Supports HTML5 drag-and-drop and accessible `↑` / `↓` buttons with instant optimistic UI updates and automatic rollback on backend error.
 
 ### 5.3 Ideas Filtering & AI Instructions Workflow
-1. **Filters:** Saved Ideas filter by **Project**, **Priority** (`All Priorities`, `High`, `Medium`, `Low`), **Status** (`Not Completed` default, `All Statuses`, `Open`, `In Progress`, `Completed`), and **Show AI** checkbox.
+1. **Filters:** Saved Ideas filter by **Project**, **Priority** (`All Priorities`, `High`, `Medium`, `Low`), **Status** (`Not Completed` default, `All Statuses`, `Draft`, `Open`, `In Progress`, `Completed`), and **Show AI** checkbox.
 2. **Manual Selection:** Each Idea card includes a **Select** checkbox (`selectedIdeaIdsForAi` Set) driving the **AI Instructions** button (which displays the selected count when `> 0`).
 3. **Empty Selection Helper:** Clicking **AI Instructions** with 0 ideas selected prompts via `showConfirmModal` to **Select All (N)** currently visible filtered ideas and marks their card checkboxes as selected.
 4. **Single vs. Multi-Project Handling:**
@@ -288,7 +288,7 @@ Every request includes `env=production`. Mutating actions authenticate via `toke
 - **Grids:** Responsive auto-fill card grid (`repeat(auto-fill, minmax(280px, 1fr))`) for Projects and Tools; single-column full-width card layout for Ideas (`#ideas-grid`).
 - **Idea Priority & Status Styling:**
   - `High` (Red), `Medium` (Amber), `Low` (Slate)
-  - `Open` (Neutral), `In Progress` (Sky blue), `Completed` (Emerald green, struck-through title)
+  - `Draft` (Violet), `Open` (Neutral), `In Progress` (Sky blue), `Completed` (Emerald green, struck-through title)
 
 ---
 

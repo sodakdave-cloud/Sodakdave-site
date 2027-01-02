@@ -838,6 +838,7 @@ function normalizeIdeaStatus_(rawStatus, rawCompleted) {
   const val = String(rawStatus || '').trim().toLowerCase();
   if (val === 'completed' || val === 'done') return 'Completed';
   if (val === 'in progress') return 'In Progress';
+  if (val === 'draft') return 'Draft';
   if (val === 'open') return 'Open';
   if (rawCompleted !== undefined && parseIdeaCompleted_(rawCompleted)) return 'Completed';
   return 'Open';
