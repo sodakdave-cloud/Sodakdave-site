@@ -4582,7 +4582,20 @@
       });
     }
 
-    function openAddIdeaForm() {
+    let isSavingIdea_ = false;
+
+    function hasUnsavedNewIdeaForm_() {
+      if (editingIdeaId) return false;
+      const formCard = document.getElementById('idea-form-card');
+      if (!formCard || formCard.style.display === 'none') return false;
+      const projectVal = String((document.getElementById('idea-project') || {}).value || '').trim();
+      const titleVal = String((document.getElementById('idea-title') || {}).value || '').trim();
+      const notesVal = String((document.getElementById('idea-notes') || {}).value || '').trim();
+      const designNotesVal = String((document.getElementById('idea-design-notes') || {}).value || '').trim();
+      return Boolean(projectVal || titleVal || notesVal || designNotesVal);
+    }
+
+    function resetAndOpenAddIdeaForm_(preserveStatusMessage) {
       editingIdeaId = null;
       document.getElementById('idea-project').value = '';
       document.getElementById('idea-priority').value = 'Medium';
@@ -4598,10 +4611,21 @@
       const delBtn = document.getElementById('idea-delete-btn');
       if (delBtn) delBtn.style.display = 'none';
       document.getElementById('idea-form-card').style.display = 'block';
-      const statusEl = document.getElementById('idea-status');
-      statusEl.textContent = '';
-      statusEl.className = 'ideas-status';
+      if (!preserveStatusMessage) {
+        const statusEl = document.getElementById('idea-status');
+        statusEl.textContent = '';
+        statusEl.className = 'ideas-status';
+      }
       document.getElementById('idea-project').focus();
+    }
+
+    async function openAddIdeaForm() {
+      if (isSavingIdea_) return;
+      if (hasUnsavedNewIdeaForm_()) {
+        await saveCurrentIdeaForm_({ keepOpenForNew: true });
+        return;
+      }
+      resetAndOpenAddIdeaForm_(false);
     }
 
     function startIdeaEdit(idea) {
@@ -5532,14 +5556,16 @@
       }
     }
 
-    async function handleIdeaSubmit(event) {
-      event.preventDefault();
+    async function saveCurrentIdeaForm_(options) {
+      if (isSavingIdea_) return false;
+      const keepOpenForNew = Boolean(options && options.keepOpenForNew);
       const projectEl = document.getElementById('idea-project');
       const titleEl = document.getElementById('idea-title');
       const notesEl = document.getElementById('idea-notes');
       const designNotesEl = document.getElementById('idea-design-notes');
       const aiEl = document.getElementById('idea-ai-checkbox');
       const submitBtn = document.getElementById('idea-submit-btn');
+      const addNewBtn = document.getElementById('idea-add-new-btn');
       const statusEl = document.getElementById('idea-status');
 
       const chosenProject = String(projectEl.value || '').trim();
@@ -5547,7 +5573,7 @@
         statusEl.textContent = 'Please select a related project.';
         statusEl.className = 'ideas-status error';
         projectEl.focus();
-        return;
+        return false;
       }
 
       const title = String(titleEl.value || '').trim();
@@ -5555,14 +5581,14 @@
         statusEl.textContent = 'Please enter an idea title.';
         statusEl.className = 'ideas-status error';
         titleEl.focus();
-        return;
+        return false;
       }
 
       const auth = await getAuthPayload_(false);
       if (!auth || auth.forbidden) {
         statusEl.textContent = 'Sign in to save ideas.';
         statusEl.className = 'ideas-status error';
-        return;
+        return false;
       }
 
       const isEditing = Boolean(editingIdeaId);
@@ -5574,7 +5600,9 @@
 
       rememberIdeaProjectSelection_(chosenProject);
 
+      isSavingIdea_ = true;
       submitBtn.disabled = true;
+      if (addNewBtn) addNewBtn.disabled = true;
       statusEl.textContent = isEditing ? 'Updating...' : 'Saving...';
       statusEl.className = 'ideas-status';
 
@@ -5609,7 +5637,6 @@
           data = await callLandingApi_(params);
         }
 
-        submitBtn.disabled = false;
         const returned = Array.isArray(data.ideas) ? data.ideas : ideasList;
         const savedItem = isEditing
           ? returned.find(function (item) { return item.id === targetId; })
@@ -5643,15 +5670,32 @@
           }
         }
         ideasList = hydrateIdeasCompletion_(returned);
-        cancelIdeaEdit();
-        statusEl.textContent = (isEditing ? 'Idea updated.' : 'Idea saved.') +
-          (usedLocalFallback ? ' (Update Code.gs to sync all fields to cloud.)' : '');
-        statusEl.className = 'ideas-status';
+        if (keepOpenForNew) {
+          statusEl.textContent = 'Idea saved. Ready for a new idea.' +
+            (usedLocalFallback ? ' (Update Code.gs to sync all fields to cloud.)' : '');
+          statusEl.className = 'ideas-status';
+          resetAndOpenAddIdeaForm_(true);
+        } else {
+          cancelIdeaEdit();
+          statusEl.textContent = (isEditing ? 'Idea updated.' : 'Idea saved.') +
+            (usedLocalFallback ? ' (Update Code.gs to sync all fields to cloud.)' : '');
+          statusEl.className = 'ideas-status';
+        }
         renderIdeas();
+        return true;
       } catch (err) {
-        submitBtn.disabled = false;
         handleApiMutationError_(err, statusEl, 'Unable to save idea.');
+        return false;
+      } finally {
+        isSavingIdea_ = false;
+        submitBtn.disabled = false;
+        if (addNewBtn) addNewBtn.disabled = false;
       }
+    }
+
+    async function handleIdeaSubmit(event) {
+      event.preventDefault();
+      await saveCurrentIdeaForm_({ keepOpenForNew: false });
     }
 
     async function handleDeleteIdea(ideaId) {
